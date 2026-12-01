@@ -1,0 +1,133 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+import 'puzzle.dart';
+
+// Same Supabase project as the web app and the admin panel (the publishable key is public by design).
+const supabaseUrl = 'https://vcvboeioopplfqhqpqvf.supabase.co';
+const supabaseAnonKey = 'sb_publishable_dcPyb3gwCap83RYt-mcWig__ypgYX5S';
+
+/// One picture in the gallery, as returned by the get_catalog() RPC.
+class Artwork {
+  Artwork({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.difficulty,
+    required this.artist,
+    required this.year,
+    required this.description,
+    required this.packageUrl,
+    required this.thumbUrl,
+    required this.publishedAt,
+  });
+
+  final String id;
+  final String title;
+  final String category;
+  final String difficulty;
+  final String? artist;
+  final String? year;
+  final String? description;
+  final String packageUrl;
+  final String? thumbUrl;
+  final DateTime publishedAt;
+
+  bool get isNew => DateTime.now().difference(publishedAt).inDays < 3;
+
+  factory Artwork.fromJson(Map<String, dynamic> j) => Artwork(
+        id: j['id'] as String,
+        title: (j['title'] as String?) ?? 'Senza titolo',
+        category: (j['category'] as String?) ?? 'Arte',
+        difficulty: (j['difficulty'] as String?) ?? 'medio',
+        artist: j['artist'] as String?,
+        year: j['year'] as String?,
+        description: (j['description'] as String?)?.isEmpty ?? true ? null : j['description'] as String,
+        packageUrl: storageUrl(j['packagePath'] as String),
+        thumbUrl: (j['thumbPath'] as String?) == null ? null : storageUrl(j['thumbPath'] as String),
+        publishedAt: DateTime.parse(j['publishedAt'] as String),
+      );
+
+  /// Plain map for local storage (so My Works can show a picture without the network).
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'category': category,
+        'difficulty': difficulty,
+        'artist': artist,
+        'year': year,
+        'description': description,
+        'packageUrl': packageUrl,
+        'thumbUrl': thumbUrl,
+        'publishedAt': publishedAt.toIso8601String(),
+      };
+
+  factory Artwork.fromStored(Map<String, dynamic> j) => Artwork(
+        id: j['id'] as String,
+        title: j['title'] as String,
+        category: j['category'] as String,
+        difficulty: j['difficulty'] as String,
+        artist: j['artist'] as String?,
+        year: j['year'] as String?,
+        description: j['description'] as String?,
+        packageUrl: j['packageUrl'] as String,
+        thumbUrl: j['thumbUrl'] as String?,
+        publishedAt: DateTime.parse(j['publishedAt'] as String),
+      );
+}
+
+class Catalog {
+  Catalog({required this.items, this.dailyId, this.nextAt});
+  final List<Artwork> items;
+  /// Picture chosen as "Disegno del giorno" in the admin calendar.
+  final String? dailyId;
+  /// When the next picture comes out, so the gallery can refresh then.
+  final DateTime? nextAt;
+}
+
+String storageUrl(String path) =>
+    '$supabaseUrl/storage/v1/object/public/artworks/${path.split('/').map(Uri.encodeComponent).join('/')}';
+
+/// Loads the published pictures. Only pictures whose publish time has passed are returned.
+Future<Catalog> fetchCatalog() async {
+  final res = await http
+      .post(
+        Uri.parse('$supabaseUrl/rest/v1/rpc/get_catalog'),
+        headers: {'apikey': supabaseAnonKey, 'content-type': 'application/json'},
+        body: '{}',
+      )
+      .timeout(const Duration(seconds: 15));
+  if (res.statusCode != 200) throw Exception('Catalogo non disponibile (HTTP ${res.statusCode})');
+  final j = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+  final items = ((j['items'] as List?) ?? const []).map((e) => Artwork.fromJson(e as Map<String, dynamic>)).toList();
+  return Catalog(
+    items: items,
+    dailyId: j['daily_id'] as String?,
+    nextAt: j['next_at'] == null ? null : DateTime.parse(j['next_at'] as String),
+  );
+}
+
+/// Downloads the four package files of a picture and parses them in a background isolate.
+Future<Puzzle> loadPuzzle(Artwork art) async {
+  final base = art.packageUrl.endsWith('/') ? art.packageUrl : '${art.packageUrl}/';
+  Future<Uint8List> get(String name) async {
+    final res = await http.get(Uri.parse(base + name)).timeout(const Duration(seconds: 30));
+    if (res.statusCode != 200) throw Exception('$name: HTTP ${res.statusCode}');
+    return res.bodyBytes;
+  }
+
+  final results = await Future.wait([
+    get('palette.json'),
+    get('regions.json'),
+    get('regions_idmap.png'),
+    get('outline.png').then<Uint8List?>((b) => b).catchError((_) => null),
+  ]);
+  final raw = RawPackage(
+    paletteJson: utf8.decode(results[0] as Uint8List),
+    regionsJson: utf8.decode(results[1] as Uint8List),
+    idmapPng: results[2] as Uint8List,
+    outlinePng: results[3],
+  );
+  return compute(parsePackage, raw);
+}
