@@ -60,7 +60,7 @@
     if (sito) {
       const vai = document.createElement("div");
       vai.className = "vai";
-      vai.innerHTML = '<a href="/admin/">⚙ Admin</a><a href="/" target="_blank" rel="noopener">📱 App</a>';
+      vai.innerHTML = '<a href="/admin/">⚙ Admin</a><a href="/" target="_blank" rel="noopener">🌐 Web App</a><a href="/demo/" target="_blank" rel="noopener">📱 Demo</a>';
       (blocco || header).appendChild(vai);
     }
     async function disegna() {

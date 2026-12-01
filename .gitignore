@@ -33,3 +33,9 @@ Thumbs.db
 .dev.vars
 .wrangler/
 _backup_telefono/
+
+# Demo Flutter: SDK scaricato dalla build e cache dei pacchetti
+.flutter-sdk/
+.pub-cache/
+mobile/build/
+mobile/.dart_tool/

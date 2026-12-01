@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { APP_URL, STUDIO_URL, supabase } from './lib/supabase';
+import { APP_URL, DEMO_URL, STUDIO_URL, supabase } from './lib/supabase';
 import { Login } from './pages/Login';
 import { Archive } from './pages/Archive';
 import { ArtworkPage } from './pages/ArtworkPage';
@@ -57,7 +57,8 @@ export function App() {
         </nav>
         <div className="jump">
           <a className="btn ghost" href={STUDIO_URL}>🎨 Studio</a>
-          <a className="btn ghost" href={APP_URL} target="_blank" rel="noopener">📱 App ↗</a>
+          <a className="btn ghost" href={APP_URL} target="_blank" rel="noopener">🌐 Web App ↗</a>
+          <a className="btn ghost" href={DEMO_URL} target="_blank" rel="noopener">📱 Demo ↗</a>
           <button className="link" title={session.user.email ?? ''} onClick={() => supabase.auth.signOut()}>Esci</button>
         </div>
       </header>

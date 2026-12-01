@@ -7,6 +7,7 @@ export const SUPABASE_URL: string = env.VITE_SUPABASE_URL || 'https://vcvboeioop
 const SUPABASE_KEY: string = env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_dcPyb3gwCap83RYt-mcWig__ypgYX5S';
 export const STUDIO_URL: string = env.VITE_STUDIO_URL || '/studio/';
 export const APP_URL: string = env.VITE_APP_URL || '/';
+export const DEMO_URL: string = env.VITE_DEMO_URL || '/demo/';
 
 export const BUCKET = 'artworks';
 /** Bucket privato del team: lo Studio mette qui (inbox/) i pacchetti inviati all'admin. */
