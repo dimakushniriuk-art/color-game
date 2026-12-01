@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { go } from '../App';
 import { confirmDelete, deleteArtwork as eliminaOpera, publishNow, updateArtwork, useLoad } from '../lib/data';
 import { dayKey, fmtDateTime, fmtRelative, toIso } from '../lib/dates';
-import { renderMarkdown } from '../lib/markdown';
 import { parseStudioZip, uploadPackage } from '../lib/studioPackage';
 import { publicUrl, removeFolder, supabase, upload } from '../lib/supabase';
 import { CATEGORIES, DIFF_LABEL, STATUS_LABEL, type ArtImage, type Artwork, type Publication } from '../lib/types';
@@ -131,18 +130,6 @@ export function ArtworkPage({ id }: { id: string }) {
 
       <div className="wiki-grid">
         <article className="wiki-main">
-          <section>
-            <h2>Descrizione</h2>
-            {editing ? (
-              <div className="md-edit">
-                <textarea rows={16} value={art.description} onChange={(e) => set({ description: e.target.value })}
-                  placeholder={'Storia dell\'opera, soggetto, curiosità…\n\n## Storia\nTesto…\n\n- elenco\n**grassetto**, *corsivo*, [link](https://…)'} />
-                <div className="md-preview prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(art.description) || '<p class="muted">Anteprima</p>' }} />
-              </div>
-            ) : art.description ? <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(art.description) }} />
-              : <p className="muted">Nessuna descrizione. Premi <b>✎ Modifica</b> per scriverla.</p>}
-          </section>
-
           <section>
             <div className="sec-head">
               <h2>Immagini dell'opera</h2>
