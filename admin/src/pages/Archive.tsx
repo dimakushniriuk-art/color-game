@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../App';
-import { createArtwork, fetchArtworks, fetchPublications, updateArtwork, useLoad } from '../lib/data';
+import { confirmDelete, createArtwork, deleteArtwork, fetchArtworks, fetchPublications, publishNow, updateArtwork, useLoad } from '../lib/data';
 import { fmtDateTime } from '../lib/dates';
 import { parseStudioZip, uploadPackage } from '../lib/studioPackage';
 import { INBOX_BUCKET, INBOX_DIR, publicUrl, supabase, upload } from '../lib/supabase';
@@ -29,10 +29,12 @@ export async function importZip(file: File, onStep: (m: string) => void): Promis
 export function Archive() {
   const arts = useLoad(fetchArtworks);
   const pubs = useLoad(() => fetchPublications(new Date().toISOString()));
+  const pubs_all = useLoad(() => fetchPublications());
   const [q, setQ] = useState('');
   const [status, setStatus] = useState<Status | 'tutte'>('tutte');
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
   const zipInput = useRef<HTMLInputElement>(null);
 
   const nextPub = useMemo(() => {
@@ -47,6 +49,20 @@ export function Archive() {
     return !s || [a.title, a.artist, a.year, a.location, a.movement, ...a.tags].some((v) => v?.toLowerCase().includes(s));
   });
 
+  async function remove(a: Artwork) {
+    const pubs = (pubs_all.data ?? []).filter((p) => p.artwork_id === a.id).length;
+    if (!confirmDelete(a.title, pubs)) return;
+    setErr(null); setBusy(`Elimino "${a.title}"…`);
+    try { await deleteArtwork(a.id); arts.setData((list) => (list ?? []).filter((x) => x.id !== a.id)); pubs_all.reload(); }
+    catch (e: any) { setErr(e.message); }
+    setBusy(null);
+  }
+  async function pubNow(a: Artwork) {
+    if (!confirm(`Pubblicare subito "${a.title}" nell'app?`)) return;
+    setErr(null); setBusy(`Pubblico "${a.title}"…`);
+    try { await publishNow(a, false); arts.reload(); pubs_all.reload(); setBusy(null); setOk(`"${a.title}" è nell'app da adesso.`); }
+    catch (e: any) { setErr(e.message); setBusy(null); }
+  }
   async function newArtwork() {
     try { const a = await createArtwork(); go('opere/' + a.id + '?modifica'); } catch (e: any) { setErr(e.message); }
   }
@@ -78,6 +94,7 @@ export function Archive() {
       </div>
 
       {busy && <div className="notice">{busy}</div>}
+      {ok && !busy && <div className="notice ok">{ok}</div>}
       {(err || arts.error) && <div className="notice err">{err || arts.error}</div>}
 
       <Inbox busy={!!busy} setBusy={setBusy} setErr={setErr} onImported={(a) => go('opere/' + a.id)} />
@@ -103,13 +120,19 @@ export function Archive() {
           const cover = coverOf(a), next = nextPub.get(a.id);
           return (
             <a key={a.id} className="art-card" href={`#/opere/${a.id}`}>
-              <div className="art-img">{cover ? <img src={cover} alt="" loading="lazy" /> : <span>Nessuna immagine</span>}</div>
+              <div className="art-img">{cover ? <img src={cover} alt="" loading="lazy" /> : <span>Nessuna immagine</span>}
+                {a.package_path && a.status !== 'archiviata' && (pubs_all.data ?? []).every((p) => p.artwork_id !== a.id || new Date(p.publish_at).getTime() > Date.now()) && (
+                  <button className="art-pub" title="Pubblica subito nell'app" disabled={!!busy} onClick={(e) => { e.preventDefault(); e.stopPropagation(); pubNow(a); }}>🚀 Pubblica ora</button>
+                )}
+                <button className="art-del" title="Elimina opera" disabled={!!busy} onClick={(e) => { e.preventDefault(); e.stopPropagation(); remove(a); }}>🗑</button>
+              </div>
               <div className="art-body">
                 <div className="art-title">{a.title}</div>
                 <div className="muted small">{[a.artist, a.year].filter(Boolean).join(', ') || '—'}</div>
                 <div className="art-tags">
                   <span className={`badge st-${a.status}`}>{STATUS_LABEL[a.status]}</span>
                   {!a.package_path && <span className="badge warn">senza pacchetto</span>}
+                  {(pubs_all.data ?? []).some((p) => p.artwork_id === a.id && new Date(p.publish_at).getTime() <= Date.now()) && a.status !== 'archiviata' && <span className="badge st-pronta">✓ nell'app</span>}
                   {next && <span className="badge cal">📅 {fmtDateTime(next)}</span>}
                 </div>
               </div>

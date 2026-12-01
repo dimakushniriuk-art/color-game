@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { go } from '../App';
-import { updateArtwork, useLoad } from '../lib/data';
+import { confirmDelete, deleteArtwork as eliminaOpera, publishNow, updateArtwork, useLoad } from '../lib/data';
 import { dayKey, fmtDateTime, fmtRelative, toIso } from '../lib/dates';
 import { renderMarkdown } from '../lib/markdown';
 import { parseStudioZip, uploadPackage } from '../lib/studioPackage';
@@ -92,15 +92,16 @@ export function ArtworkPage({ id }: { id: string }) {
     });
   }
 
-  async function deleteArtwork() {
-    const n = data!.pubs.length;
-    if (!confirm(`Eliminare definitivamente "${data!.art.title}"${n ? ` e le sue ${n} pubblicazioni in calendario` : ''}? Foto e pacchetto verranno cancellati. Non si può annullare.`)) return;
-    await run('Elimino…', async () => {
-      await removeFolder(`opere/${id}`);
-      const { error } = await supabase.from('artworks').delete().eq('id', id);
-      if (error) throw error;
-      go('opere');
+  async function publishNowClick() {
+    if (!confirm(`Pubblicare subito "${data!.art.title}" nell'app?\n\nOK = esce adesso. Diventa anche il "disegno del giorno" solo se lo scegli nel calendario qui sotto.`)) return;
+    await run('Pubblico…', async () => {
+      await publishNow(data!.art, false);
+      reload(); setMsg({ ok: true, text: "Pubblicata adesso: l'app la mostra appena si aggiorna (riapertura, ritorno in primo piano o entro 5 minuti)." });
     });
+  }
+  async function deleteArtwork() {
+    if (!confirmDelete(data!.art.title, data!.pubs.length)) return;
+    await run('Elimino…', async () => { await eliminaOpera(id); go('opere'); });
   }
 
   const cover = publicUrl(art.images[0]?.path ?? art.thumb_path);
@@ -116,8 +117,10 @@ export function ArtworkPage({ id }: { id: string }) {
             <button className="ghost" onClick={() => { setEditing(false); setDraft(null); history.replaceState(null, '', `#/opere/${id}`); }}>Annulla</button>
             <button onClick={save} disabled={!!busy}>Salva scheda</button>
           </>) : (<>
+            <button className="ghost danger-btn" onClick={deleteArtwork} disabled={!!busy}>🗑 Elimina</button>
             <button className="ghost" onClick={() => { setDraft(structuredClone(data.art)); setEditing(true); }}>✎ Modifica</button>
-            <button onClick={() => document.getElementById('programma')?.scrollIntoView({ behavior: 'smooth' })}>📅 Programma</button>
+            <button className="ghost" onClick={() => document.getElementById('programma')?.scrollIntoView({ behavior: 'smooth' })}>📅 Programma</button>
+            <button className="publish-now" disabled={!!busy || !data.art.package_path} title={data.art.package_path ? "Mette subito l'opera nell'app, senza aspettare il calendario" : 'Carica prima il pacchetto dallo Studio'} onClick={publishNowClick}>🚀 Pubblica ora</button>
           </>)}
         </div>
       </div>
@@ -168,7 +171,7 @@ export function ArtworkPage({ id }: { id: string }) {
             <Schedule artwork={data.art} pubs={data.pubs} onChange={reload} now={now} busy={!!busy} run={run} saveFields={saveFields} setMsg={setMsg} />
           </section>
 
-          {!editing && <section className="danger-zone"><button className="link danger" onClick={deleteArtwork}>Elimina opera</button></section>}
+          {!editing && <section className="danger-zone"><button className="link danger" onClick={deleteArtwork}>🗑 Elimina opera</button></section>}
         </article>
 
         <aside className="infobox">
@@ -233,6 +236,10 @@ function Schedule({ artwork, pubs, onChange, now, busy, run, saveFields, setMsg 
     if (artwork.status === 'bozza') await saveFields({ status: 'pronta' });
     setMsg({ ok: true, text: `Programmata per ${fmtDateTime(at)}.` }); onChange();
   });
+  const nowPub = () => run('Pubblico…', async () => {
+    await publishNow(artwork, featured);
+    setMsg({ ok: true, text: `Pubblicata adesso${featured ? ' come disegno del giorno' : ''}: l'app la mostra appena si aggiorna.` }); onChange();
+  });
   const del = (p: Publication) => confirm(`Togliere la pubblicazione del ${fmtDateTime(p.publish_at)}?`) && run('Tolgo…', async () => {
     const { error } = await supabase.from('publications').delete().eq('id', p.id);
     if (error) throw error; onChange();
@@ -259,6 +266,7 @@ function Schedule({ artwork, pubs, onChange, now, busy, run, saveFields, setMsg 
           <label>Ora<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
           <label className="check"><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Disegno del giorno</label>
           <button onClick={add} disabled={busy || !day || !time}>Aggiungi al calendario</button>
+          <button className="publish-now" onClick={nowPub} disabled={busy}>🚀 Pubblica ora</button>
         </div>
       ) : <p className="small muted">Carica prima il pacchetto dallo Studio per poterla programmare.</p>}
     </div>

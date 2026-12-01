@@ -24,17 +24,19 @@ export async function upload(path: string, data: Blob | Uint8Array, contentType:
   if (error) throw new Error(`Caricamento di ${path.split('/').pop()} non riuscito: ${error.message}`);
 }
 
-/** Cancella tutti i file sotto una cartella del bucket (un livello di sottocartelle). */
-export async function removeFolder(prefix: string) {
-  const { data } = await supabase.storage.from(BUCKET).list(prefix, { limit: 1000 });
-  if (!data?.length) return;
+/** Cancella tutti i file sotto una cartella del bucket, sottocartelle comprese (es. opere/<id>/pacchetto/<versione>/…). */
+export async function removeFolder(prefix: string, bucket = BUCKET) {
   const files: string[] = [];
-  for (const f of data) {
-    if (f.id) files.push(`${prefix}/${f.name}`);
-    else {
-      const sub = await supabase.storage.from(BUCKET).list(`${prefix}/${f.name}`, { limit: 1000 });
-      sub.data?.forEach((s) => files.push(`${prefix}/${f.name}/${s.name}`));
+  const walk = async (dir: string) => {
+    const { data } = await supabase.storage.from(bucket).list(dir, { limit: 1000 });
+    for (const f of data ?? []) {
+      if (f.id) files.push(`${dir}/${f.name}`);
+      else await walk(`${dir}/${f.name}`);
     }
+  };
+  await walk(prefix);
+  for (let i = 0; i < files.length; i += 100) {
+    const { error } = await supabase.storage.from(bucket).remove(files.slice(i, i + 100));
+    if (error) throw new Error(`File non cancellati: ${error.message}`);
   }
-  if (files.length) await supabase.storage.from(BUCKET).remove(files);
 }

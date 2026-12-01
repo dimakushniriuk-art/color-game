@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { supabase } from './supabase';
+import { removeFolder, supabase } from './supabase';
 import type { Artwork, Publication } from './types';
 
 export async function fetchArtworks(): Promise<Artwork[]> {
@@ -39,4 +39,22 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   }, deps);
   useEffect(() => { reload(); }, [reload]);
   return { data, setData, error, reload };
+}
+
+/** Elimina l'opera: foto, pacchetto (bucket artworks) e scheda; le pubblicazioni in calendario si cancellano con lei. */
+export async function deleteArtwork(id: string) {
+  await removeFolder(`opere/${id}`);
+  const { error } = await supabase.from('artworks').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export function confirmDelete(title: string, pubs: number) {
+  return confirm(`Eliminare definitivamente "${title}"${pubs ? ` e le sue ${pubs} pubblicazioni in calendario` : ''}?\n\nVerranno cancellati scheda, foto e pacchetto da colorare, e l'opera sparirà dall'app. Non si può annullare.`);
+}
+
+/** Pubblica subito nell'app (pubblicazione con l'ora di adesso). Archiviata → torna "pronta". */
+export async function publishNow(art: Artwork, featured: boolean) {
+  const { error } = await supabase.from('publications').insert({ artwork_id: art.id, publish_at: new Date().toISOString(), featured });
+  if (error) throw error;
+  if (art.status !== 'pronta') await updateArtwork(art.id, { status: 'pronta' });
 }
