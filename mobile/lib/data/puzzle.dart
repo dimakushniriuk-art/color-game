@@ -45,7 +45,8 @@ class Puzzle {
   /// Palette index (into [palette]) of each region.
   final Int32List regionColor;
   final List<PaletteEntry> palette;
-  /// Where to print the region number, in image pixels.
+  /// Where to print the region number, in image pixels; [labelSize] is the radius of
+  /// the largest circle that fits in the region there.
   final Float64List labelX, labelY, labelSize;
   final Int32List area;
 
@@ -113,44 +114,62 @@ Puzzle parsePackage(RawPackage raw) {
     }
   }
 
-  // Label position: the region pixel closest to the region's centroid.
+  // Label position: the centre of the largest circle that fits inside the region
+  // (chamfer 3-4 distance transform), so the number sits in the widest part of the zone.
   final regions = regionColor.length;
-  final sx = Float64List(regions), sy = Float64List(regions);
   final area = Int32List(regions);
+  const inf = 1 << 30;
+  final dist = Int32List(n);
   for (var y = 0, i = 0; y < h; y++) {
     for (var x = 0; x < w; x++, i++) {
       final r = idmap[i];
-      if (r < 0) continue;
-      sx[r] += x;
-      sy[r] += y;
-      area[r]++;
+      if (r >= 0) area[r]++;
+      final edge = x == 0 || y == 0 || x == w - 1 || y == h - 1 ||
+          idmap[i - 1] != r || idmap[i + 1] != r || idmap[i - w] != r || idmap[i + w] != r;
+      dist[i] = edge ? 0 : inf;
     }
   }
-  final cx = Float64List(regions), cy = Float64List(regions);
-  for (var r = 0; r < regions; r++) {
-    if (area[r] > 0) {
-      cx[r] = sx[r] / area[r];
-      cy[r] = sy[r] / area[r];
+  for (var y = 1; y < h - 1; y++) {
+    for (var x = 1; x < w - 1; x++) {
+      final i = y * w + x;
+      var d = dist[i];
+      if (d == 0) continue;
+      d = math.min(d, dist[i - 1] + 3);
+      d = math.min(d, dist[i - w] + 3);
+      d = math.min(d, dist[i - w - 1] + 4);
+      d = math.min(d, dist[i - w + 1] + 4);
+      dist[i] = d;
     }
   }
-  final best = Float64List(regions)..fillRange(0, regions, double.maxFinite);
+  for (var y = h - 2; y >= 1; y--) {
+    for (var x = w - 2; x >= 1; x--) {
+      final i = y * w + x;
+      var d = dist[i];
+      if (d == 0) continue;
+      d = math.min(d, dist[i + 1] + 3);
+      d = math.min(d, dist[i + w] + 3);
+      d = math.min(d, dist[i + w + 1] + 4);
+      d = math.min(d, dist[i + w - 1] + 4);
+      dist[i] = d;
+    }
+  }
+  final bestD = Int32List(regions)..fillRange(0, regions, -1);
   final labelX = Float64List(regions), labelY = Float64List(regions);
   for (var y = 0, i = 0; y < h; y++) {
     for (var x = 0; x < w; x++, i++) {
       final r = idmap[i];
       if (r < 0) continue;
-      final dx = x - cx[r], dy = y - cy[r];
-      final d = dx * dx + dy * dy;
-      if (d < best[r]) {
-        best[r] = d;
-        labelX[r] = x.toDouble();
-        labelY[r] = y.toDouble();
+      if (dist[i] > bestD[r]) {
+        bestD[r] = dist[i];
+        labelX[r] = x + 0.5;
+        labelY[r] = y + 0.5;
       }
     }
   }
+  // Radius (image px) of the largest circle that fits in the region.
   final labelSize = Float64List(regions);
   for (var r = 0; r < regions; r++) {
-    labelSize[r] = (math.sqrt(area[r].toDouble()) * 0.35).clamp(8.0, 48.0);
+    labelSize[r] = math.max(0.5, bestD[r] / 3.0 + 0.5);
   }
 
   return Puzzle(
@@ -184,8 +203,10 @@ Uint8List composeRgba(Puzzle p, Uint8List filled, {bool showOutline = true}) {
   for (var i = 0; i < n; i++) {
     final r = p.idmap[i];
     final o = i * 4;
-    final line = showOutline && p.outline[i] == 1;
-    if (r >= 0 && filled[r] == 1 && !line) {
+    final done = r >= 0 && filled[r] == 1;
+    // A coloured zone hides the outline that runs through it.
+    final line = showOutline && p.outline[i] == 1 && !done;
+    if (done) {
       final c = colors[p.regionColor[r]];
       out[o] = c.$1;
       out[o + 1] = c.$2;
@@ -204,12 +225,12 @@ Uint8List composeRgba(Puzzle p, Uint8List filled, {bool showOutline = true}) {
   return out;
 }
 
-/// Colours one region in place in [rgba] (keeps the outline black).
+/// Colours one region in place in [rgba], outline pixels inside it included.
 void paintRegion(Puzzle p, Uint8List rgba, int region, Uint8List filled) {
   final c = p.palette[p.regionColor[region]];
   final n = p.width * p.height;
   for (var i = 0; i < n; i++) {
-    if (p.idmap[i] != region || p.outline[i] == 1) continue;
+    if (p.idmap[i] != region) continue;
     final o = i * 4;
     rgba[o] = c.r;
     rgba[o + 1] = c.g;

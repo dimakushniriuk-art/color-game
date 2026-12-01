@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -67,6 +68,8 @@ class _PlayScreenState extends State<PlayScreen> {
       }
       final rgba = composeRgba(p, filled);
       final img = await decodeRgba(rgba, p.width, p.height);
+      // The numbers are laid out once and cached, so the font must be ready first.
+      await GoogleFonts.pendingFonts([GoogleFonts.outfit(fontWeight: FontWeight.w500)]);
       if (!mounted) return;
       setState(() {
         _puzzle = p;
@@ -240,6 +243,7 @@ class _PlayScreenState extends State<PlayScreen> {
                                 child: CustomPaint(
                                   size: Size(childW, childH),
                                   painter: _PicturePainter(
+                                    zoom: _zoom,
                                     image: _image,
                                     highlight: _highlight,
                                     puzzle: p,
@@ -305,7 +309,8 @@ class _PlayScreenState extends State<PlayScreen> {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        // Top padding leaves room for the selected circle, which is raised 8 px.
+        // The selected circle and its wave bump rise above the panel, so nothing is clipped.
+        clipBehavior: Clip.none,
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
         child: Row(
           children: [
@@ -328,7 +333,7 @@ class _PlayScreenState extends State<PlayScreen> {
   }
 }
 
-/// 48 px colour circle. The selected one is raised 8 px and gets a light ring.
+/// 48 px colour circle. The selected one rises above the panel on a wave-shaped bump and gets a ring.
 class _ColorChip extends StatelessWidget {
   const _ColorChip({required this.entry, required this.left, required this.showLeft, required this.selected, required this.onTap});
   final PaletteEntry entry;
@@ -337,39 +342,66 @@ class _ColorChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  /// How far the selected circle rises.
+  static const raise = 22.0;
+
   @override
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              transform: Matrix4.translationValues(0, selected ? -8 : 0, 0),
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: entry.color,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: selected ? AppColors.textPrimary.withValues(alpha: 0.2) : Colors.transparent,
-                  width: 3,
-                ),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: selected ? 1 : 0),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          builder: (context, t, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  if (t > 0)
+                    Positioned.fill(child: CustomPaint(painter: _WavePainter(t: t, color: AppColors.panel))),
+                  Transform.translate(
+                    offset: Offset(0, -raise * t),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: entry.color,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.textPrimary.withValues(alpha: 0.2 * t),
+                          width: 3,
+                        ),
+                      ),
+                      child: Text('${entry.number}', style: AppText.digit(20, _readableOn(entry.color))),
+                    ),
+                  ),
+                ],
               ),
-              child: Text('${entry.number}', style: AppText.digit(20, _readableOn(entry.color))),
-            ),
-            if (showLeft) Text('$left', style: AppText.captionXS),
-          ],
+              if (showLeft) Text('$left', style: AppText.captionXS),
+            ],
+          ),
         ),
       );
 
   Color _readableOn(Color c) => c.computeLuminance() > 0.5 ? AppColors.textInverse : AppColors.textPrimary;
 }
 
-/// Draws the picture, then the numbers of the selected colour's unfilled regions.
+/// Draws the picture, then the number of every unfilled region that is big enough on
+/// screen at the current zoom; small regions show their number as the user zooms in.
+/// Numbers of the selected colour are dark, the others grey.
 class _PicturePainter extends CustomPainter {
-  _PicturePainter({required this.image, required this.highlight, required this.puzzle, required this.filled, required this.selected, required this.hintRegion});
+  _PicturePainter({
+    required this.zoom,
+    required this.image,
+    required this.highlight,
+    required this.puzzle,
+    required this.filled,
+    required this.selected,
+    required this.hintRegion,
+  }) : super(repaint: zoom);
+  final TransformationController zoom;
   final ui.Image? image;
   final ui.Image? highlight;
   final Puzzle puzzle;
@@ -377,10 +409,33 @@ class _PicturePainter extends CustomPainter {
   final int? selected;
   final int? hintRegion;
 
+  /// Smallest number height on screen, in logical px.
+  static const _minScreenFont = 8.0;
+  /// Largest number height, in picture px and on screen.
+  static const _maxFont = 40.0;
+  static const _maxScreenFont = 30.0;
+  static const _base = 100.0;
+  static final _cache = <(int, bool), TextPainter>{};
+
+  static TextPainter _label(int number, bool dark) => _cache.putIfAbsent((number, dark), () {
+        return TextPainter(
+          text: TextSpan(
+            text: '$number',
+            style: GoogleFonts.outfit(
+              fontSize: _base,
+              fontWeight: FontWeight.w500,
+              color: dark ? const Color(0xFF171717) : const Color(0xFF8C8C8C),
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+      });
+
   @override
   void paint(Canvas canvas, Size size) {
     if (image == null) return;
     final s = size.width / puzzle.width;
+    final k = s * zoom.value.getMaxScaleOnAxis(); // screen px per picture px
     canvas.save();
     canvas.scale(s);
     canvas.drawImage(image!, Offset.zero, Paint()..filterQuality = FilterQuality.medium);
@@ -388,19 +443,18 @@ class _PicturePainter extends CustomPainter {
       // Nearest-neighbour keeps the checker squares crisp when zoomed in.
       canvas.drawImage(highlight!, Offset.zero, Paint()..filterQuality = FilterQuality.none);
     }
-    if (selected != null) {
-      for (var r = 0; r < puzzle.regionCount; r++) {
-        if (filled[r] == 1 || puzzle.regionColor[r] != selected) continue;
-        final fontSize = puzzle.labelSize[r];
-        final tp = TextPainter(
-          text: TextSpan(
-            text: '${puzzle.palette[selected!].number}',
-            style: GoogleFonts.outfit(fontSize: fontSize, fontWeight: FontWeight.w600, color: const Color(0xFF171717)),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        tp.paint(canvas, Offset(puzzle.labelX[r] - tp.width / 2, puzzle.labelY[r] - tp.height / 2));
-      }
+    for (var r = 0; r < puzzle.regionCount; r++) {
+      if (filled[r] == 1) continue;
+      final font = math.min(math.min(puzzle.labelSize[r] * 1.1, _maxFont), _maxScreenFont / k);
+      if (font * k < _minScreenFont) continue;
+      final c = puzzle.regionColor[r];
+      final tp = _label(puzzle.palette[c].number, c == selected);
+      final f = font / _base;
+      canvas.save();
+      canvas.translate(puzzle.labelX[r] - tp.width * f / 2, puzzle.labelY[r] - tp.height * f / 2);
+      canvas.scale(f);
+      tp.paint(canvas, Offset.zero);
+      canvas.restore();
     }
     if (hintRegion != null) {
       final r = hintRegion!;
@@ -419,4 +473,34 @@ class _PicturePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PicturePainter old) =>
       old.image != image || old.highlight != highlight || old.selected != selected || old.hintRegion != hintRegion;
+}
+
+/// Panel-coloured wave bump behind the selected circle. Drawn in the circle's own
+/// coordinates: the panel's top edge is 24 px above the resting circle (panel and scroller padding).
+class _WavePainter extends CustomPainter {
+  _WavePainter({required this.t, required this.color});
+  final double t;
+  final Color color;
+
+  static const _edge = -24.0; // panel top edge
+  static const _halfWidth = 54.0;
+  static const _peak = -34.0; // 10 px above the panel edge when fully raised
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final top = _edge + (_peak - _edge) * t;
+    final w = _halfWidth;
+    final path = Path()
+      ..moveTo(cx - w, _edge)
+      ..cubicTo(cx - w * 0.5, _edge, cx - w * 0.55, top, cx, top)
+      ..cubicTo(cx + w * 0.55, top, cx + w * 0.5, _edge, cx + w, _edge)
+      ..lineTo(cx + w, 0)
+      ..lineTo(cx - w, 0)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) => old.t != t || old.color != color;
 }
