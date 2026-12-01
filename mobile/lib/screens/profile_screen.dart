@@ -31,7 +31,7 @@ class ProfileScreen extends StatelessWidget {
               const _Section('Impostazioni'),
               _Card(children: [
                 _SettingRow(
-                  icon: Icons.vibration,
+                  icon: 'vibration',
                   label: 'Vibrazione',
                   toggle: s.vibration,
                   onTap: () {
@@ -40,7 +40,7 @@ class ProfileScreen extends StatelessWidget {
                   },
                 ),
                 _SettingRow(
-                  icon: Icons.autorenew,
+                  icon: 'change',
                   label: 'Cambia colore automaticamente',
                   toggle: s.switchColor,
                   onTap: () {
@@ -49,7 +49,7 @@ class ProfileScreen extends StatelessWidget {
                   },
                 ),
                 _SettingRow(
-                  icon: Icons.format_list_numbered,
+                  icon: 'colour',
                   label: 'Mostra zone rimaste per colore',
                   toggle: s.colorLeft,
                   onTap: () {
@@ -60,15 +60,15 @@ class ProfileScreen extends StatelessWidget {
               ]),
               const _Section('Generale'),
               _Card(children: [
-                _SettingRow(icon: Icons.star_outline, label: 'Valuta l\'app', onTap: () => _placeholder(context)),
-                _SettingRow(icon: Icons.mail_outline, label: 'Contattaci', onTap: () => _placeholder(context)),
-                _SettingRow(icon: Icons.ios_share, label: 'Condividi l\'app', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'star', label: 'Valuta l\'app', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'mail', label: 'Contattaci', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'share', label: 'Condividi l\'app', onTap: () => _placeholder(context)),
               ]),
               const _Section('Informazioni'),
               _Card(children: [
-                _SettingRow(icon: Icons.info_outline, label: 'Informazioni sull\'app', onTap: () => _placeholder(context)),
-                _SettingRow(icon: Icons.privacy_tip_outlined, label: 'Informativa sulla privacy', onTap: () => _placeholder(context)),
-                _SettingRow(icon: Icons.description_outlined, label: 'Termini e condizioni', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'about', label: 'Informazioni sull\'app', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'document', label: 'Informativa sulla privacy', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'document', label: 'Termini e condizioni', onTap: () => _placeholder(context)),
               ]),
             ],
           );
@@ -134,7 +134,7 @@ class _Card extends StatelessWidget {
 /// Row of 64 px height. With [toggle] set it shows the custom switch, otherwise a chevron.
 class _SettingRow extends StatelessWidget {
   const _SettingRow({required this.icon, required this.label, required this.onTap, this.toggle});
-  final IconData icon;
+  final String icon;
   final String label;
   final VoidCallback onTap;
   final bool? toggle;
@@ -147,7 +147,7 @@ class _SettingRow extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(children: [
-              Icon(icon, size: 24, color: AppColors.textPrimary),
+              AppIcon(icon),
               const SizedBox(width: 16),
               Expanded(child: Text(label, style: AppText.bodyL)),
               if (toggle != null)

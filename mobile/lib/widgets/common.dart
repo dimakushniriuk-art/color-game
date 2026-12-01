@@ -1,8 +1,25 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../data/catalog.dart';
 import '../theme.dart';
+
+/// Icon from the Figma set in assets/icons (exported SVGs, tinted to [color]).
+class AppIcon extends StatelessWidget {
+  const AppIcon(this.name, {super.key, this.size = 24, this.color = AppColors.textPrimary});
+  final String name;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SvgPicture.asset(
+        'assets/icons/$name.svg',
+        width: size,
+        height: size,
+        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      );
+}
 
 /// Screen heading, Crimson 40 as in the Figma "Gallery / My Works / Profile" frames.
 class ScreenTitle extends StatelessWidget {
@@ -70,7 +87,7 @@ class PictureTile extends StatelessWidget {
                   width: 28,
                   height: 28,
                   decoration: const BoxDecoration(color: AppColors.surfaceInverse, shape: BoxShape.circle),
-                  child: const Icon(Icons.check, size: 18, color: AppColors.textInverse),
+                  child: const Center(child: AppIcon('check', size: 18, color: AppColors.textInverse)),
                 ),
               ),
           ],
@@ -92,7 +109,7 @@ class PillButton extends StatelessWidget {
   });
   final String label;
   final VoidCallback? onTap;
-  final IconData? icon;
+  final String? icon;
   final Color background;
   final Color foreground;
 
@@ -113,8 +130,8 @@ class PillButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, size: 24, color: foreground),
-                    const SizedBox(width: 8),
+                    AppIcon(icon!, color: foreground),
+                    const SizedBox(width: 12),
                   ],
                   Flexible(
                     child: Text(
@@ -141,7 +158,7 @@ class RoundIconButton extends StatelessWidget {
     this.background = AppColors.surface,
     this.foreground = AppColors.textPrimary,
   });
-  final IconData icon;
+  final String icon;
   final VoidCallback? onTap;
   final Color background;
   final Color foreground;
@@ -157,7 +174,7 @@ class RoundIconButton extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             customBorder: const CircleBorder(),
-            child: Icon(icon, size: 24, color: foreground),
+            child: Center(child: AppIcon(icon, color: foreground)),
           ),
         ),
       );
@@ -170,9 +187,9 @@ class FloatingTabBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static const _items = [
-    (Icons.grid_view, 'Galleria'),
-    (Icons.photo_library_outlined, 'I miei lavori'),
-    (Icons.person_outline, 'Profilo'),
+    ('gallery', 'Galleria'),
+    ('works', 'I miei lavori'),
+    ('profile', 'Profilo'),
   ];
 
   @override
@@ -196,7 +213,7 @@ class FloatingTabBar extends StatelessWidget {
 
 class _TabButton extends StatelessWidget {
   const _TabButton({required this.icon, required this.label, required this.selected, required this.onTap});
-  final IconData icon;
+  final String icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -215,7 +232,7 @@ class _TabButton extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 22, color: AppColors.textPrimary),
+                AppIcon(icon),
                 const SizedBox(height: 2),
                 Text(label, style: AppText.tabLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
               ],

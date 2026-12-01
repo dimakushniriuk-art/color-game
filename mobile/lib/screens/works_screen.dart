@@ -115,7 +115,8 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
       for (final r in appState.work(widget.art.id)?.filled ?? const <int>[]) {
         if (r < filled.length) filled[r] = 1;
       }
-      final rgba = composeRgba(p, filled);
+      final done = appState.work(widget.art.id)?.completed ?? false;
+      final rgba = composeRgba(p, filled, showOutline: !done);
       final img = await decodeRgba(rgba, p.width, p.height);
       if (mounted) {
         setState(() {
@@ -202,7 +203,7 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
                 top: padding.top + 8,
                 right: 24,
                 child: RoundIconButton(
-                  icon: Icons.close,
+                  icon: 'close',
                   background: AppColors.textPrimary,
                   foreground: AppColors.textInverse,
                   onTap: () => Navigator.of(context).pop(),
@@ -217,16 +218,16 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
                     Expanded(
                       child: PillButton(
                         label: work?.completed == true ? 'Colora di nuovo' : 'Continua a colorare',
-                        icon: Icons.brush,
+                        icon: 'arrow_circle',
                         background: AppColors.surface,
                         foreground: AppColors.textPrimary,
                         onTap: _colour,
                       ),
                     ),
                     const SizedBox(width: 12),
-                    RoundIconButton(icon: Icons.download, onTap: p == null ? null : _save),
+                    RoundIconButton(icon: 'download', onTap: p == null ? null : _save),
                     const SizedBox(width: 12),
-                    RoundIconButton(icon: Icons.delete_outline, onTap: _delete),
+                    RoundIconButton(icon: 'delete', onTap: _delete),
                   ],
                 ),
               ),

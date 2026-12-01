@@ -175,20 +175,22 @@ List<int> _rgbOf(Map<String, dynamic> p) {
 }
 
 /// Renders the picture: filled regions in colour, the rest white, outlines in black.
-/// [filled] has one flag per region (1 = coloured).
-Uint8List composeRgba(Puzzle p, Uint8List filled) {
+/// [filled] has one flag per region (1 = coloured). With [showOutline] false the
+/// outline pixels take their region's colour too (finished picture, no lines).
+Uint8List composeRgba(Puzzle p, Uint8List filled, {bool showOutline = true}) {
   final n = p.width * p.height;
   final out = Uint8List(n * 4);
   final colors = [for (final c in p.palette) (c.r, c.g, c.b)];
   for (var i = 0; i < n; i++) {
     final r = p.idmap[i];
     final o = i * 4;
-    if (r >= 0 && filled[r] == 1 && p.outline[i] == 0) {
+    final line = showOutline && p.outline[i] == 1;
+    if (r >= 0 && filled[r] == 1 && !line) {
       final c = colors[p.regionColor[r]];
       out[o] = c.$1;
       out[o + 1] = c.$2;
       out[o + 2] = c.$3;
-    } else if (p.outline[i] == 1) {
+    } else if (line) {
       out[o] = 0;
       out[o + 1] = 0;
       out[o + 2] = 0;

@@ -117,7 +117,7 @@ class _PlayScreenState extends State<PlayScreen> {
       await appState.markCompleted(widget.art, p.regionCount, filledList);
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => CompleteScreen(art: widget.art, rgba: _rgba!, width: p.width, height: p.height),
+        builder: (_) => CompleteScreen(art: widget.art, rgba: composeRgba(p, filled, showOutline: false), width: p.width, height: p.height),
       ));
     }
   }
@@ -230,7 +230,7 @@ class _PlayScreenState extends State<PlayScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          RoundIconButton(icon: Icons.arrow_back, onTap: () => Navigator.of(context).pop()),
+          RoundIconButton(icon: 'arrow_left', onTap: () => Navigator.of(context).pop()),
           Material(
             color: AppColors.surface,
             shape: const StadiumBorder(),
