@@ -15,11 +15,13 @@ class PaletteEntry {
 
 /// Raw bytes of a downloaded package, sent to a background isolate for parsing.
 class RawPackage {
-  RawPackage({required this.paletteJson, required this.regionsJson, required this.idmapPng, this.outlinePng});
+  RawPackage({required this.paletteJson, required this.regionsJson, required this.idmapPng, this.outlinePng, this.originalJpg});
   final String paletteJson;
   final String regionsJson;
   final Uint8List idmapPng;
   final Uint8List? outlinePng;
+  /// originale.jpg: the real painting. A coloured zone shows these pixels.
+  final Uint8List? originalJpg;
 }
 
 /// A colouring picture ready to play. Region index r is a position in [regionColor].
@@ -35,6 +37,7 @@ class Puzzle {
     required this.labelY,
     required this.labelSize,
     required this.area,
+    required this.fill,
   });
 
   final int width, height;
@@ -49,6 +52,9 @@ class Puzzle {
   /// the largest circle that fits in the region there.
   final Float64List labelX, labelY, labelSize;
   final Int32List area;
+  /// RGB per pixel (3 bytes) shown when the pixel's zone is coloured: the original
+  /// painting when the package has one, else the zone's palette colour.
+  final Uint8List fill;
 
   int get regionCount => regionColor.length;
 
@@ -172,7 +178,36 @@ Puzzle parsePackage(RawPackage raw) {
     labelSize[r] = math.max(0.5, bestD[r] / 3.0 + 0.5);
   }
 
+  // What a coloured zone shows: the real painting's pixels, so the result looks like
+  // the original. Without originale.jpg (or with a size mismatch) use the palette colour.
+  final fill = Uint8List(n * 3);
+  img.Image? orig;
+  if (raw.originalJpg != null) {
+    orig = img.decodeImage(raw.originalJpg!);
+    if (orig != null && (orig.width != w || orig.height != h)) {
+      orig = img.copyResize(orig, width: w, height: h, interpolation: img.Interpolation.average);
+    }
+  }
+  for (var y = 0, i = 0; y < h; y++) {
+    for (var x = 0; x < w; x++, i++) {
+      final o = i * 3;
+      if (orig != null) {
+        final px = orig.getPixel(x, y);
+        fill[o] = px.r.toInt();
+        fill[o + 1] = px.g.toInt();
+        fill[o + 2] = px.b.toInt();
+      } else {
+        final r = idmap[i];
+        final c = r >= 0 ? palette[regionColor[r]] : null;
+        fill[o] = c?.r ?? 255;
+        fill[o + 1] = c?.g ?? 255;
+        fill[o + 2] = c?.b ?? 255;
+      }
+    }
+  }
+
   return Puzzle(
+    fill: fill,
     width: w,
     height: h,
     idmap: idmap,
@@ -199,7 +234,7 @@ List<int> _rgbOf(Map<String, dynamic> p) {
 Uint8List composeRgba(Puzzle p, Uint8List filled, {bool showOutline = true}) {
   final n = p.width * p.height;
   final out = Uint8List(n * 4);
-  final colors = [for (final c in p.palette) (c.r, c.g, c.b)];
+  final fill = p.fill;
   for (var i = 0; i < n; i++) {
     final r = p.idmap[i];
     final o = i * 4;
@@ -207,10 +242,9 @@ Uint8List composeRgba(Puzzle p, Uint8List filled, {bool showOutline = true}) {
     // A coloured zone hides the outline that runs through it.
     final line = showOutline && p.outline[i] == 1 && !done;
     if (done) {
-      final c = colors[p.regionColor[r]];
-      out[o] = c.$1;
-      out[o + 1] = c.$2;
-      out[o + 2] = c.$3;
+      out[o] = fill[i * 3];
+      out[o + 1] = fill[i * 3 + 1];
+      out[o + 2] = fill[i * 3 + 2];
     } else if (line) {
       out[o] = 0;
       out[o + 1] = 0;
@@ -227,14 +261,14 @@ Uint8List composeRgba(Puzzle p, Uint8List filled, {bool showOutline = true}) {
 
 /// Colours one region in place in [rgba], outline pixels inside it included.
 void paintRegion(Puzzle p, Uint8List rgba, int region, Uint8List filled) {
-  final c = p.palette[p.regionColor[region]];
   final n = p.width * p.height;
+  final fill = p.fill;
   for (var i = 0; i < n; i++) {
     if (p.idmap[i] != region) continue;
     final o = i * 4;
-    rgba[o] = c.r;
-    rgba[o + 1] = c.g;
-    rgba[o + 2] = c.b;
+    rgba[o] = fill[i * 3];
+    rgba[o + 1] = fill[i * 3 + 1];
+    rgba[o + 2] = fill[i * 3 + 2];
   }
   filled[region] = 1;
 }

@@ -179,12 +179,14 @@ Future<Puzzle> loadPuzzle(Artwork art) async {
     get('regions.json'),
     get('regions_idmap.png'),
     get('outline.png').then<Uint8List?>((b) => b).catchError((_) => null),
+    get('originale.jpg').then<Uint8List?>((b) => b).catchError((_) => null),
   ]);
   final raw = RawPackage(
     paletteJson: utf8.decode(results[0] as Uint8List),
     regionsJson: utf8.decode(results[1] as Uint8List),
     idmapPng: results[2] as Uint8List,
     outlinePng: results[3],
+    originalJpg: results[4],
   );
   return compute(parsePackage, raw);
 }

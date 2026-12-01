@@ -79,7 +79,7 @@ class _InProgressScreenState extends State<InProgressScreen> {
 
   /// Plays the replay, holds the result, then starts again until the screen closes.
   Future<void> _replay(Puzzle p, List<int> order, Uint8List empty, Int32List start, Int32List pixels) async {
-    final colors = [for (final c in p.palette) (c.r, c.g, c.b)];
+    final fill = p.fill;
     final perStep = order.isEmpty ? 1 : (order.length / _steps).ceil();
     while (!_disposed) {
       final rgba = composeRgba(p, empty);
@@ -88,12 +88,12 @@ class _InProgressScreenState extends State<InProgressScreen> {
       for (var k = 0; k < order.length && !_disposed; k += perStep) {
         for (var j = k; j < k + perStep && j < order.length; j++) {
           final r = order[j];
-          final c = colors[p.regionColor[r]];
           for (var q = start[r]; q < start[r + 1]; q++) {
-            final o = pixels[q] * 4;
-            rgba[o] = c.$1;
-            rgba[o + 1] = c.$2;
-            rgba[o + 2] = c.$3;
+            final i = pixels[q];
+            final o = i * 4;
+            rgba[o] = fill[i * 3];
+            rgba[o + 1] = fill[i * 3 + 1];
+            rgba[o + 2] = fill[i * 3 + 2];
           }
         }
         await _show(rgba, p);
