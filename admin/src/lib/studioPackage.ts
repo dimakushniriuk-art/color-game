@@ -59,6 +59,8 @@ export async function parseStudioZip(file: File): Promise<ParsedPackage> {
   if (lin) out['linee.png'] = lin;
   const orig = find(files, 'immagini/originale.jpg'); // "Rivela l'originale"
   if (orig) out['originale.jpg'] = orig;
+  const svg = find(files, 'vettoriale/linee.svg'); // linee vettoriali: sketch + confini delle zone
+  if (svg) out['linee.svg'] = svg;
   return {
     name: d.nome || file.name.replace(/(_pacchetto)?\.zip$/i, ''),
     width: d.larghezza, height: d.altezza, colors: palette.length, zones: regions.length,
@@ -66,7 +68,7 @@ export async function parseStudioZip(file: File): Promise<ParsedPackage> {
   };
 }
 
-const TYPES: Record<string, string> = { json: 'application/json', png: 'image/png', jpg: 'image/jpeg' };
+const TYPES: Record<string, string> = { json: 'application/json', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml' };
 
 /** Carica il pacchetto in una cartella nuova (opere/<id>/pacchetto/<data>) così la cache non serve file vecchi. */
 export async function uploadPackage(artworkId: string, pkg: ParsedPackage, onStep?: (msg: string) => void): Promise<string> {

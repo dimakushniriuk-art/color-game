@@ -327,6 +327,7 @@
 
 <script src="vendor/supabase-2.119.2.js"></script>
 <script src="team.js"></script>
+<script src="vettori.js"></script>
 <script src="matite.js"></script>
 <script>
 "use strict";
@@ -1231,8 +1232,9 @@ async function apriInApp(opz = {}) {
   const palette = r.palette.map((c, i) => { const m = nomeMatita(i); return { numero: i + 1, hex: hex(c), rgb: c, ...(m ? { matita: { codice: m.cod, nome: m.nome } } : {}) }; });
   const zone = []; for (let k = 0; k < r.R; k++) zone.push({ id: k, colore: r.regColor[k] + 1, etichetta: { x: Math.round(r.pos[k * 3]), y: Math.round(r.pos[k * 3 + 1]), raggio: +r.pos[k * 3 + 2].toFixed(1) } });
   const th = document.createElement("canvas"), k = 300 / Math.max(r.W, r.H); th.width = Math.round(r.W * k); th.height = Math.round(r.H * k); th.getContext("2d").drawImage(lin, 0, 0, th.width, th.height);
+  const svg = await Vettori.creaSVGLinee({ sketch: st.sketch, zona: r.full, W: r.W, H: r.H });
   const rec = { id: opz.id || "a" + Date.now().toString(36), nome: st.nome, creato: Date.now(), aggiornato: Date.now(), dati: { nome: st.nome, larghezza: r.W, altezza: r.H, palette, zone },
-    mappa: await blobDi(mz), linee: await blobDi(lin), colorata: await blobDi(col), originale: await blobDi(origAllineata(r.W, r.H), "image/jpeg", 0.93), progresso: new Uint16Array(r.R), mini: th.toDataURL("image/jpeg", 0.8) };
+    mappa: await blobDi(mz), linee: await blobDi(lin), svg, colorata: await blobDi(col), originale: await blobDi(origAllineata(r.W, r.H), "image/jpeg", 0.93), progresso: new Uint16Array(r.R), mini: th.toDataURL("image/jpeg", 0.8) };
   const d = await db(); await new Promise((ok, ko) => { const t = d.transaction("app", "readwrite"); t.objectStore("app").put(rec); t.oncomplete = ok; t.onerror = () => ko(t.error); });
   if (opz.incorporato) return rec.id;
   window.open("app.html?id=" + rec.id, "_blank"); log(`"${st.nome}" inviata all'app di colorazione.`, "ok");
@@ -1264,8 +1266,10 @@ async function recordDaSegmentazione(id) {
   const zone = []; for (let k = 0; k < r.nReg; k++) zone.push({ id: k, colore: r.regColor[k] + 1, etichetta: { x: Math.round(r.pos[k * 3]), y: Math.round(r.pos[k * 3 + 1]), raggio: +r.pos[k * 3 + 2].toFixed(1) } });
   const th = document.createElement("canvas"), k = 300 / Math.max(w, h); th.width = Math.round(w * k); th.height = Math.round(h * k); const tg2 = th.getContext("2d"); tg2.fillStyle = "#fff"; tg2.fillRect(0, 0, th.width, th.height);
   if (schizzo) tg2.drawImage(await caricaImg(URL.createObjectURL(schizzo)), 0, 0, th.width, th.height); else tg2.drawImage(lin, 0, 0, th.width, th.height);
+  // linee vettoriali (SVG): sketch del blocco 2 + confini dei pezzi, nitide a qualsiasi zoom
+  const svg = await Vettori.creaSVGLinee({ sketch: schizzo, zona: r.reg, W: w, H: h });
   const rec = { id, nome: st.nome, creato: Date.now(), aggiornato: Date.now(), dati: { nome: st.nome, larghezza: w, altezza: h, palette, zone },
-    mappa: await blobDi(mz), linee: await blobDi(lin), schizzo, colorata: await blobDi(col), originale: await blobDi(canvasDa(st.base, w, h), "image/jpeg", 0.93), progresso: new Uint16Array(r.nReg), mini: th.toDataURL("image/jpeg", 0.8) };
+    mappa: await blobDi(mz), linee: await blobDi(lin), schizzo, svg, colorata: await blobDi(col), originale: await blobDi(canvasDa(st.base, w, h), "image/jpeg", 0.93), progresso: new Uint16Array(r.nReg), mini: th.toDataURL("image/jpeg", 0.8) };
   const d = await db(); await new Promise((ok, ko) => { const t = d.transaction("app", "readwrite"); t.objectStore("app").put(rec); t.oncomplete = ok; t.onerror = () => ko(t.error); });
 }
 // passo 4: il disegno da colorare dentro la pagina
@@ -1307,6 +1311,7 @@ async function zipPassoQuattro() {
     { nome: "immagini/originale.jpg", dati: await byt(rec.originale) },
   ];
   if (rec.schizzo) files.push({ nome: "immagini/schizzo_alta.png", dati: await byt(rec.schizzo) });
+  if (rec.svg) files.push({ nome: "vettoriale/linee.svg", dati: enc.encode(rec.svg) }); // linee vettoriali: sketch + confini delle zone
   const blob = creaZip(files);
   const nome = (rec.nome || "opera").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "opera";
   return { blob, nome, titolo: rec.nome };
