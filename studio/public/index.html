@@ -222,6 +222,7 @@
         <label class="check"><input type="checkbox" id="linee4" checked> Sovrapponi le linee dello sketch</label>
         <button class="principale" id="btnSchermo" disabled>Apri a schermo intero</button>
         <button class="principale" id="btnAdmin" disabled style="background:var(--ok);border-color:var(--ok)">📤 Invia all'admin</button>
+        <button class="sec" id="btnZip4" disabled title="Scarica sul computer lo stesso pacchetto che si invia all'admin">⬇ Salva zip</button>
         <a id="vaiAdmin" href="/admin/#/opere" style="display:none;font-family:system-ui;font-size:13px;align-self:center">Apri l'admin →</a>
         <button class="sec" id="btnRigenera4" disabled>Ricrea dal passo 3</button>
         <span class="nota">Nel menu ⋯ dell'app: "Rivela l'originale" oppure colore piatto, "solo il colore giusto", numeri.</span>
@@ -1271,7 +1272,7 @@ async function aggiornaColora() {
   else { if (!st.res) return; await apriInApp({ id, incorporato: true }); }
   st.idApp = id;
   $("frameApp").src = "app.html?id=" + id + "&incorporato=1&t=" + Date.now(); $("vuotoApp").style.display = "none";
-  $("btnSchermo").disabled = $("btnRigenera4").disabled = $("btnAdmin").disabled = false;
+  $("btnSchermo").disabled = $("btnRigenera4").disabled = $("btnAdmin").disabled = $("btnZip4").disabled = false;
 }
 $("btnSchermo").onclick = () => window.open("app.html?id=" + st.idApp, "_blank");
 // passo 4 → admin: invia esattamente il disegno del blocco 4 (zone scelte, linee, colori, originale)
@@ -1282,35 +1283,51 @@ async function lineeNere(blob) { // linee grigie/nere su bianco → nere pure (l
   for (let i = 0; i < d.data.length; i += 4) { const v = (d.data[i] + d.data[i + 1] + d.data[i + 2]) / 3 < 245 && d.data[i + 3] > 128 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
   g.putImageData(d, 0, 0); return blobDi(c);
 }
+// stesso zip per "Invia all'admin" e "Salva zip" (blocco 4)
+async function zipPassoQuattro() {
+  const d = await db(), rec = await new Promise((ok, ko) => { const t = d.transaction("app", "readonly"), r = t.objectStore("app").get(st.idApp); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+  if (!rec) throw new Error("disegno del passo 4 non trovato: premi \"Ricrea dal passo 3\"");
+  const enc = new TextEncoder(), byt = async (b) => new Uint8Array(await b.arrayBuffer());
+  const dati = { formato: "arte-da-colorare", versione: 1, origine: "studio-passo-4", creato: new Date().toISOString(), zone_da: $("zone4").value,
+    nome: rec.dati.nome, larghezza: rec.dati.larghezza, altezza: rec.dati.altezza, palette: rec.dati.palette, zone: rec.dati.zone,
+    mappa_zone: { file: "dati/mappa_zone.png", codifica: "id = R + G*256 + B*65536" } };
+  const files = [
+    { nome: "dati/zone.json", dati: enc.encode(JSON.stringify(dati)) },
+    { nome: "dati/mappa_zone.png", dati: await byt(rec.mappa) },
+    { nome: "immagini/sketch.png", dati: await byt(await lineeNere(rec.linee)) },
+    { nome: "immagini/linee.png", dati: await byt(rec.linee) }, // linee originali del blocco 4 (grigio = contorni dei pezzi)
+    { nome: "immagini/colorata_piatta.png", dati: await byt(rec.colorata) },
+    { nome: "immagini/originale.jpg", dati: await byt(rec.originale) },
+  ];
+  if (rec.schizzo) files.push({ nome: "immagini/schizzo_alta.png", dati: await byt(rec.schizzo) });
+  const blob = creaZip(files);
+  const nome = (rec.nome || "opera").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "opera";
+  return { blob, nome, titolo: rec.nome };
+}
 $("btnAdmin").onclick = async () => {
   if (!window.team || !window.team.utente) return log("Per inviare all'admin entra prima con l'account del team (in alto).", "err");
   const btn = $("btnAdmin"); btn.disabled = true;
   try {
-    const d = await db(), rec = await new Promise((ok, ko) => { const t = d.transaction("app", "readonly"), r = t.objectStore("app").get(st.idApp); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
-    if (!rec) throw new Error("disegno del passo 4 non trovato: premi \"Ricrea dal passo 3\"");
     log("Preparo il pacchetto per l'admin…");
-    const enc = new TextEncoder(), byt = async (b) => new Uint8Array(await b.arrayBuffer());
-    const dati = { formato: "arte-da-colorare", versione: 1, origine: "studio-passo-4", creato: new Date().toISOString(), zone_da: $("zone4").value,
-      nome: rec.dati.nome, larghezza: rec.dati.larghezza, altezza: rec.dati.altezza, palette: rec.dati.palette, zone: rec.dati.zone,
-      mappa_zone: { file: "dati/mappa_zone.png", codifica: "id = R + G*256 + B*65536" } };
-    const files = [
-      { nome: "dati/zone.json", dati: enc.encode(JSON.stringify(dati)) },
-      { nome: "dati/mappa_zone.png", dati: await byt(rec.mappa) },
-      { nome: "immagini/sketch.png", dati: await byt(await lineeNere(rec.linee)) },
-      { nome: "immagini/linee.png", dati: await byt(rec.linee) }, // linee originali del blocco 4 (grigio = contorni dei pezzi)
-      { nome: "immagini/colorata_piatta.png", dati: await byt(rec.colorata) },
-      { nome: "immagini/originale.jpg", dati: await byt(rec.originale) },
-    ];
-    if (rec.schizzo) files.push({ nome: "immagini/schizzo_alta.png", dati: await byt(rec.schizzo) });
-    const blob = creaZip(files);
-    const nome = (rec.nome || "opera").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "opera";
+    const { blob, nome, titolo } = await zipPassoQuattro();
     const percorso = `inbox/${new Date().toISOString().replace(/[:.]/g, "-")}_${nome}.zip`;
     log(`Invio all'admin (${(blob.size / 1048576).toFixed(1)} MB)…`);
     const { error } = await window.team.client.storage.from("coloring").upload(percorso, blob, { contentType: "application/zip" });
     if (error) throw new Error(error.message);
-    log(`"${rec.nome}" inviato: lo trovi nell'Admin, in "Arrivati dallo Studio".`, "ok");
+    log(`"${titolo}" inviato: lo trovi nell'Admin, in "Arrivati dallo Studio".`, "ok");
     if (window.team.sito) $("vaiAdmin").style.display = "";
   } catch (e) { log("Invio all'admin non riuscito: " + e.message, "err"); }
+  btn.disabled = false;
+};
+$("btnZip4").onclick = async () => {
+  const btn = $("btnZip4"); btn.disabled = true;
+  try {
+    log("Preparo lo zip…");
+    const { blob, nome } = await zipPassoQuattro(), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `${nome}_pacchetto.zip`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    log(`Zip salvato (${(blob.size / 1048576).toFixed(1)} MB): è lo stesso che si invia all'admin, si può importare dall'Admin con "Importa pacchetti dallo Studio".`, "ok");
+  } catch (e) { log("Zip non creato: " + e.message, "err"); }
   btn.disabled = false;
 };
 $("btnRigenera4").onclick = aggiornaColora;
