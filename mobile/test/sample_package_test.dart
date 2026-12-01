@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:colour_app/data/puzzle.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,5 +26,17 @@ void main() {
       expect(p.labelY[r], inInclusiveRange(0, p.height));
     }
     expect(p.outline.where((v) => v == 1).length, greaterThan(0));
+
+    // Checker overlay covers exactly the unfilled pixels of the chosen colour.
+    final filled = Uint8List(p.regionCount);
+    final color = p.regionColor[0];
+    final hl = highlightRgba(p, filled, color);
+    for (var i = 0; i < p.width * p.height; i += 97) {
+      final r = p.idmap[i];
+      final expected = p.regionColor[r] == color && p.outline[i] == 0;
+      expect(hl[i * 4 + 3] == 255, expected);
+    }
+    filled.fillRange(0, p.regionCount, 1);
+    expect(highlightRgba(p, filled, color).every((v) => v == 0), isTrue);
   });
 }

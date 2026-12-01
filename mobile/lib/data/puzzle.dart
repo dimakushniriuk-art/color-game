@@ -218,6 +218,29 @@ void paintRegion(Puzzle p, Uint8List rgba, int region, Uint8List filled) {
   filled[region] = 1;
 }
 
+/// Overlay for the selected colour: a grey-and-white checker pattern on every
+/// unfilled region of [color], transparent elsewhere, so those zones stand out.
+/// [cell] is the checker square size in picture pixels.
+Uint8List highlightRgba(Puzzle p, Uint8List filled, int color, {int? cell}) {
+  final w = p.width;
+  final n = w * p.height;
+  final c = cell ?? (w / 120).round().clamp(3, 16);
+  final out = Uint8List(n * 4);
+  for (var i = 0; i < n; i++) {
+    final r = p.idmap[i];
+    if (r < 0 || filled[r] == 1 || p.regionColor[r] != color || p.outline[i] == 1) continue;
+    final x = i % w, y = i ~/ w;
+    final dark = ((x ~/ c) + (y ~/ c)).isEven;
+    final o = i * 4;
+    final v = dark ? 196 : 236;
+    out[o] = v;
+    out[o + 1] = v;
+    out[o + 2] = v;
+    out[o + 3] = 255;
+  }
+  return out;
+}
+
 Future<ui.Image> decodeRgba(Uint8List rgba, int width, int height) async {
   final buffer = await ui.ImmutableBuffer.fromUint8List(rgba);
   final desc = ui.ImageDescriptor.raw(buffer, width: width, height: height, pixelFormat: ui.PixelFormat.rgba8888);

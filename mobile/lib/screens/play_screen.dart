@@ -26,6 +26,9 @@ class _PlayScreenState extends State<PlayScreen> {
   Uint8List? _rgba;
   Uint8List? _filled;
   ui.Image? _image;
+  /// Checker overlay on the unfilled zones of the selected colour.
+  ui.Image? _highlight;
+  int _highlightToken = 0;
   List<int> _remaining = [];
   int? _selected;
   Size _viewport = Size.zero;
@@ -66,9 +69,32 @@ class _PlayScreenState extends State<PlayScreen> {
         _remaining = _countRemaining(p, filled);
         _selected = _firstAvailable(0);
       });
+      _updateHighlight();
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
+  }
+
+  void _select(int i) {
+    setState(() {
+      _selected = i;
+      _hintRegion = null;
+    });
+    _updateHighlight();
+  }
+
+  /// Rebuilds the checker overlay for the selected colour (after a fill or a colour change).
+  Future<void> _updateHighlight() async {
+    final p = _puzzle;
+    final sel = _selected;
+    final token = ++_highlightToken;
+    if (p == null || sel == null) {
+      setState(() => _highlight = null);
+      return;
+    }
+    final img = await decodeRgba(highlightRgba(p, _filled!, sel), p.width, p.height);
+    if (!mounted || token != _highlightToken) return;
+    setState(() => _highlight = img);
   }
 
   List<int> _countRemaining(Puzzle p, Uint8List filled) {
@@ -112,6 +138,7 @@ class _PlayScreenState extends State<PlayScreen> {
       _image = img;
       _selected = selected;
     });
+    _updateHighlight();
 
     if (_remaining.every((x) => x == 0)) {
       _finishing = true;
@@ -205,6 +232,7 @@ class _PlayScreenState extends State<PlayScreen> {
                                   size: Size(childW, childH),
                                   painter: _PicturePainter(
                                     image: _image,
+                                    highlight: _highlight,
                                     puzzle: p,
                                     filled: _filled!,
                                     selected: _selected,
@@ -281,10 +309,7 @@ class _PlayScreenState extends State<PlayScreen> {
                     left: _remaining[i],
                     showLeft: appState.settings.colorLeft,
                     selected: _selected == i,
-                    onTap: () => setState(() {
-                      _selected = i;
-                      _hintRegion = null;
-                    }),
+                    onTap: () => _select(i),
                   ),
                 ),
           ],
@@ -335,8 +360,9 @@ class _ColorChip extends StatelessWidget {
 
 /// Draws the picture, then the numbers of the selected colour's unfilled regions.
 class _PicturePainter extends CustomPainter {
-  _PicturePainter({required this.image, required this.puzzle, required this.filled, required this.selected, required this.hintRegion});
+  _PicturePainter({required this.image, required this.highlight, required this.puzzle, required this.filled, required this.selected, required this.hintRegion});
   final ui.Image? image;
+  final ui.Image? highlight;
   final Puzzle puzzle;
   final Uint8List filled;
   final int? selected;
@@ -349,6 +375,10 @@ class _PicturePainter extends CustomPainter {
     canvas.save();
     canvas.scale(s);
     canvas.drawImage(image!, Offset.zero, Paint()..filterQuality = FilterQuality.medium);
+    if (highlight != null) {
+      // Nearest-neighbour keeps the checker squares crisp when zoomed in.
+      canvas.drawImage(highlight!, Offset.zero, Paint()..filterQuality = FilterQuality.none);
+    }
     if (selected != null) {
       for (var r = 0; r < puzzle.regionCount; r++) {
         if (filled[r] == 1 || puzzle.regionColor[r] != selected) continue;
@@ -379,5 +409,5 @@ class _PicturePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PicturePainter old) =>
-      old.image != image || old.selected != selected || old.hintRegion != hintRegion;
+      old.image != image || old.highlight != highlight || old.selected != selected || old.hintRegion != hintRegion;
 }
