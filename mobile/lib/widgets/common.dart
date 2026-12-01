@@ -68,7 +68,10 @@ class PictureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final completed = appState.work(art.id)?.completed ?? false;
+    final work = appState.work(art.id);
+    final completed = work?.completed ?? false;
+    final preview = appState.preview(art.id);
+    final started = work != null && (completed || work.filled.isNotEmpty) && preview != null;
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
@@ -76,11 +79,9 @@ class PictureTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            art.thumbUrl == null
-                ? const ColoredBox(color: AppColors.surface)
-                : art.thumbUrl!.startsWith(demoPrefix)
-                    ? Image.asset(art.thumbUrl!.substring(demoPrefix.length), fit: BoxFit.cover)
-                    : Image.network(art.thumbUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.surface)),
+            // Started: the picture as coloured so far (or finished).
+            // Not started: a black-and-white preview with the outline on top.
+            started ? Image.memory(preview, fit: BoxFit.cover, gaplessPlayback: true) : _LineArt(art: art),
             if (completed)
               Positioned(
                 top: 12,
@@ -97,6 +98,42 @@ class PictureTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Not-started tile: the coloured thumbnail in grey, lightened, with the package outline over it.
+class _LineArt extends StatelessWidget {
+  const _LineArt({required this.art});
+  final Artwork art;
+
+  static const _grey = ColorFilter.matrix([
+    0.13, 0.43, 0.04, 0, 110, //
+    0.13, 0.43, 0.04, 0, 110,
+    0.13, 0.43, 0.04, 0, 110,
+    0, 0, 0, 1, 0,
+  ]);
+  // Outline PNG (black on white) -> black lines on transparent, at 60% so small tiles stay readable.
+  static const _lines = ColorFilter.matrix([
+    0, 0, 0, 0, 0, //
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0,
+    -0.1276, -0.4291, -0.0433, 0, 153,
+  ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final base = art.packageUrl.endsWith('/') ? art.packageUrl : '${art.packageUrl}/';
+    return ColoredBox(
+      color: Colors.white,
+      child: Stack(fit: StackFit.expand, children: [
+        if (art.thumbUrl != null) ColorFiltered(colorFilter: _grey, child: _image(art.thumbUrl!)),
+        ColorFiltered(colorFilter: _lines, child: _image('${base}outline.png')),
+      ]),
+    );
+  }
+
+  static Widget _image(String url) => url.startsWith(demoPrefix)
+      ? Image.asset(url.substring(demoPrefix.length), fit: BoxFit.cover)
+      : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink());
 }
 
 /// Pill button, 62 high (Figma "Continue" and "Colour Again").

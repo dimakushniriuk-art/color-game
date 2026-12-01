@@ -17,3 +17,18 @@ Future<void> saveToGallery(Uint8List rgba, int width, int height, String name) a
   final png = await encodeRgbaPng(rgba, width, height);
   await Gal.putImageBytes(png, name: name);
 }
+
+/// Downscaled PNG for gallery tiles (longest side [max] px), encoded in a background isolate.
+Future<Uint8List> encodePreview(Uint8List rgba, int width, int height, {int max = 400}) =>
+    compute(_previewTop, (rgba, width, height, max));
+
+Uint8List _previewTop((Uint8List, int, int, int) a) {
+  final (rgba, width, height, max) = a;
+  var image = img.Image.fromBytes(width: width, height: height, bytes: rgba.buffer, numChannels: 4);
+  if (width > max || height > max) {
+    image = width >= height
+        ? img.copyResize(image, width: max, interpolation: img.Interpolation.average)
+        : img.copyResize(image, height: max, interpolation: img.Interpolation.average);
+  }
+  return Uint8List.fromList(img.encodePng(image));
+}

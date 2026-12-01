@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../app_state.dart';
 import '../data/catalog.dart';
+import '../data/export.dart';
 import '../data/puzzle.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -44,6 +45,12 @@ class _PlayScreenState extends State<PlayScreen> {
 
   @override
   void dispose() {
+    // Leaving mid-way: keep the current progress as the gallery preview.
+    final p = _puzzle, rgba = _rgba;
+    if (!_finishing && p != null && rgba != null && _filled!.contains(1)) {
+      final id = widget.art.id;
+      encodePreview(Uint8List.fromList(rgba), p.width, p.height).then((png) => appState.savePreview(id, png));
+    }
     _zoom.dispose();
     super.dispose();
   }
@@ -142,10 +149,12 @@ class _PlayScreenState extends State<PlayScreen> {
 
     if (_remaining.every((x) => x == 0)) {
       _finishing = true;
+      final finalRgba = composeRgba(p, filled, showOutline: false);
       await appState.markCompleted(widget.art, p.regionCount, filledList);
+      await appState.savePreview(widget.art.id, await encodePreview(finalRgba, p.width, p.height));
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => CompleteScreen(art: widget.art, rgba: composeRgba(p, filled, showOutline: false), width: p.width, height: p.height),
+        builder: (_) => CompleteScreen(art: widget.art, rgba: finalRgba, width: p.width, height: p.height),
       ));
     }
   }
