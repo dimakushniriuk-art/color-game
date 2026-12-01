@@ -44,5 +44,5 @@ export interface Publication {
 export const STATUS_LABEL: Record<Status, string> = { bozza: 'Bozza', pronta: 'Pronta', archiviata: 'Archiviata' };
 export const DIFF_LABEL: Record<Difficulty, string> = { facile: 'Facile', medio: 'Medio', difficile: 'Difficile' };
 
-/** Categorie già usate nell'app (si può scriverne una nuova). */
-export const CATEGORIES = ['Arte', 'Ritratti', 'Paesaggi', 'Natura', 'Animali', 'Mandala'];
+/** Categorie dell'opera nell'app: solo queste tre (vincolo anche nel database). */
+export const CATEGORIES = ['Portrait', 'Landscape', 'Still Life'] as const;

@@ -48,7 +48,7 @@ export function ArtworkPage({ id }: { id: string }) {
     if (!draft) return;
     const { id: _i, created_at: _c, updated_at: _u, images: _im, package_path: _p, thumb_path: _t, ...fields } = draft;
     await run('Salvo…', async () => {
-      const a = await updateArtwork(id, { ...fields, title: fields.title.trim() || 'Senza titolo', category: fields.category.trim() || 'Arte' });
+      const a = await updateArtwork(id, { ...fields, title: fields.title.trim() || 'Senza titolo', category: (CATEGORIES as readonly string[]).includes(fields.category) ? fields.category : 'Portrait' });
       setData((d) => (d ? { ...d, art: a } : d)); setEditing(false); setDraft(null);
       history.replaceState(null, '', `#/opere/${id}`); setMsg({ ok: true, text: 'Scheda salvata.' });
     });
@@ -192,7 +192,7 @@ export function ArtworkPage({ id }: { id: string }) {
           <div className="ib-section">Nell'app</div>
           <table><tbody>
             <tr><th>Categoria</th><td>{editing
-              ? <><input list="categorie" value={art.category} onChange={(e) => set({ category: e.target.value })} placeholder="scegli o scrivi" /><datalist id="categorie">{CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist></>
+              ? <select value={art.category} onChange={(e) => set({ category: e.target.value })}>{CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}</select>
               : art.category}</td></tr>
             <tr><th>Difficoltà</th><td>{editing
               ? <select value={art.difficulty} onChange={(e) => set({ difficulty: e.target.value as Artwork['difficulty'] })}>{Object.entries(DIFF_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
