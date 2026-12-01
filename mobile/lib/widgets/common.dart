@@ -78,7 +78,9 @@ class PictureTile extends StatelessWidget {
           children: [
             art.thumbUrl == null
                 ? const ColoredBox(color: AppColors.surface)
-                : Image.network(art.thumbUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.surface)),
+                : art.thumbUrl!.startsWith(demoPrefix)
+                    ? Image.asset(art.thumbUrl!.substring(demoPrefix.length), fit: BoxFit.cover)
+                    : Image.network(art.thumbUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: AppColors.surface)),
             if (completed)
               Positioned(
                 top: 12,

@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../app_state.dart';
 import '../data/catalog.dart';
@@ -260,14 +261,15 @@ class _PlayScreenState extends State<PlayScreen> {
   Widget _palette(Puzzle p) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(0, 24, 0, 32),
+      padding: const EdgeInsets.fromLTRB(0, 12, 0, 32),
       decoration: const BoxDecoration(
         color: AppColors.panel,
         borderRadius: BorderRadius.vertical(top: Radius.circular(38)),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        // Top padding leaves room for the selected circle, which is raised 8 px.
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
         child: Row(
           children: [
             for (var i = 0; i < p.palette.length; i++)
@@ -354,7 +356,7 @@ class _PicturePainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: '${puzzle.palette[selected!].number}',
-            style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600, color: const Color(0xFF171717)),
+            style: GoogleFonts.outfit(fontSize: fontSize, fontWeight: FontWeight.w600, color: const Color(0xFF171717)),
           ),
           textDirection: TextDirection.ltr,
         )..layout();

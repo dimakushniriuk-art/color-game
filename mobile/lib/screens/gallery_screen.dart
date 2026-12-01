@@ -16,6 +16,8 @@ class GalleryScreen extends StatefulWidget {
 class _GalleryScreenState extends State<GalleryScreen> {
   Catalog? _catalog;
   Object? _error;
+  /// True when the online catalogue failed and the bundled demo picture is shown.
+  bool _demo = false;
   String _category = 'Tutti';
 
   @override
@@ -28,9 +30,20 @@ class _GalleryScreenState extends State<GalleryScreen> {
     setState(() => _error = null);
     try {
       final c = await fetchCatalog();
-      if (mounted) setState(() => _catalog = c);
+      if (mounted) {
+        setState(() {
+          _catalog = c;
+          _demo = false;
+        });
+      }
     } catch (e) {
-      if (mounted) setState(() => _error = e);
+      // Offline or blocked (web demo): fall back to the picture bundled with the app.
+      if (mounted) {
+        setState(() {
+          _catalog = Catalog(items: [demoArtwork], dailyId: demoArtwork.id);
+          _demo = true;
+        });
+      }
     }
   }
 
@@ -53,6 +66,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
             return CustomScrollView(
               slivers: [
                 const SliverToBoxAdapter(child: ScreenTitle('Galleria')),
+                if (_demo)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                      child: Text('Versione demo: catalogo online non raggiungibile, mostro un disegno di prova.', style: AppText.bodyXS.copyWith(color: AppColors.textSecondary)),
+                    ),
+                  ),
                 if (c == null && _error == null)
                   const SliverFillRemaining(child: Center(child: CircularProgressIndicator()))
                 else if (_error != null)

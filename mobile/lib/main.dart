@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'app_state.dart';
 import 'screens/gallery_screen.dart';
@@ -10,6 +12,13 @@ import 'widgets/common.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Fonts are bundled in assets/google_fonts, so the app never downloads them.
+  GoogleFonts.config.allowRuntimeFetching = false;
+  LicenseRegistry.addLicense(() async* {
+    for (final f in ['OFL-Outfit.txt', 'OFL-CrimsonText.txt']) {
+      yield LicenseEntryWithLineBreaks(['google_fonts'], await rootBundle.loadString('assets/google_fonts/$f'));
+    }
+  });
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await appState.load();
   runApp(const ColourApp());

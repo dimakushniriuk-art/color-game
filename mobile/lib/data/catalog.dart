@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
 import 'puzzle.dart';
@@ -86,6 +87,23 @@ class Catalog {
   final DateTime? nextAt;
 }
 
+/// Picture bundled with the app (asset:demo/...), used when the online catalogue
+/// can't be reached, e.g. in the web demo. Package exported by the Studio.
+const demoPrefix = 'asset:';
+
+final demoArtwork = Artwork(
+  id: 'demo-pintores-del-renacimiento-2',
+  title: 'Autoritratto',
+  category: 'Ritratti',
+  difficulty: 'medio',
+  artist: 'Raffaello',
+  year: null,
+  description: null,
+  packageUrl: '${demoPrefix}assets/demo/',
+  thumbUrl: '${demoPrefix}assets/demo/thumb.jpg',
+  publishedAt: DateTime(2026, 12, 1),
+);
+
 String storageUrl(String path) =>
     '$supabaseUrl/storage/v1/object/public/artworks/${path.split('/').map(Uri.encodeComponent).join('/')}';
 
@@ -112,6 +130,10 @@ Future<Catalog> fetchCatalog() async {
 Future<Puzzle> loadPuzzle(Artwork art) async {
   final base = art.packageUrl.endsWith('/') ? art.packageUrl : '${art.packageUrl}/';
   Future<Uint8List> get(String name) async {
+    if (base.startsWith(demoPrefix)) {
+      final data = await rootBundle.load(base.substring(demoPrefix.length) + name);
+      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    }
     final res = await http.get(Uri.parse(base + name)).timeout(const Duration(seconds: 30));
     if (res.statusCode != 200) throw Exception('$name: HTTP ${res.statusCode}');
     return res.bodyBytes;
