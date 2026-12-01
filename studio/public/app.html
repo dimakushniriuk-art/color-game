@@ -175,9 +175,10 @@ async function apriPacchetto(base, idOpera, titolo) {
   if (!dati) dati = await (await prendi("zone.json", true)).json();
   const blob = async (n) => { const r = await prendi(n, false); return r ? await r.blob() : null; };
   const [mappa, linee, outline, schizzo, colorata, originale] = await Promise.all(["regions_idmap.png", "linee.png", "outline.png", "schizzo.png", "colorata.png", "originale.jpg"].map(blob));
+  const svgR = await prendi("linee.svg", false), svg = svgR ? await svgR.text() : null;
   if (!mappa) throw new Error("mappa delle zone non trovata");
   const rec = { id: recId, base, nome: titolo || dati.nome || "Disegno", creato: vecchio ? vecchio.creato : Date.now(), aggiornato: Date.now(), dati,
-    mappa, linee: linee || outline, schizzo, colorata, originale,
+    mappa, linee: linee || outline, schizzo, svg, colorata, originale,
     progresso: vecchio && vecchio.base === base && vecchio.progresso.length === dati.zone.length ? vecchio.progresso : new Uint16Array(dati.zone.length) };
   if (!rec.linee) { const c = document.createElement("canvas"); c.width = dati.larghezza; c.height = dati.altezza; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); rec.linee = await new Promise((ok) => c.toBlob(ok)); }
   await dbOp("readwrite", (s) => s.put(rec));
@@ -210,7 +211,10 @@ async function apri(id) {
   for (let i = 0; i < W * H; i++) { G.zona[i] = mp[i * 4] | (mp[i * 4 + 1] << 8) | (mp[i * 4 + 2] << 16); const l = 0.299 * lp[i * 4] + 0.587 * lp[i * 4 + 1] + 0.114 * lp[i * 4 + 2];
     G.lineaV[i] = l; G.linea[i] = l < 150 ? 1 : 0; G.contorno = G.contorno || new Uint8Array(W * H); if (l >= 150 && l < 200) G.contorno[i] = 1; }
   G.colZona = new Uint16Array(d.zone.length); d.zone.forEach((z, k) => (G.colZona[z.id] = z.colore));
-  G.schizzo = o.schizzo ? await caricaImg(URL.createObjectURL(o.schizzo)) : null;
+  // linee vettoriali dal pacchetto (vettoriale/linee.svg): sketch nitido a qualsiasi zoom al posto dell'immagine
+  G.svgSketch = null;
+  if (o.svg) { try { const p = new DOMParser().parseFromString(o.svg, "image/svg+xml").getElementById("sketch"), dd = p && p.getAttribute("d"); if (dd) G.svgSketch = new Path2D(dd); } catch (e) { G.svgSketch = null; } }
+  G.schizzo = !G.svgSketch && o.schizzo ? await caricaImg(URL.createObjectURL(o.schizzo)) : null;
   avviso("Preparo le linee…"); await new Promise((r) => setTimeout(r, 20)); preparaVettori(); disegnaSchizzo();
   G.pal = d.palette; G.storia = []; G.sel = primoNonFinito() || 1;
   G.colorata = o.colorata ? await caricaImg(URL.createObjectURL(o.colorata)) : null;
@@ -251,8 +255,10 @@ function rdp(p, a, b, eps, out) { let md = 0, mi = -1; const [x1, y1] = p[a], [x
 function semplifica(pts, eps) { // anello chiuso: divido nel punto più lontano dal primo
   let far = 0, fd = -1; for (let i = 1; i < pts.length; i++) { const d = (pts[i][0] - pts[0][0]) ** 2 + (pts[i][1] - pts[0][1]) ** 2; if (d > fd) { fd = d; far = i; } }
   const loop = pts.concat([pts[0]]), out = [pts[0]]; rdp(loop, 0, far, eps, out); out.push(loop[far]); rdp(loop, far, loop.length - 1, eps, out); return out; }
-function curva(path, q) { const n = q.length, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let s = m(q[n - 1], q[0]); path.moveTo(s[0], s[1]);
-  for (let i = 0; i < n; i++) { const c = q[i], e = m(c, q[(i + 1) % n]); path.quadraticCurveTo(c[0], c[1], e[0], e[1]); } path.closePath(); }
+const RAGGIO = 2, verso = (c, p, r) => { const dx = p[0] - c[0], dy = p[1] - c[1], L = Math.hypot(dx, dy) || 1, t = Math.min(0.5, r / L); return [c[0] + dx * t, c[1] + dy * t]; };
+// arrotonda ogni vertice solo per RAGGIO pixel: tratti lunghi dritti, angoli quasi vivi
+function curva(path, q) { const n = q.length, a0 = verso(q[0], q[n - 1], RAGGIO); path.moveTo(a0[0], a0[1]);
+  for (let i = 0; i < n; i++) { const c = q[i], nx = q[(i + 1) % n], b = verso(c, nx, RAGGIO), aN = verso(nx, c, RAGGIO); path.quadraticCurveTo(c[0], c[1], b[0], b[1]); path.lineTo(aN[0], aN[1]); } path.closePath(); }
 // sketch ad alta risoluzione: linee continue con le loro sfumature, ricolorabili
 function disegnaSchizzo() {
   const c = $("schizzo"); if (!G.schizzo) { c.width = 1; c.height = 1; c.getContext("2d").clearRect(0, 0, 1, 1); return; }
@@ -263,7 +269,7 @@ function disegnaSchizzo() {
 function preparaVettori() {
   const { W, H } = G, N = W * H;
   const lin = new Int32Array(N); let nl = 0; for (let i = 0; i < N; i++) { lin[i] = G.linea[i] ? 0 : -1; if (G.linea[i]) nl++; }
-  G.vLinee = !G.schizzo && nl ? contorni(lin, W, H, 1)[0] : null;
+  G.vLinee = G.svgSketch || (!G.schizzo && nl ? contorni(lin, W, H, 1)[0] : null);
   G.vZone = null; G.rete = G.contorno && G.contorno.some((x) => x) ? reteConfini(G.zona, W, H, G.colZona.length) : null; // contorni solo se il pacchetto li prevede
   if (G.rete) G.vZone = G.rete.zone;
 }
@@ -294,9 +300,9 @@ function reteConfini(zona, W, H, nZ) {
   return { tratti: lista, zone };
 }
 function semplificaAperto(pts, eps) { const out = [pts[0]]; rdp(pts, 0, pts.length - 1, eps, out); out.push(pts[pts.length - 1]); return out; }
-function curvaAperta(path, q) { const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; path.moveTo(q[0][0], q[0][1]);
-  if (q.length === 2) { path.lineTo(q[1][0], q[1][1]); return; }
-  for (let i = 1; i < q.length - 1; i++) { const e = i === q.length - 2 ? q[i + 1] : m(q[i], q[i + 1]); path.quadraticCurveTo(q[i][0], q[i][1], e[0], e[1]); } }
+function curvaAperta(path, q) { path.moveTo(q[0][0], q[0][1]);
+  for (let i = 1; i < q.length - 1; i++) { const a = verso(q[i], q[i - 1], RAGGIO), b = verso(q[i], q[i + 1], RAGGIO); path.lineTo(a[0], a[1]); path.quadraticCurveTo(q[i][0], q[i][1], b[0], b[1]); }
+  path.lineTo(q[q.length - 1][0], q[q.length - 1][1]); }
 
 // livello di dettaglio in base allo zoom: da lontano solo lo sketch, avvicinandosi contorni e numeri
 function dettaglio() { const z = G.vista.s / (G.fitS || G.vista.s); return Math.max(0, Math.min(1, (z - 1.4) / 1.4)); }
