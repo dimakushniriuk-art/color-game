@@ -261,3 +261,42 @@ class _TabButton extends StatelessWidget {
         ),
       );
 }
+
+/// Figma "Panel" at the bottom of a picture: height and width of the original painting
+/// on a soft dark fade. Shows nothing when the size is unknown.
+class SizePanel extends StatelessWidget {
+  const SizePanel({super.key, required this.art});
+  final Artwork art;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = art.heightCm, w = art.widthCm;
+    if (h == null && w == null) return const SizedBox.shrink();
+    Widget item(String icon, double v) => Opacity(
+          opacity: 0.6,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            AppIcon(icon, size: 24, color: AppColors.textPrimary),
+            const SizedBox(width: 4),
+            Text(formatCm(v), style: AppText.bodyXS),
+          ]),
+        );
+    return Container(
+      height: 44,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x00171717), Color(0xB3171717)],
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (h != null) item('height', h),
+          if (h != null && w != null) const SizedBox(width: 12),
+          if (w != null) item('width', w),
+        ],
+      ),
+    );
+  }
+}

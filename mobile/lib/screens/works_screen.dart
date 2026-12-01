@@ -184,6 +184,12 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
                         : RawImage(image: _image, fit: BoxFit.cover),
               ),
               Positioned(
+                top: pictureH - 44,
+                left: 0,
+                right: 0,
+                child: SizePanel(art: widget.art),
+              ),
+              Positioned(
                 top: titleTop,
                 left: 24,
                 right: 24,

@@ -22,6 +22,8 @@ class Artwork {
     required this.packageUrl,
     required this.thumbUrl,
     required this.publishedAt,
+    this.heightCm,
+    this.widthCm,
   });
 
   final String id;
@@ -34,6 +36,8 @@ class Artwork {
   final String packageUrl;
   final String? thumbUrl;
   final DateTime publishedAt;
+  /// Size of the original painting, from the admin panel (shown as "100 cm / 81 cm").
+  final double? heightCm, widthCm;
 
   bool get isNew => DateTime.now().difference(publishedAt).inDays < 3;
 
@@ -48,6 +52,8 @@ class Artwork {
         packageUrl: storageUrl(j['packagePath'] as String),
         thumbUrl: (j['thumbPath'] as String?) == null ? null : storageUrl(j['thumbPath'] as String),
         publishedAt: DateTime.parse(j['publishedAt'] as String),
+        heightCm: _num(j['heightCm']),
+        widthCm: _num(j['widthCm']),
       );
 
   /// Plain map for local storage (so My Works can show a picture without the network).
@@ -62,6 +68,8 @@ class Artwork {
         'packageUrl': packageUrl,
         'thumbUrl': thumbUrl,
         'publishedAt': publishedAt.toIso8601String(),
+        'heightCm': heightCm,
+        'widthCm': widthCm,
       };
 
   factory Artwork.fromStored(Map<String, dynamic> j) => Artwork(
@@ -75,8 +83,15 @@ class Artwork {
         packageUrl: j['packageUrl'] as String,
         thumbUrl: j['thumbUrl'] as String?,
         publishedAt: DateTime.parse(j['publishedAt'] as String),
+        heightCm: _num(j['heightCm']),
+        widthCm: _num(j['widthCm']),
       );
 }
+
+double? _num(Object? v) => v is num ? v.toDouble() : v is String ? double.tryParse(v) : null;
+
+/// "93 cm", "93.5 cm".
+String formatCm(double v) => '${v == v.roundToDouble() ? v.toInt() : v.toStringAsFixed(1)} cm';
 
 class Catalog {
   Catalog({required this.items, this.dailyId, this.nextAt});
@@ -102,6 +117,9 @@ final demoArtwork = Artwork(
   packageUrl: '${demoPrefix}assets/demo/',
   thumbUrl: '${demoPrefix}assets/demo/thumb.jpg',
   publishedAt: DateTime(2026, 12, 1),
+  // Values entered in the admin panel for this picture.
+  heightCm: 112,
+  widthCm: 33,
 );
 
 String storageUrl(String path) =>

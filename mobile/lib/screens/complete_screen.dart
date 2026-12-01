@@ -49,6 +49,12 @@ class _CompleteScreenState extends State<CompleteScreen> {
                 ),
               ),
               Positioned(
+                top: pictureH - 44,
+                left: 0,
+                right: 0,
+                child: SizePanel(art: widget.art),
+              ),
+              Positioned(
                 top: titleTop,
                 left: 24,
                 right: 24,

@@ -145,6 +145,12 @@ class _InProgressScreenState extends State<InProgressScreen> {
                         : RawImage(image: _image, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
               ),
               Positioned(
+                top: pictureH - 44,
+                left: 0,
+                right: 0,
+                child: SizePanel(art: widget.art),
+              ),
+              Positioned(
                 top: titleTop,
                 left: 24,
                 right: 24,
