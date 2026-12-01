@@ -6,6 +6,7 @@ import 'screens/gallery_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/works_screen.dart';
 import 'theme.dart';
+import 'widgets/common.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +29,7 @@ class ColourApp extends StatelessWidget {
   }
 }
 
-/// Three tabs at the bottom, as in the Figma TabBar: Gallery, My Works, Profile.
+/// Three pages with the floating tab bar at the bottom (Figma: Gallery, My Works, Profile).
 class _Shell extends StatefulWidget {
   const _Shell();
 
@@ -43,17 +44,19 @@ class _ShellState extends State<_Shell> {
 
   @override
   Widget build(BuildContext context) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
-      body: IndexedStack(index: _index, children: _pages),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: AppColors.surface,
-        indicatorColor: AppColors.accent.withValues(alpha: 0.25),
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view), label: 'Galleria'),
-          NavigationDestination(icon: Icon(Icons.photo_library_outlined), selectedIcon: Icon(Icons.photo_library), label: 'I miei lavori'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profilo'),
+      body: Stack(
+        children: [
+          IndexedStack(index: _index, children: _pages),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 21 + bottom,
+            child: Center(
+              child: FloatingTabBar(index: _index, onSelected: (i) => setState(() => _index = i)),
+            ),
+          ),
         ],
       ),
     );

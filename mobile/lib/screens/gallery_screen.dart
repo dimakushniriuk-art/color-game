@@ -38,6 +38,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Widget build(BuildContext context) {
     final c = _catalog;
     return SafeArea(
+      bottom: false,
       child: RefreshIndicator(
         onRefresh: _load,
         child: ListenableBuilder(
@@ -45,8 +46,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
           builder: (context, _) {
             final items = c?.items ?? const <Artwork>[];
             final categories = ['Tutti', ...{for (final a in items) a.category}];
-            final visible = _category == 'Tutti' ? items : items.where((a) => a.category == _category).toList();
+            final filtered = _category == 'Tutti' ? items : items.where((a) => a.category == _category).toList();
             final daily = c == null ? null : items.where((a) => a.id == c.dailyId).firstOrNull ?? (items.isEmpty ? null : items.first);
+            // The picture of the day leads the grid under "Tutti".
+            final visible = daily == null || _category != 'Tutti' ? filtered : [daily, ...filtered.where((a) => a.id != daily.id)];
             return CustomScrollView(
               slivers: [
                 const SliverToBoxAdapter(child: ScreenTitle('Galleria')),
@@ -70,21 +73,16 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     child: Center(child: Text('Nessuna opera ancora pubblicata.', style: AppText.bodyXS)),
                   )
                 else ...[
-                  if (daily != null)
-                    SliverToBoxAdapter(child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: DailyCard(art: daily, onTap: () => _open(daily)),
-                    )),
                   SliverToBoxAdapter(
                     child: SizedBox(
                       height: 56,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
                         children: [
                           for (final cat in categories)
                             Padding(
-                              padding: const EdgeInsets.only(right: 8),
+                              padding: const EdgeInsets.only(right: 4),
                               child: FilterChipButton(
                                 label: cat,
                                 selected: cat == _category,
@@ -96,13 +94,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     ),
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                    sliver: SliverGrid.count(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
-                      childAspectRatio: 171 / 253,
-                      children: [for (final a in visible) PictureTile(art: a, onTap: () => _open(a))],
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 120),
+                    sliver: SliverGrid(
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 171 / 253,
+                      ),
+                      delegate: SliverChildBuilderDelegate(
+                        (context, i) => PictureTile(art: visible[i], onTap: () => _open(visible[i])),
+                        childCount: visible.length,
+                      ),
                     ),
                   ),
                 ],

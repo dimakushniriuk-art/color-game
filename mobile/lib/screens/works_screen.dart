@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../data/catalog.dart';
+import '../data/export.dart';
 import '../data/puzzle.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'complete_screen.dart';
 import 'play_screen.dart';
 
 class WorksScreen extends StatefulWidget {
@@ -24,6 +24,7 @@ class _WorksScreenState extends State<WorksScreen> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
+      bottom: false,
       child: ListenableBuilder(
         listenable: appState,
         builder: (context, _) {
@@ -41,11 +42,11 @@ class _WorksScreenState extends State<WorksScreen> {
                   height: 56,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
                     children: [
                       for (final f in const ['Tutti', 'In corso', 'Completati'])
                         Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsets.only(right: 4),
                           child: FilterChipButton(label: f, selected: f == _filter, onTap: () => setState(() => _filter = f)),
                         ),
                     ],
@@ -59,18 +60,23 @@ class _WorksScreenState extends State<WorksScreen> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                  sliver: SliverGrid.count(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 16,
-                    crossAxisSpacing: 16,
-                    childAspectRatio: 171 / 253,
-                    children: [
-                      for (final w in shown)
-                        PictureTile(art: w.art, onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => WorkDetailScreen(art: w.art)),
-                            )),
-                    ],
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 120),
+                  sliver: SliverGrid(
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 171 / 253,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, i) => PictureTile(
+                        art: shown[i].art,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => WorkDetailScreen(art: shown[i].art)),
+                        ),
+                      ),
+                      childCount: shown.length,
+                    ),
                   ),
                 ),
             ],
@@ -81,7 +87,7 @@ class _WorksScreenState extends State<WorksScreen> {
   }
 }
 
-/// My Works — Painting Detail: the picture, its data, and the actions Colour again / Save / Delete.
+/// My Works, Painting Detail: full picture, title, close, and the actions Colour again / Save / Delete.
 class WorkDetailScreen extends StatefulWidget {
   const WorkDetailScreen({super.key, required this.art});
   final Artwork art;
@@ -123,74 +129,110 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
     }
   }
 
+  Future<void> _colour() async {
+    if (appState.work(widget.art.id)?.completed == true) {
+      await appState.restart(widget.art.id);
+    }
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlayScreen(art: widget.art)));
+  }
+
+  Future<void> _save() async {
+    final p = _puzzle;
+    final rgba = _rgba;
+    if (p == null || rgba == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await saveToGallery(rgba, p.width, p.height, 'colour_${widget.art.id}');
+      messenger.showSnackBar(const SnackBar(content: Text('Immagine salvata nella galleria.')));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(content: Text('Non è stato possibile salvare l\'immagine.')));
+    }
+  }
+
+  Future<void> _delete() async {
+    await appState.delete(widget.art.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final work = appState.work(widget.art.id);
     final p = _puzzle;
+    final a = widget.art;
+    final meta = [if (a.artist != null) a.artist!, if (a.year != null) a.year!].join(' · ');
+    final padding = MediaQuery.paddingOf(context);
     return Scaffold(
       backgroundColor: AppColors.bg,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
+      body: LayoutBuilder(
+        builder: (context, c) {
+          // Figma frame is 402 x 874: picture 595 high, title block at 619.
+          final pictureH = c.maxHeight * 595 / 874;
+          final titleTop = c.maxHeight * 619 / 874;
+          return Stack(
             children: [
-              Row(children: [
-                IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).pop()),
-              ]),
-              Expanded(
-                child: Center(
-                  child: _error != null
-                      ? Text('Non riesco a caricare il disegno.', style: AppText.bodyM)
-                      : p == null
-                          ? const CircularProgressIndicator()
-                          : AspectRatio(
-                              aspectRatio: p.width / p.height,
-                              child: RawImage(image: _image, fit: BoxFit.contain),
-                            ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: pictureH,
+                child: _error != null
+                    ? Center(child: Text('Non riesco a caricare il disegno.', style: AppText.bodyM))
+                    : p == null
+                        ? const Center(child: CircularProgressIndicator())
+                        : RawImage(image: _image, fit: BoxFit.cover),
+              ),
+              Positioned(
+                top: titleTop,
+                left: 24,
+                right: 24,
+                child: Column(
+                  children: [
+                    Text(a.title, style: AppText.titleXS, textAlign: TextAlign.center),
+                    if (meta.isNotEmpty)
+                      Text(
+                        meta,
+                        style: AppText.bodyM.copyWith(color: AppColors.textPrimary.withValues(alpha: 0.6)),
+                        textAlign: TextAlign.center,
+                      ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
-              Text(widget.art.title, style: AppText.titleXS, textAlign: TextAlign.center),
-              if (widget.art.artist != null || widget.art.year != null)
-                Text([if (widget.art.artist != null) widget.art.artist!, if (widget.art.year != null) widget.art.year!].join(' · '),
-                    style: AppText.bodyXS, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              PrimaryButton(
-                label: work?.completed == true ? 'Colora di nuovo' : 'Continua a colorare',
-                icon: Icons.refresh,
-                onTap: () async {
-                  if (work?.completed == true) {
-                    await appState.restart(widget.art.id);
-                  }
-                  if (!context.mounted) return;
-                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlayScreen(art: widget.art)));
-                },
+              Positioned(
+                top: padding.top + 8,
+                right: 24,
+                child: RoundIconButton(
+                  icon: Icons.close,
+                  background: AppColors.textPrimary,
+                  foreground: AppColors.textInverse,
+                  onTap: () => Navigator.of(context).pop(),
+                ),
               ),
-              const SizedBox(height: 8),
-              Row(children: [
-                Expanded(
-                  child: TextButton(
-                    onPressed: p == null || work?.completed != true ? null : () => Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => CompleteScreen(art: widget.art, rgba: _rgba!, width: p.width, height: p.height),
-                        )),
-                    child: Text('Salva immagine', style: AppText.bodyS),
-                  ),
+              Positioned(
+                left: 24,
+                right: 24,
+                bottom: 21 + padding.bottom,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: PillButton(
+                        label: work?.completed == true ? 'Colora di nuovo' : 'Continua a colorare',
+                        icon: Icons.brush,
+                        background: AppColors.surface,
+                        foreground: AppColors.textPrimary,
+                        onTap: _colour,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    RoundIconButton(icon: Icons.download, onTap: p == null ? null : _save),
+                    const SizedBox(width: 12),
+                    RoundIconButton(icon: Icons.delete_outline, onTap: _delete),
+                  ],
                 ),
-                Expanded(
-                  child: TextButton(
-                    onPressed: () async {
-                      await appState.delete(widget.art.id);
-                      if (context.mounted) {
-                        Navigator.of(context).pop();
-                      }
-                    },
-                    child: Text('Elimina', style: AppText.bodyS.copyWith(color: AppColors.accent)),
-                  ),
-                ),
-              ]),
+              ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }

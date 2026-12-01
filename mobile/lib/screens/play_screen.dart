@@ -7,6 +7,7 @@ import '../app_state.dart';
 import '../data/catalog.dart';
 import '../data/puzzle.dart';
 import '../theme.dart';
+import '../widgets/common.dart';
 import 'complete_screen.dart';
 
 /// Colouring screen: pinch to zoom, pick a colour, tap a highlighted region to fill it.
@@ -29,6 +30,7 @@ class _PlayScreenState extends State<PlayScreen> {
   Size _viewport = Size.zero;
   Object? _error;
   bool _finishing = false;
+  int? _hintRegion;
 
   @override
   void initState() {
@@ -167,8 +169,6 @@ class _PlayScreenState extends State<PlayScreen> {
     setState(() => _hintRegion = region);
   }
 
-  int? _hintRegion;
-
   @override
   Widget build(BuildContext context) {
     final p = _puzzle;
@@ -222,33 +222,53 @@ class _PlayScreenState extends State<PlayScreen> {
     );
   }
 
+  /// Figma ActionBar: round back button on the left, hint counter pill on the right.
   Widget _topBar() {
-    final p = _puzzle;
+    final canHint = _puzzle != null && _selected != null;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).pop()),
-          Expanded(child: Text(widget.art.title, style: AppText.bodyL, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          TextButton.icon(
-            onPressed: p == null || _selected == null ? null : _hint,
-            icon: const Icon(Icons.lightbulb_outline, size: 20),
-            label: Text('${appState.hints}', style: AppText.bodyS),
+          RoundIconButton(icon: Icons.arrow_back, onTap: () => Navigator.of(context).pop()),
+          Material(
+            color: AppColors.surface,
+            shape: const StadiumBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: canHint ? _hint : null,
+              child: SizedBox(
+                width: 101,
+                height: 62,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.lightbulb, size: 28, color: AppColors.yellow),
+                    const SizedBox(width: 8),
+                    Text('${appState.hints}', style: AppText.bodyL),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
+  /// Figma ToolBar: dark panel with a row of colour circles; only colours with unfilled regions are shown.
   Widget _palette(Puzzle p) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
-      child: SizedBox(
-        height: 72,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(0, 24, 0, 32),
+      decoration: const BoxDecoration(
+        color: AppColors.panel,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(38)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Row(
           children: [
             for (var i = 0; i < p.palette.length; i++)
               if (_remaining[i] > 0)
@@ -272,6 +292,7 @@ class _PlayScreenState extends State<PlayScreen> {
   }
 }
 
+/// 48 px colour circle. The selected one is raised 8 px and gets a light ring.
 class _ColorChip extends StatelessWidget {
   const _ColorChip({required this.entry, required this.left, required this.showLeft, required this.selected, required this.onTap});
   final PaletteEntry entry;
@@ -288,15 +309,19 @@ class _ColorChip extends StatelessWidget {
           children: [
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: 44,
-              height: 44,
+              transform: Matrix4.translationValues(0, selected ? -8 : 0, 0),
+              width: 48,
+              height: 48,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: entry.color,
                 shape: BoxShape.circle,
-                border: Border.all(color: selected ? AppColors.surfaceInverse : Colors.transparent, width: 2),
+                border: Border.all(
+                  color: selected ? AppColors.textPrimary.withValues(alpha: 0.2) : Colors.transparent,
+                  width: 3,
+                ),
               ),
-              child: Text('${entry.number}', style: AppText.digit(16, _readableOn(entry.color))),
+              child: Text('${entry.number}', style: AppText.digit(20, _readableOn(entry.color))),
             ),
             if (showLeft) Text('$left', style: AppText.captionXS),
           ],

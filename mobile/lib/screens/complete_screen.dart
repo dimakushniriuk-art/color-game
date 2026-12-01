@@ -1,15 +1,14 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:gal/gal.dart';
-import 'package:image/image.dart' as img;
 
 import '../data/catalog.dart';
+import '../data/puzzle.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'gallery_screen.dart';
 
-/// Shown when the last region is coloured. Shows the finished picture, offers saving it, and returns to the gallery.
+/// Shown when the last region is coloured: the finished picture full width, its title, and "Continue".
 class CompleteScreen extends StatefulWidget {
   const CompleteScreen({super.key, required this.art, required this.rgba, required this.width, required this.height});
   final Artwork art;
@@ -21,79 +20,63 @@ class CompleteScreen extends StatefulWidget {
 }
 
 class _CompleteScreenState extends State<CompleteScreen> {
-  String? _message;
-
-  Future<void> _save() async {
-    setState(() => _message = null);
-    try {
-      final png = await _encode(widget.rgba, widget.width, widget.height);
-      await Gal.putImageBytes(png, name: 'colour_${widget.art.id}');
-      if (mounted) setState(() => _message = 'Immagine salvata nella galleria.');
-    } catch (_) {
-      if (mounted) setState(() => _message = 'Non è stato possibile salvare l\'immagine.');
-    }
-  }
+  late final Future<ui.Image> _image = decodeRgba(widget.rgba, widget.width, widget.height);
 
   @override
   Widget build(BuildContext context) {
     final a = widget.art;
+    final meta = [if (a.artist != null) a.artist!, if (a.year != null) a.year!].join(' · ');
+    final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: AppColors.bg,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
+      body: LayoutBuilder(
+        builder: (context, c) {
+          // Figma frame is 402 x 874: picture 595 high, title block at 619.
+          final pictureH = c.maxHeight * 595 / 874;
+          final titleTop = c.maxHeight * 619 / 874;
+          return Stack(
             children: [
-              Expanded(
-                child: Center(child: _Picture(rgba: widget.rgba, width: widget.width, height: widget.height)),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: pictureH,
+                child: FutureBuilder<ui.Image>(
+                  future: _image,
+                  builder: (context, snap) => snap.hasData
+                      ? RawImage(image: snap.data, fit: BoxFit.cover)
+                      : const ColoredBox(color: AppColors.surface),
+                ),
               ),
-              const SizedBox(height: 16),
-              Text(a.title, style: AppText.titleXS, textAlign: TextAlign.center),
-              if (a.artist != null || a.year != null)
-                Text([if (a.artist != null) a.artist!, if (a.year != null) a.year!].join(' · '), style: AppText.bodyXS, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              Row(children: [
-                Expanded(child: PrimaryButton(label: 'Salva', icon: Icons.download, onTap: _save)),
-                const SizedBox(width: 12),
-                Expanded(child: PrimaryButton(label: 'Continua', onTap: () => Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (_) => const GalleryScreen()),
-                      (_) => false,
-                    ))),
-              ]),
-              if (_message != null) Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(_message!, style: AppText.bodyXS, textAlign: TextAlign.center),
+              Positioned(
+                top: titleTop,
+                left: 24,
+                right: 24,
+                child: Column(
+                  children: [
+                    Text(a.title, style: AppText.titleXS, textAlign: TextAlign.center),
+                    if (meta.isNotEmpty)
+                      Text(
+                        meta,
+                        style: AppText.bodyM.copyWith(color: AppColors.textPrimary.withValues(alpha: 0.6)),
+                        textAlign: TextAlign.center,
+                      ),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: 24,
+                right: 24,
+                bottom: 21 + bottom,
+                child: PillButton(
+                  label: 'Continua',
+                  onTap: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                ),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
-}
-
-class _Picture extends StatelessWidget {
-  const _Picture({required this.rgba, required this.width, required this.height});
-  final Uint8List rgba;
-  final int width, height;
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<Uint8List>(
-      future: _encode(rgba, width, height),
-      builder: (context, snap) => snap.hasData
-          ? Image.memory(snap.data!, fit: BoxFit.contain, gaplessPlayback: true)
-          : const CircularProgressIndicator(),
-    );
-  }
-}
-
-/// Encodes the colour buffer as PNG in a background isolate.
-Future<Uint8List> _encode(Uint8List rgba, int width, int height) =>
-    compute(_encodeTop, (rgba, width, height));
-
-Uint8List _encodeTop((Uint8List, int, int) a) {
-  final (rgba, width, height) = a;
-  final image = img.Image.fromBytes(width: width, height: height, bytes: rgba.buffer, numChannels: 4);
-  return Uint8List.fromList(img.encodePng(image));
 }
