@@ -19,7 +19,7 @@ class WorksScreen extends StatefulWidget {
 }
 
 class _WorksScreenState extends State<WorksScreen> {
-  String _filter = 'Tutti';
+  String _filter = 'All';
 
   @override
   Widget build(BuildContext context) {
@@ -28,15 +28,17 @@ class _WorksScreenState extends State<WorksScreen> {
       child: ListenableBuilder(
         listenable: appState,
         builder: (context, _) {
-          final all = appState.works.toList()..sort((a, b) => b.art.publishedAt.compareTo(a.art.publishedAt));
+          // Started (at least one zone) or completed pictures only (requirements 11.1).
+          final all = appState.works.where((w) => w.completed || w.filled.isNotEmpty).toList()
+            ..sort((a, b) => b.art.publishedAt.compareTo(a.art.publishedAt));
           final shown = switch (_filter) {
-            'In corso' => all.where((w) => !w.completed).toList(),
-            'Completati' => all.where((w) => w.completed).toList(),
+            'In progress' => all.where((w) => !w.completed).toList(),
+            'Completed' => all.where((w) => w.completed).toList(),
             _ => all,
           };
           return CustomScrollView(
             slivers: [
-              const SliverToBoxAdapter(child: ScreenTitle('I miei lavori')),
+              const SliverToBoxAdapter(child: ScreenTitle('My Works')),
               SliverToBoxAdapter(
                 child: SizedBox(
                   height: 56,
@@ -44,7 +46,7 @@ class _WorksScreenState extends State<WorksScreen> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     children: [
-                      for (final f in const ['Tutti', 'In corso', 'Completati'])
+                      for (final f in const ['All', 'In progress', 'Completed'])
                         Padding(
                           padding: const EdgeInsets.only(right: 4),
                           child: FilterChipButton(label: f, selected: f == _filter, onTap: () => setState(() => _filter = f)),
@@ -56,7 +58,7 @@ class _WorksScreenState extends State<WorksScreen> {
               if (shown.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Center(child: Text('Non hai ancora iniziato nessun disegno.', style: AppText.bodyXS)),
+                  child: Center(child: Text('Nothing here yet. Start a picture in the Gallery.', style: AppText.bodyXS)),
                 )
               else
                 SliverPadding(
@@ -130,10 +132,9 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
     }
   }
 
+  /// Colour again: reset every zone and the painting order, then start over (requirements 11.3).
   Future<void> _colour() async {
-    if (appState.work(widget.art.id)?.completed == true) {
-      await appState.restart(widget.art.id);
-    }
+    await appState.restart(widget.art.id);
     if (!mounted) return;
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlayScreen(art: widget.art)));
   }
@@ -145,9 +146,9 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await saveToGallery(rgba, p.width, p.height, 'colour_${widget.art.id}');
-      messenger.showSnackBar(const SnackBar(content: Text('Immagine salvata nella galleria.')));
+      messenger.showSnackBar(const SnackBar(content: Text('Image saved to your photos.')));
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('Non è stato possibile salvare l\'immagine.')));
+      messenger.showSnackBar(const SnackBar(content: Text('Could not save the image.')));
     }
   }
 
@@ -158,7 +159,6 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final work = appState.work(widget.art.id);
     final p = _puzzle;
     final a = widget.art;
     final meta = [if (a.artist != null) a.artist!, if (a.year != null) a.year!].join(' · ');
@@ -178,7 +178,7 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
                 right: 0,
                 height: pictureH,
                 child: _error != null
-                    ? Center(child: Text('Non riesco a caricare il disegno.', style: AppText.bodyM))
+                    ? Center(child: Text('Could not load this picture.', style: AppText.bodyM))
                     : p == null
                         ? const Center(child: CircularProgressIndicator())
                         : RawImage(image: _image, fit: BoxFit.cover),
@@ -223,7 +223,7 @@ class _WorkDetailScreenState extends State<WorkDetailScreen> {
                   children: [
                     Expanded(
                       child: PillButton(
-                        label: work?.completed == true ? 'Colora di nuovo' : 'Continua a colorare',
+                        label: 'Colour again',
                         icon: 'arrow_circle',
                         background: AppColors.surface,
                         foreground: AppColors.textPrimary,

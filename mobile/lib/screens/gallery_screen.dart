@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import 'in_progress_screen.dart';
 import 'play_screen.dart';
+import 'works_screen.dart';
 
 class GalleryScreen extends StatefulWidget {
   const GalleryScreen({super.key});
@@ -19,7 +20,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Object? _error;
   /// True when the online catalogue failed and the bundled demo picture is shown.
   bool _demo = false;
-  String _category = 'Tutti';
+  String _category = allCategory;
 
   @override
   void initState() {
@@ -59,19 +60,20 @@ class _GalleryScreenState extends State<GalleryScreen> {
           listenable: appState,
           builder: (context, _) {
             final items = c?.items ?? const <Artwork>[];
-            final categories = ['Tutti', ...{for (final a in items) a.category}];
-            final filtered = _category == 'Tutti' ? items : items.where((a) => a.category == _category).toList();
+            // Fixed set, always shown; an empty category opens empty (requirements 5.2).
+            const categories = [allCategory, ...galleryCategories];
+            final filtered = _category == allCategory ? items : items.where((a) => a.category == _category).toList();
             final daily = c == null ? null : items.where((a) => a.id == c.dailyId).firstOrNull ?? (items.isEmpty ? null : items.first);
             // The picture of the day leads the grid under "Tutti".
-            final visible = daily == null || _category != 'Tutti' ? filtered : [daily, ...filtered.where((a) => a.id != daily.id)];
+            final visible = daily == null || _category != allCategory ? filtered : [daily, ...filtered.where((a) => a.id != daily.id)];
             return CustomScrollView(
               slivers: [
-                const SliverToBoxAdapter(child: ScreenTitle('Galleria')),
+                const SliverToBoxAdapter(child: ScreenTitle('Gallery')),
                 if (_demo)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                      child: Text('Versione demo: catalogo online non raggiungibile, mostro una copia delle opere pubblicate.', style: AppText.bodyXS.copyWith(color: AppColors.textSecondary)),
+                      child: Text('Demo version: the online catalogue is not reachable here, so the app shows a bundled copy of the published pictures.', style: AppText.bodyXS.copyWith(color: AppColors.textSecondary)),
                     ),
                   ),
                 if (c == null && _error == null)
@@ -82,16 +84,16 @@ class _GalleryScreenState extends State<GalleryScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          Text('Non riesco a caricare le opere. Controlla la connessione.', style: AppText.bodyM, textAlign: TextAlign.center),
+                          Text('Could not load the pictures. Check your connection.', style: AppText.bodyM, textAlign: TextAlign.center),
                           const SizedBox(height: 12),
-                          TextButton(onPressed: _load, child: Text('Riprova', style: AppText.bodyS)),
+                          TextButton(onPressed: _load, child: Text('Try again', style: AppText.bodyS)),
                         ]),
                       ),
                     ),
                   )
                 else if (items.isEmpty)
                   SliverFillRemaining(
-                    child: Center(child: Text('Nessuna opera ancora pubblicata.', style: AppText.bodyXS)),
+                    child: Center(child: Text('No pictures here yet.', style: AppText.bodyXS)),
                   )
                 else ...[
                   SliverToBoxAdapter(
@@ -138,12 +140,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
   }
 
-  /// A started, unfinished picture opens the "In progress" screen; any other opens the colouring screen.
+  /// Not started opens the colouring screen, in progress the "In progress" screen,
+  /// completed the painting detail (requirements 5.6).
   void _open(Artwork art) {
     final w = appState.work(art.id);
-    final inProgress = w != null && !w.completed && w.filled.isNotEmpty;
+    final completed = w?.completed ?? false;
+    final inProgress = w != null && !completed && w.filled.isNotEmpty;
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => inProgress ? InProgressScreen(art: art) : PlayScreen(art: art),
+      builder: (_) => completed
+          ? WorkDetailScreen(art: art)
+          : inProgress
+              ? InProgressScreen(art: art)
+              : PlayScreen(art: art),
     ));
   }
 }

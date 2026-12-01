@@ -33,25 +33,32 @@ class Work {
       );
 }
 
-/// Settings shown in Profile (defaults from the Android spec, section 12).
+/// Settings shown in Profile (defaults from the final requirements, 12.2).
 class Settings {
   bool vibration = true;
-  bool switchColor = true;
+  bool switchColor = false;
   bool colorLeft = false;
 }
 
 /// Local app state: works in progress, settings and the free-hint counter.
 class AppState extends ChangeNotifier {
   static const _worksKey = 'works_v1';
-  static const _settingsKey = 'settings_v1';
-  static const _hintsKey = 'hints_v1';
+  // v2: auto colour change is now off by default, so older saved defaults are not reused.
+  static const _settingsKey = 'settings_v2';
+  /// Whether the one free hint is still unused (requirements 8.4).
+  static const _freeHintKey = 'free_hint_v1';
+  /// Statistics: ids of pictures completed at least once and their zone total (requirements 12.1).
+  static const _statsKey = 'stats_v1';
 
   final Map<String, Work> _works = {};
   /// Small PNG of each started work as it looks now (progress, or the finished picture).
   final Map<String, Uint8List> _previews = {};
   static const _previewPrefix = 'preview_v1_';
   final Settings settings = Settings();
-  int hints = 1;
+  /// True until the free hint is used. Later hints need a rewarded video.
+  bool freeHint = true;
+  final Set<String> _completedIds = {};
+  int _completedZones = 0;
 
   SharedPreferences? _prefs;
 
@@ -70,9 +77,10 @@ class AppState extends ChangeNotifier {
     _previews.remove(id);
     await _prefs?.remove('$_previewPrefix$id');
   }
-  int get completedCount => _works.values.where((w) => w.completed).length;
-  /// Sum of coloured regions across all works ("Colour areas" in Profile).
-  int get colouredAreas => _works.values.fold(0, (s, w) => s + w.filled.length);
+  /// Unique pictures completed at least once. Never goes down (delete or colour again keep it).
+  int get completedCount => _completedIds.length;
+  /// All zones of the completed pictures. Zones of unfinished pictures are not counted.
+  int get colouredAreas => _completedZones;
 
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
@@ -91,7 +99,19 @@ class AppState extends ChangeNotifier {
           ..switchColor = m['switchColor'] as bool? ?? settings.switchColor
           ..colorLeft = m['colorLeft'] as bool? ?? settings.colorLeft;
       }
-      hints = _prefs!.getInt(_hintsKey) ?? hints;
+      freeHint = _prefs!.getBool(_freeHintKey) ?? true;
+      final st = _prefs!.getString(_statsKey);
+      if (st != null) {
+        final m = jsonDecode(st) as Map<String, dynamic>;
+        _completedIds.addAll((m['ids'] as List).cast<String>());
+        _completedZones = m['zones'] as int;
+      } else {
+        // First run with these statistics: start from the pictures already completed.
+        for (final w in _works.values.where((w) => w.completed)) {
+          _completedIds.add(w.art.id);
+          _completedZones += w.total;
+        }
+      }
       for (final id in _works.keys) {
         final b64 = _prefs!.getString('$_previewPrefix$id');
         if (b64 != null) _previews[id] = base64Decode(b64);
@@ -117,6 +137,10 @@ class AppState extends ChangeNotifier {
 
   Future<void> markCompleted(Artwork art, int total, List<int> filled) async {
     _works[art.id] = Work(art: art, total: total, filled: List.of(filled), completed: true);
+    if (_completedIds.add(art.id)) {
+      _completedZones += total;
+      await _prefs?.setString(_statsKey, jsonEncode({'ids': _completedIds.toList(), 'zones': _completedZones}));
+    }
     await _saveWorks();
     notifyListeners();
   }
@@ -131,6 +155,8 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Removes the picture from My Works with its progress, completion and painting order.
+  /// It shows as not started in the Gallery again. Statistics are kept.
   Future<void> delete(String id) async {
     _works.remove(id);
     await _dropPreview(id);
@@ -146,12 +172,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Spends one free hint. Returns false when none is left.
-  Future<bool> useHint() async {
-    if (hints <= 0) return false;
-    hints--;
-    await _prefs?.setInt(_hintsKey, hints);
+  /// Spends the free hint (called only when a hint is actually shown).
+  Future<void> useFreeHint() async {
+    freeHint = false;
+    await _prefs?.setBool(_freeHintKey, false);
     notifyListeners();
-    return true;
   }
 }

@@ -139,7 +139,7 @@ class _InProgressScreenState extends State<InProgressScreen> {
                 right: 0,
                 height: pictureH,
                 child: _error != null
-                    ? Center(child: Text('Non riesco a caricare il disegno.', style: AppText.bodyM))
+                    ? Center(child: Text('Could not load this picture.', style: AppText.bodyM))
                     : _puzzle == null || _image == null
                         ? const Center(child: CircularProgressIndicator())
                         : RawImage(image: _image, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
@@ -187,7 +187,7 @@ class _InProgressScreenState extends State<InProgressScreen> {
                   children: [
                     Flexible(
                       child: PillButton(
-                        label: 'Colora di nuovo',
+                        label: 'Colour again',
                         icon: 'arrow_circle',
                         background: AppColors.surface,
                         foreground: AppColors.textPrimary,
@@ -195,7 +195,7 @@ class _InProgressScreenState extends State<InProgressScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    PillButton(label: 'Continua', onTap: _continue),
+                    PillButton(label: 'Continue', onTap: _continue),
                   ],
                 ),
               ),

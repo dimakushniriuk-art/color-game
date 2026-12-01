@@ -207,9 +207,9 @@ class FloatingTabBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static const _items = [
-    ('gallery', 'Galleria'),
-    ('works', 'I miei lavori'),
-    ('profile', 'Profilo'),
+    ('gallery', 'Gallery'),
+    ('works', 'My Works'),
+    ('profile', 'Profile'),
   ];
 
   @override

@@ -43,8 +43,8 @@ class Artwork {
 
   factory Artwork.fromJson(Map<String, dynamic> j) => Artwork(
         id: j['id'] as String,
-        title: (j['title'] as String?) ?? 'Senza titolo',
-        category: (j['category'] as String?) ?? 'Arte',
+        title: (j['title'] as String?) ?? 'Untitled',
+        category: normalizeCategory(j['category'] as String?),
         difficulty: (j['difficulty'] as String?) ?? 'medio',
         artist: j['artist'] as String?,
         year: j['year'] as String?,
@@ -75,7 +75,7 @@ class Artwork {
   factory Artwork.fromStored(Map<String, dynamic> j) => Artwork(
         id: j['id'] as String,
         title: j['title'] as String,
-        category: j['category'] as String,
+        category: normalizeCategory(j['category'] as String?),
         difficulty: j['difficulty'] as String,
         artist: j['artist'] as String?,
         year: j['year'] as String?,
@@ -112,7 +112,7 @@ final demoArtworks = [
   Artwork(
     id: 'a315bd12-f09a-457b-bd8e-bf41d05bc130',
     title: 'Madame Roulin Rocking the Cradle',
-    category: 'Arte',
+    category: 'Portrait',
     difficulty: 'medio',
     artist: 'Vincent van Gogh',
     year: '1889',
@@ -122,20 +122,6 @@ final demoArtworks = [
     publishedAt: DateTime.utc(2026, 12, 1, 11, 2),
     heightCm: 93,
     widthCm: 73,
-  ),
-  Artwork(
-    id: '2f7eb0c0-3411-41a9-95bd-c6c601a8cda1',
-    title: 'Portrait of a man',
-    category: 'Ritratti',
-    difficulty: 'medio',
-    artist: 'J Smith',
-    year: '1500',
-    description: null,
-    packageUrl: '${demoPrefix}assets/demo/',
-    thumbUrl: '${demoPrefix}assets/demo/thumb.jpg',
-    publishedAt: DateTime.utc(2026, 11, 22, 1, 55),
-    heightCm: 112,
-    widthCm: 33,
   ),
 ];
 
@@ -151,7 +137,7 @@ Future<Catalog> fetchCatalog() async {
         body: '{}',
       )
       .timeout(const Duration(seconds: 15));
-  if (res.statusCode != 200) throw Exception('Catalogo non disponibile (HTTP ${res.statusCode})');
+  if (res.statusCode != 200) throw Exception('Catalogue not available (HTTP ${res.statusCode})');
   final j = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
   final items = ((j['items'] as List?) ?? const []).map((e) => Artwork.fromJson(e as Map<String, dynamic>)).toList();
   return Catalog(
@@ -159,6 +145,20 @@ Future<Catalog> fetchCatalog() async {
     dailyId: j['daily_id'] as String?,
     nextAt: j['next_at'] == null ? null : DateTime.parse(j['next_at'] as String),
   );
+}
+
+/// Gallery filters (requirements 5.2, 14.8): "All" plus the fixed categories, always shown.
+const allCategory = 'All';
+const galleryCategories = ['Portrait', 'Landscape', 'Still Life'];
+
+/// Maps the category stored in the admin (any language or spelling) to one of [galleryCategories].
+/// Anything else stays as is and is shown only under "All".
+String normalizeCategory(String? raw) {
+  final c = (raw ?? '').trim().toLowerCase();
+  if (c.startsWith('portrait') || c.startsWith('ritratt') || c.startsWith('портрет')) return 'Portrait';
+  if (c.startsWith('landscape') || c.startsWith('paesagg') || c.startsWith('пейзаж')) return 'Landscape';
+  if (c.startsWith('still') || c.startsWith('natur') || c.startsWith('натюрморт')) return 'Still Life';
+  return raw?.trim() ?? '';
 }
 
 /// Downloads the four package files of a picture and parses them in a background isolate.

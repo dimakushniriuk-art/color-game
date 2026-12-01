@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../app_state.dart';
+import '../data/ads.dart';
 import '../data/catalog.dart';
 import '../data/export.dart';
 import '../data/puzzle.dart';
@@ -129,6 +130,16 @@ class _PlayScreenState extends State<PlayScreen> {
     return null;
   }
 
+  int? _nextAvailable(int from) {
+    for (var i = from + 1; i < _remaining.length; i++) {
+      if (_remaining[i] > 0) return i;
+    }
+    for (var i = from - 1; i >= 0; i--) {
+      if (_remaining[i] > 0) return i;
+    }
+    return null;
+  }
+
   Future<void> _fill(int region) async {
     final p = _puzzle!;
     final filled = _filled!;
@@ -146,7 +157,8 @@ class _PlayScreenState extends State<PlayScreen> {
     if (_remaining[color] == 0) {
       if (appState.settings.vibration) HapticFeedback.mediumImpact();
       if (appState.settings.switchColor) {
-        selected = _firstAvailable(color + 1) ?? _firstAvailable(0);
+        // Next colour to the right; if none, the nearest one to the left (requirements 6.12).
+        selected = _nextAvailable(color);
       } else if (selected == color) {
         selected = null;
       }
@@ -164,7 +176,14 @@ class _PlayScreenState extends State<PlayScreen> {
       await appState.savePreview(widget.art.id, await encodePreview(finalRgba, p.width, p.height));
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (_) => CompleteScreen(art: widget.art, rgba: finalRgba, width: p.width, height: p.height),
+        builder: (_) => CompleteScreen(
+          art: widget.art,
+          rgba: finalRgba,
+          width: p.width,
+          height: p.height,
+          puzzle: p,
+          order: filledList,
+        ),
       ));
     }
   }
@@ -215,7 +234,7 @@ class _PlayScreenState extends State<PlayScreen> {
     final color = p.regionColor[region];
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('Questa zona è il ${p.palette[color].number}. Scegli quel colore.')));
+      ..showSnackBar(SnackBar(content: Text('This area is colour ${p.palette[color].number}. Pick that colour first.')));
   }
 
   /// Hint: highlights one unfilled region of the chosen colour and zooms to it.
@@ -228,13 +247,24 @@ class _PlayScreenState extends State<PlayScreen> {
           orElse: () => -1,
         );
     if (region < 0) return;
-    if (!await appState.useHint()) {
+    // The first hint is free; every later one needs a fully watched rewarded video (8.4, 8.5).
+    if (appState.freeHint) {
+      await appState.useFreeHint();
+    } else {
+      final result = await rewardedAds.show(context);
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Suggerimenti finiti. Dal prossimo aggiornamento si ottengono guardando un video.')));
-      return;
+      if (result != AdResult.completed) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: Text(result == AdResult.unavailable
+                ? 'No video is available right now. Please try again later.'
+                : 'Watch the whole video to get a hint.'),
+          ));
+        return;
+      }
     }
+    if (!mounted) return;
     final childWidth = _viewport.width;
     final s = childWidth / p.width;
     final x = p.labelX[region] * s, y = p.labelY[region] * s;
@@ -256,7 +286,7 @@ class _PlayScreenState extends State<PlayScreen> {
             _topBar(),
             Expanded(
               child: _error != null
-                  ? Center(child: Text('Non riesco a caricare il disegno.', style: AppText.bodyM))
+                  ? Center(child: Text('Could not load this picture.', style: AppText.bodyM))
                   : p == null
                       ? const Center(child: CircularProgressIndicator())
                       : LayoutBuilder(builder: (context, c) {
@@ -323,7 +353,10 @@ class _PlayScreenState extends State<PlayScreen> {
                   children: [
                     const Icon(Icons.lightbulb, size: 28, color: AppColors.yellow),
                     const SizedBox(width: 8),
-                    Text('${appState.hints}', style: AppText.bodyL),
+                    // 1 while the free hint is unused; then a video icon (hint after a rewarded video).
+                    appState.freeHint
+                        ? Text('1', style: AppText.bodyL)
+                        : const Icon(Icons.smart_display_outlined, size: 24, color: AppColors.textPrimary),
                   ],
                 ),
               ),

@@ -18,21 +18,21 @@ class ProfileScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.only(bottom: 120),
             children: [
-              const ScreenTitle('Profilo'),
-              const _Section('Statistiche'),
+              const ScreenTitle('Profile'),
+              const _Section('Statistics'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Row(children: [
-                  Expanded(child: _Stat(icon: Icons.brush_outlined, value: '${appState.completedCount}', label: 'Disegni completati')),
+                  Expanded(child: _Stat(icon: Icons.brush_outlined, value: '${appState.completedCount}', label: 'Completed pictures')),
                   const SizedBox(width: 12),
-                  Expanded(child: _Stat(icon: Icons.palette_outlined, value: _fmt(appState.colouredAreas), label: 'Zone colorate')),
+                  Expanded(child: _Stat(icon: Icons.palette_outlined, value: _fmt(appState.colouredAreas), label: 'Coloured areas')),
                 ]),
               ),
-              const _Section('Impostazioni'),
+              const _Section('Settings'),
               _Card(children: [
                 _SettingRow(
                   icon: 'vibration',
-                  label: 'Vibrazione',
+                  label: 'Vibration',
                   toggle: s.vibration,
                   onTap: () {
                     s.vibration = !s.vibration;
@@ -41,7 +41,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 _SettingRow(
                   icon: 'change',
-                  label: 'Cambia colore automaticamente',
+                  label: 'Change colour automatically',
                   toggle: s.switchColor,
                   onTap: () {
                     s.switchColor = !s.switchColor;
@@ -50,7 +50,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 _SettingRow(
                   icon: 'colour',
-                  label: 'Mostra zone rimaste per colore',
+                  label: 'Show areas left',
                   toggle: s.colorLeft,
                   onTap: () {
                     s.colorLeft = !s.colorLeft;
@@ -58,17 +58,17 @@ class ProfileScreen extends StatelessWidget {
                   },
                 ),
               ]),
-              const _Section('Generale'),
+              const _Section('General'),
               _Card(children: [
-                _SettingRow(icon: 'star', label: 'Valuta l\'app', onTap: () => _placeholder(context)),
-                _SettingRow(icon: 'mail', label: 'Contattaci', onTap: () => _placeholder(context)),
-                _SettingRow(icon: 'share', label: 'Condividi l\'app', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'star', label: 'Rate the app', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'mail', label: 'Contact us', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'share', label: 'Share the app', onTap: () => _placeholder(context)),
               ]),
-              const _Section('Informazioni'),
+              const _Section('About'),
               _Card(children: [
-                _SettingRow(icon: 'about', label: 'Informazioni sull\'app', onTap: () => _placeholder(context)),
-                _SettingRow(icon: 'document', label: 'Informativa sulla privacy', onTap: () => _placeholder(context)),
-                _SettingRow(icon: 'document', label: 'Termini e condizioni', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'about', label: 'About the app', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'document', label: 'Privacy policy', onTap: () => _placeholder(context)),
+                _SettingRow(icon: 'document', label: 'Terms of use', onTap: () => _placeholder(context)),
               ]),
             ],
           );
@@ -79,7 +79,7 @@ class ProfileScreen extends StatelessWidget {
 
   // The texts are not written yet (spec: "Text to be provided later").
   static void _placeholder(BuildContext context) =>
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Testo in arrivo.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Coming soon.')));
 
   static String _fmt(int n) => n.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
 }
