@@ -32,6 +32,8 @@ class _PlayScreenState extends State<PlayScreen> {
   ui.Image? _highlight;
   int _highlightToken = 0;
   List<int> _remaining = [];
+  /// Coloured regions in the order they were painted.
+  final List<int> _order = [];
   int? _selected;
   Size _viewport = Size.zero;
   Object? _error;
@@ -63,7 +65,10 @@ class _PlayScreenState extends State<PlayScreen> {
       final saved = appState.work(widget.art.id);
       if (saved != null) {
         for (final r in saved.filled) {
-          if (r < filled.length) filled[r] = 1;
+          if (r < filled.length && filled[r] == 0) {
+            filled[r] = 1;
+            _order.add(r);
+          }
         }
       }
       final rgba = composeRgba(p, filled);
@@ -131,7 +136,9 @@ class _PlayScreenState extends State<PlayScreen> {
     final color = p.regionColor[region];
     _remaining[color]--;
     final img = await decodeRgba(_rgba!, p.width, p.height);
-    final filledList = [for (var r = 0; r < filled.length; r++) if (filled[r] == 1) r];
+    // Kept in painting order, so the "In progress" screen can replay it.
+    _order.add(region);
+    final filledList = List<int>.of(_order);
     await appState.saveProgress(widget.art, p.regionCount, filledList);
     if (!mounted) return;
 

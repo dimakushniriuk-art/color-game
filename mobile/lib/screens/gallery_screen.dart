@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../data/catalog.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'in_progress_screen.dart';
 import 'play_screen.dart';
 
 class GalleryScreen extends StatefulWidget {
@@ -137,7 +138,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
   }
 
+  /// A started, unfinished picture opens the "In progress" screen; any other opens the colouring screen.
   void _open(Artwork art) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlayScreen(art: art)));
+    final w = appState.work(art.id);
+    final inProgress = w != null && !w.completed && w.filled.isNotEmpty;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => inProgress ? InProgressScreen(art: art) : PlayScreen(art: art),
+    ));
   }
 }
