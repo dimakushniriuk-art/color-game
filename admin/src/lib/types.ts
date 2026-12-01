@@ -20,6 +20,10 @@ export interface Artwork {
   images: ArtImage[];
   package_path: string | null;
   thumb_path: string | null;
+  /** dimensioni del dipinto vero, in cm */
+  height_cm: number | null;
+  width_cm: number | null;
+  /** dimensioni del pacchetto da colorare, in pixel */
   width: number | null;
   height: number | null;
   colors: number | null;
@@ -39,3 +43,6 @@ export interface Publication {
 
 export const STATUS_LABEL: Record<Status, string> = { bozza: 'Bozza', pronta: 'Pronta', archiviata: 'Archiviata' };
 export const DIFF_LABEL: Record<Difficulty, string> = { facile: 'Facile', medio: 'Medio', difficile: 'Difficile' };
+
+/** Categorie già usate nell'app (si può scriverne una nuova). */
+export const CATEGORIES = ['Arte', 'Ritratti', 'Paesaggi', 'Natura', 'Animali', 'Mandala'];

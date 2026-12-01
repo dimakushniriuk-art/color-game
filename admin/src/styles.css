@@ -119,6 +119,7 @@ label.check input { width: auto; }
 .infobox th { text-align: left; vertical-align: top; width: 38%; padding: 5px 6px 5px 0; font-weight: 600; font-size: 13px; }
 .infobox td { padding: 4px 0; }
 .infobox td input, .infobox td select { padding: 4px 6px; font-size: 13.5px; }
+.with-unit { display: flex; align-items: center; gap: 6px; }
 .infobox tr + tr { border-top: 1px solid #eee6d8; }
 .ib-section { margin: 14px -12px 4px; padding: 5px 12px; background: #efe6d6; font-weight: 600; font-size: 13px; text-align: center; }
 .pkg { text-align: center; margin-top: 8px; }
