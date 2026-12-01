@@ -70,6 +70,17 @@ label.check input { width: auto; }
 .art-card { background: var(--card); border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; }
 .art-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(60, 40, 10, .1); }
 .art-img { aspect-ratio: 4 / 5; background: #ebe3d4; display: grid; place-items: center; color: var(--tenue); font-size: 13px; }
+.art-img { position: relative; }
+.art-del { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 99px; background: rgba(255, 253, 248, .92); border: 1px solid var(--linea); color: var(--err); opacity: 0; transition: opacity .15s; font-size: 15px; }
+.art-card:hover .art-del, .art-del:focus-visible { opacity: 1; }
+@media (hover: none) { .art-del { opacity: 1; } }
+.art-del:hover:not(:disabled) { background: #fff; border-color: var(--err); filter: none; }
+button.danger-btn { color: var(--err); }
+button.publish-now { background: var(--ok); border-color: var(--ok); }
+.art-pub { position: absolute; left: 8px; bottom: 8px; padding: 6px 10px; font-size: 12.5px; background: var(--ok); border-color: var(--ok); border-radius: 99px; opacity: 0; transition: opacity .15s; }
+.art-card:hover .art-pub, .art-pub:focus-visible { opacity: 1; }
+@media (hover: none) { .art-pub { opacity: 1; } }
+button.danger-btn:hover:not(:disabled) { border-color: var(--err); }
 .art-img img { width: 100%; height: 100%; object-fit: cover; }
 .art-body { padding: 10px 12px 12px; }
 .art-title { font-size: 17px; line-height: 1.25; }
