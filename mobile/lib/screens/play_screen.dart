@@ -162,24 +162,53 @@ class _PlayScreenState extends State<PlayScreen> {
     }
   }
 
+  /// Finger tolerance around a zone, in screen px: a tap this close to an unfilled zone
+  /// of the selected colour still paints it.
+  static const _tapTolerance = 18.0;
+
   void _onTap(Offset local, double childWidth) {
     final p = _puzzle;
     if (p == null || _finishing) return;
-    final scale = p.width / childWidth;
+    final scale = p.width / childWidth; // picture px per child px
     final x = (local.dx * scale).floor();
     final y = (local.dy * scale).floor();
     if (x < 0 || y < 0 || x >= p.width || y >= p.height) return;
+    final sel = _selected;
+    if (sel == null) return;
+    bool target(int r) => r >= 0 && _filled![r] == 0 && p.regionColor[r] == sel;
     final region = p.idmap[y * p.width + x];
-    if (region < 0 || _filled![region] == 1) return;
-    final color = p.regionColor[region];
-    if (_selected == null) return;
-    if (color != _selected) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('Questa zona è il ${p.palette[color].number}. Scegli quel colore.')));
+    if (target(region)) {
+      _fill(region);
       return;
     }
-    _fill(region);
+    // Nearest matching zone within the finger tolerance (converted to picture px at the current zoom).
+    final zoom = _zoom.value.getMaxScaleOnAxis();
+    final radius = (_tapTolerance / zoom * scale).ceil().clamp(1, 80);
+    var best = -1, bestD = radius * radius + 1;
+    for (var dy = -radius; dy <= radius; dy++) {
+      final yy = y + dy;
+      if (yy < 0 || yy >= p.height) continue;
+      for (var dx = -radius; dx <= radius; dx++) {
+        final d = dx * dx + dy * dy;
+        if (d >= bestD) continue;
+        final xx = x + dx;
+        if (xx < 0 || xx >= p.width) continue;
+        final r = p.idmap[yy * p.width + xx];
+        if (target(r)) {
+          best = r;
+          bestD = d;
+        }
+      }
+    }
+    if (best >= 0) {
+      _fill(best);
+      return;
+    }
+    if (region < 0 || _filled![region] == 1) return;
+    final color = p.regionColor[region];
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('Questa zona è il ${p.palette[color].number}. Scegli quel colore.')));
   }
 
   /// Hint: highlights one unfilled region of the chosen colour and zooms to it.
