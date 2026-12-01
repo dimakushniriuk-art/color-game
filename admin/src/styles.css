@@ -113,8 +113,6 @@ button.danger-btn:hover:not(:disabled) { border-color: var(--err); }
 .prose { font-family: var(--serif); font-size: 17px; line-height: 1.65; }
 .prose h3, .prose h4 { font-size: 19px; margin: 1.2em 0 .3em; }
 .prose p { margin: 0 0 .9em; }
-.md-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.md-preview { background: var(--card); border: 1px solid var(--linea); border-radius: 7px; padding: 10px 14px; max-height: 420px; overflow: auto; font-size: 15px; }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
 .gallery figure { margin: 0; background: var(--card); border: 1px solid var(--linea); border-radius: 8px; padding: 8px; }
 .gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; display: block; background: #ebe3d4; }
@@ -186,8 +184,7 @@ label.full { margin-top: 4px; }
 .pick-s { font-size: 12px; color: var(--tenue); }
 
 @media (max-width: 900px) {
-  .wiki-grid, .cal-layout, .md-edit { grid-template-columns: 1fr; }
-  .infobox, .upcoming { position: static; order: -1; }
+  .wiki-grid, .cal-layout,   .infobox, .upcoming { position: static; order: -1; }
   .cal-day { min-height: 80px; }
   .cal-item .n, .cal-item img { display: none; }
   .jump { margin-left: 0; width: 100%; }
