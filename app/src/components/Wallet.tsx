@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { levelInfo, usePlayer } from '../state/rewards';
 
@@ -32,11 +33,12 @@ function Bump({ value, children }: { value: number; children: React.ReactNode })
 }
 
 export function Wallet({ onClick }: { onClick?(): void }) {
+  const { t } = useT();
   const p = usePlayer();
   const coins = useAnimatedNumber(p.coins);
   const lv = levelInfo(p.xp);
   return (
-    <button className="wallet" onClick={onClick} aria-label="Premi e sfide">
+    <button className="wallet" onClick={onClick} aria-label={t('wallet.aria')}>
       <span className="wallet-chip level">
         <b>{lv.level}</b>
         <span className="lvl-bar"><span style={{ width: `${(lv.into / lv.need) * 100}%` }} /></span>

@@ -1,3 +1,6 @@
+import { useT } from '../i18n';
+import type { Params } from '../i18n';
+type Tr = (key: string, params?: Params) => string;
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import type { CatalogItem, Puzzle } from '../engine/types';
@@ -11,6 +14,7 @@ import { useAnimatedNumber } from '../components/Wallet';
 import { loadStudioView, paintStudio, type StudioView } from '../data/studioView';
 
 function RewardSummary({ reward, levelBefore }: { reward: Reward; levelBefore: number }) {
+  const { t } = useT();
   const p = usePlayer();
   const [go, setGo] = useState(false);
   useEffect(() => { const t = setTimeout(() => setGo(true), 500); return () => clearTimeout(t); }, []);
@@ -24,7 +28,7 @@ function RewardSummary({ reward, levelBefore }: { reward: Reward; levelBefore: n
         <div className="reward-pill"><span>✨</span><b>+{xp} XP</b></div>
       </div>
       <div className="reward-level">
-        <span>Livello {lv.level}{lv.level > levelBefore && <em> · nuovo!</em>}</span>
+        <span>{t('complete.level', { level: lv.level })}{lv.level > levelBefore && <em>{t('complete.newLevel')}</em>}</span>
         <div className="level-bar"><div style={{ width: go ? `${(lv.into / lv.need) * 100}%` : '0%' }} /></div>
       </div>
     </div>
@@ -38,6 +42,7 @@ export function Complete(props: { item: CatalogItem; next: CatalogItem | null; o
 }
 
 function CompleteDemo({ item, next, onGallery, onNext }: { item: CatalogItem; next: CatalogItem | null; onGallery(): void; onNext(): void }) {
+  const { t } = useT();
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -93,7 +98,7 @@ function CompleteDemo({ item, next, onGallery, onNext }: { item: CatalogItem; ne
   const share = async () => {
     cancelAnimationFrame(raf.current);
     showFinal();
-    await shareCanvas(canvasRef.current!, item, setMsg);
+    await shareCanvas(canvasRef.current!, item, setMsg, t);
   };
 
   return <CompleteLayout {...{ item, next, onGallery, onNext, summary, msg, canvasRef }} ready={!!puzzle} replay={replay} share={share} />;
@@ -101,13 +106,14 @@ function CompleteDemo({ item, next, onGallery, onNext }: { item: CatalogItem; ne
 
 /** Opere vere: rivedi e salva come nel blocco 4 dello Studio (sketch + pezzi dell'originale). */
 function CompleteStudio({ item, next, onGallery, onNext }: { item: CatalogItem; next: CatalogItem | null; onGallery(): void; onNext(): void }) {
+  const { t } = useT();
   const [view, setView] = useState<StudioView | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const raf = useRef(0);
   const [summary] = useState(() => (lastCompletion.id === item.id && lastCompletion.reward ? { reward: lastCompletion.reward, levelBefore: lastCompletion.levelBefore } : null));
   useEffect(() => () => { if (lastCompletion.id === item.id) lastCompletion.id = null; }, [item.id]);
-  useEffect(() => { loadStudioView(item.baseUrl!, 1200).then(setView).catch(() => setMsg('Anteprima non disponibile')); }, [item]);
+  useEffect(() => { loadStudioView(item.baseUrl!, 1200).then(setView).catch(() => setMsg(t('complete.noPreview'))); }, [item]);
 
   const ctx = () => canvasRef.current!.getContext('2d')!;
   const showFinal = () => { if (view) paintStudio(view, null, ctx()); };
@@ -135,12 +141,12 @@ function CompleteStudio({ item, next, onGallery, onNext }: { item: CatalogItem; 
     return () => cancelAnimationFrame(raf.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
-  const share = async () => { cancelAnimationFrame(raf.current); showFinal(); await shareCanvas(canvasRef.current!, item, setMsg); };
+  const share = async () => { cancelAnimationFrame(raf.current); showFinal(); await shareCanvas(canvasRef.current!, item, setMsg, t); };
 
   return <CompleteLayout {...{ item, next, onGallery, onNext, summary, msg, canvasRef }} ready={!!view} replay={replay} share={share} />;
 }
 
-async function shareCanvas(cv: HTMLCanvasElement, item: CatalogItem, setMsg: (m: string | null) => void) {
+async function shareCanvas(cv: HTMLCanvasElement, item: CatalogItem, setMsg: (m: string | null) => void, t: Tr) {
   const name = `color-game-${item.id}.png`;
   try {
     if (Capacitor.isNativePlatform()) {
@@ -157,9 +163,9 @@ async function shareCanvas(cv: HTMLCanvasElement, item: CatalogItem, setMsg: (m:
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    setMsg('Immagine salvata');
+    setMsg(t('complete.saved'));
   } catch (e: any) {
-    if (e?.name !== 'AbortError') setMsg('Condivisione non riuscita');
+    if (e?.name !== 'AbortError') setMsg(t('complete.shareFail'));
   }
   setTimeout(() => setMsg(null), 2200);
 }
@@ -168,20 +174,21 @@ function CompleteLayout({ item, next, onGallery, onNext, summary, msg, canvasRef
   item: CatalogItem; next: CatalogItem | null; onGallery(): void; onNext(): void; summary: { reward: Reward; levelBefore: number } | null;
   msg: string | null; canvasRef: React.RefObject<HTMLCanvasElement>; ready: boolean; replay(): void; share(): void;
 }) {
+  const { t } = useT();
   return (
     <div className="complete">
       <div className="confetti" aria-hidden>{Array.from({ length: 40 }, (_, i) => <i key={i} style={{ ['--i' as any]: i, ['--x' as any]: `${(i * 37) % 100}%`, ['--d' as any]: `${(i % 7) * 0.12}s` }} />)}</div>
-      <h1 className="complete-title">Bellissimo!</h1>
-      <p className="complete-sub">Hai completato «{item.title}»</p>
+      <h1 className="complete-title">{t('complete.title')}</h1>
+      <p className="complete-sub">{t('complete.sub', { title: item.title })}</p>
       <div className="complete-frame"><canvas ref={canvasRef} /></div>
       {summary && <RewardSummary reward={summary.reward} levelBefore={summary.levelBefore} />}
       <div className="complete-actions">
-        <button className="btn btn-ghost" onClick={replay} disabled={!ready}><IconReplay size={18} /> Rivedi</button>
-        <button className="btn btn-ghost" onClick={share} disabled={!ready}><IconShare size={18} /> Salva</button>
+        <button className="btn btn-ghost" onClick={replay} disabled={!ready}><IconReplay size={18} /> {t('complete.replay')}</button>
+        <button className="btn btn-ghost" onClick={share} disabled={!ready}><IconShare size={18} /> {t('complete.save')}</button>
       </div>
       <div className="complete-actions">
-        {next && <button className="btn btn-primary wide" onClick={onNext}>Prossimo disegno</button>}
-        <button className="btn btn-soft wide" onClick={onGallery}>Galleria</button>
+        {next && <button className="btn btn-primary wide" onClick={onNext}>{t('complete.next')}</button>}
+        <button className="btn btn-soft wide" onClick={onGallery}>{t('complete.gallery')}</button>
       </div>
       {msg && <div className="toast">{msg}</div>}
     </div>

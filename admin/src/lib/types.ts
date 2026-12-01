@@ -41,8 +41,11 @@ export interface Publication {
   note: string | null;
 }
 
-export const STATUS_LABEL: Record<Status, string> = { bozza: 'Bozza', pronta: 'Pronta', archiviata: 'Archiviata' };
-export const DIFF_LABEL: Record<Difficulty, string> = { facile: 'Facile', medio: 'Medio', difficile: 'Difficile' };
+
+/** Titolo predefinito salvato nel database (valore dati, non testo dell'interfaccia). */
+export const UNTITLED = 'Senza titolo';
+export const STATUSES: Status[] = ['bozza', 'pronta', 'archiviata'];
+export const DIFFICULTIES: Difficulty[] = ['facile', 'medio', 'difficile'];
 
 /** Categorie dell'opera nell'app: solo queste tre (vincolo anche nel database). */
 export const CATEGORIES = ['Portrait', 'Landscape', 'Still Life'] as const;

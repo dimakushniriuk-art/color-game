@@ -32,6 +32,7 @@ export interface Player {
 
 export type Metric = keyof Stats;
 
+/** `title` / `desc` of challenges and trophies are i18n keys. */
 export interface ChallengeDef { id: string; metric: Metric; target: number; title: string; reward: Reward }
 
 export interface TrophyDef { id: string; icon: string; title: string; desc: string; metric: Metric | 'streak' | 'level'; target: number }
@@ -39,34 +40,34 @@ export interface TrophyDef { id: string; icon: string; title: string; desc: stri
 /* ---------- definitions ---------- */
 
 export const TROPHIES: TrophyDef[] = [
-  { id: 'first', icon: '🖼️', title: 'Primo capolavoro', desc: 'Completa il primo disegno', metric: 'drawings', target: 1 },
-  { id: 'art5', icon: '🎨', title: 'Pittore', desc: 'Completa 5 disegni', metric: 'drawings', target: 5 },
-  { id: 'art8', icon: '🏛️', title: 'Collezionista', desc: 'Completa 8 disegni', metric: 'drawings', target: 8 },
-  { id: 'z500', icon: '🖌️', title: 'Pennello veloce', desc: 'Colora 500 zone', metric: 'zones', target: 500 },
-  { id: 'z2000', icon: '⚡', title: 'Mano d\'oro', desc: 'Colora 2.000 zone', metric: 'zones', target: 2000 },
-  { id: 'c50', icon: '🌈', title: 'Arcobaleno', desc: 'Completa 50 colori', metric: 'colors', target: 50 },
-  { id: 'hard', icon: '🧩', title: 'Sfida accettata', desc: 'Completa un disegno difficile', metric: 'hardDrawings', target: 1 },
-  { id: 'daily', icon: '☀️', title: 'Puntuale', desc: 'Completa un disegno del giorno', metric: 'dailyDrawings', target: 1 },
-  { id: 'pure', icon: '💎', title: 'Occhio di falco', desc: 'Completa un disegno senza suggerimenti', metric: 'noHintDrawings', target: 1 },
-  { id: 's3', icon: '🔥', title: 'In serie', desc: 'Gioca 3 giorni di fila', metric: 'streak', target: 3 },
-  { id: 's7', icon: '🏆', title: 'Settimana perfetta', desc: 'Gioca 7 giorni di fila', metric: 'streak', target: 7 },
-  { id: 'l5', icon: '⭐', title: 'Livello 5', desc: 'Raggiungi il livello 5', metric: 'level', target: 5 },
+  { id: 'first', icon: '🖼️', title: 'tr.first.title', desc: 'tr.first.desc', metric: 'drawings', target: 1 },
+  { id: 'art5', icon: '🎨', title: 'tr.art5.title', desc: 'tr.art5.desc', metric: 'drawings', target: 5 },
+  { id: 'art8', icon: '🏛️', title: 'tr.art8.title', desc: 'tr.art8.desc', metric: 'drawings', target: 8 },
+  { id: 'z500', icon: '🖌️', title: 'tr.z500.title', desc: 'tr.z500.desc', metric: 'zones', target: 500 },
+  { id: 'z2000', icon: '⚡', title: 'tr.z2000.title', desc: 'tr.z2000.desc', metric: 'zones', target: 2000 },
+  { id: 'c50', icon: '🌈', title: 'tr.c50.title', desc: 'tr.c50.desc', metric: 'colors', target: 50 },
+  { id: 'hard', icon: '🧩', title: 'tr.hard.title', desc: 'tr.hard.desc', metric: 'hardDrawings', target: 1 },
+  { id: 'daily', icon: '☀️', title: 'tr.daily.title', desc: 'tr.daily.desc', metric: 'dailyDrawings', target: 1 },
+  { id: 'pure', icon: '💎', title: 'tr.pure.title', desc: 'tr.pure.desc', metric: 'noHintDrawings', target: 1 },
+  { id: 's3', icon: '🔥', title: 'tr.s3.title', desc: 'tr.s3.desc', metric: 'streak', target: 3 },
+  { id: 's7', icon: '🏆', title: 'tr.s7.title', desc: 'tr.s7.desc', metric: 'streak', target: 7 },
+  { id: 'l5', icon: '⭐', title: 'tr.l5.title', desc: 'tr.l5.desc', metric: 'level', target: 5 },
 ];
 export const TROPHY_REWARD: Reward = { coins: 40, xp: 30 };
 
 const DAILY_POOL: Omit<ChallengeDef, 'id'>[] = [
-  { metric: 'zones', target: 100, title: 'Colora 100 zone', reward: { coins: 20, xp: 20 } },
-  { metric: 'zones', target: 250, title: 'Colora 250 zone', reward: { coins: 40, xp: 40 } },
-  { metric: 'colors', target: 5, title: 'Completa 5 colori', reward: { coins: 25, xp: 25 } },
-  { metric: 'colors', target: 12, title: 'Completa 12 colori', reward: { coins: 40, hints: 1, xp: 40 } },
-  { metric: 'drawings', target: 1, title: 'Completa un disegno', reward: { coins: 50, xp: 50 } },
-  { metric: 'noHintDrawings', target: 1, title: 'Finisci un disegno senza suggerimenti', reward: { hints: 2, xp: 50 } },
-  { metric: 'dailyDrawings', target: 1, title: 'Completa il disegno del giorno', reward: { coins: 60, xp: 60 } },
+  { metric: 'zones', target: 100, title: 'chd.0', reward: { coins: 20, xp: 20 } },
+  { metric: 'zones', target: 250, title: 'chd.1', reward: { coins: 40, xp: 40 } },
+  { metric: 'colors', target: 5, title: 'chd.2', reward: { coins: 25, xp: 25 } },
+  { metric: 'colors', target: 12, title: 'chd.3', reward: { coins: 40, hints: 1, xp: 40 } },
+  { metric: 'drawings', target: 1, title: 'chd.4', reward: { coins: 50, xp: 50 } },
+  { metric: 'noHintDrawings', target: 1, title: 'chd.5', reward: { hints: 2, xp: 50 } },
+  { metric: 'dailyDrawings', target: 1, title: 'chd.6', reward: { coins: 60, xp: 60 } },
 ];
 const WEEKLY_POOL: Omit<ChallengeDef, 'id'>[] = [
-  { metric: 'drawings', target: 3, title: 'Completa 3 disegni questa settimana', reward: { coins: 150, hints: 3, xp: 150 } },
-  { metric: 'zones', target: 1500, title: 'Colora 1.500 zone questa settimana', reward: { coins: 150, hints: 3, xp: 150 } },
-  { metric: 'hardDrawings', target: 1, title: 'Completa un disegno difficile', reward: { coins: 120, hints: 2, xp: 120 } },
+  { metric: 'drawings', target: 3, title: 'chw.0', reward: { coins: 150, hints: 3, xp: 150 } },
+  { metric: 'zones', target: 1500, title: 'chw.1', reward: { coins: 150, hints: 3, xp: 150 } },
+  { metric: 'hardDrawings', target: 1, title: 'chw.2', reward: { coins: 120, hints: 2, xp: 120 } },
 ];
 
 export const STREAK_REWARDS: Reward[] = [
@@ -254,13 +255,13 @@ export function claimChallenge(c: ChallengeDef, weekly: boolean) {
   if (s.claimed.includes(c.id) || (s.progress[c.metric] ?? 0) < c.target) return;
   const ns = { ...s, claimed: [...s.claimed, c.id] };
   commit(checkTrophies(addReward({ ...p, [weekly ? 'weekly' : 'daily']: ns }, c.reward)));
-  celebrate({ kind: 'reward', reward: c.reward, title: 'Sfida completata' });
+  celebrate({ kind: 'reward', reward: c.reward, title: 'cel.challengeDone' });
 }
 
 export function buy(item: (typeof SHOP)[number]): boolean {
   if (player.coins < item.price) return false;
   commit({ ...player, coins: player.coins - item.price, hints: player.hints + item.hints });
-  celebrate({ kind: 'reward', reward: { hints: item.hints }, title: 'Acquisto fatto' });
+  celebrate({ kind: 'reward', reward: { hints: item.hints }, title: 'cel.purchase' });
   return true;
 }
 

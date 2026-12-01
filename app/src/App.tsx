@@ -1,3 +1,4 @@
+import { useT } from './i18n';
 import { useCallback, useEffect, useState } from 'react';
 import type { CatalogItem } from './engine/types';
 import { pickDaily, watchCatalog } from './data/catalog';
@@ -25,6 +26,7 @@ type Route =
 const HOME: Route = { name: 'home', tab: 'gallery' };
 
 export default function App() {
+  const { t } = useT();
   const settings = useSettings();
   const [items, setItems] = useState<CatalogItem[]>([]);
   const [route, setRoute] = useState<Route>(() => (history.state as Route) ?? HOME);
@@ -101,10 +103,10 @@ export default function App() {
         {tab === 'settings' && <Settings onPrivacy={() => go({ name: 'privacy' })} />}
       </main>
       <nav className="tabbar">
-        <button className={tab === 'gallery' ? 'on' : ''} onClick={() => setTab('gallery')}><IconGallery /><span>Galleria</span></button>
-        <button className={tab === 'challenges' ? 'on' : ''} onClick={() => setTab('challenges')}><IconTrophy /><span>Sfide</span></button>
-        <button className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}><IconBrush /><span>I miei lavori</span></button>
-        <button className={tab === 'settings' ? 'on' : ''} onClick={() => setTab('settings')}><IconSettings /><span>Impostazioni</span></button>
+        <button className={tab === 'gallery' ? 'on' : ''} onClick={() => setTab('gallery')}><IconGallery /><span>{t('tab.gallery')}</span></button>
+        <button className={tab === 'challenges' ? 'on' : ''} onClick={() => setTab('challenges')}><IconTrophy /><span>{t('tab.challenges')}</span></button>
+        <button className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}><IconBrush /><span>{t('tab.mine')}</span></button>
+        <button className={tab === 'settings' ? 'on' : ''} onClick={() => setTab('settings')}><IconSettings /><span>{t('tab.settings')}</span></button>
       </nav>
     </div>
   );

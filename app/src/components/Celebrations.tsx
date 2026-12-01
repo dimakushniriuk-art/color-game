@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useState } from 'react';
 import { onCelebrate, type Celebration, type Reward } from '../state/rewards';
 import { feedback } from '../state/feedback';
@@ -9,6 +10,7 @@ interface Item { id: number; c: Celebration }
 
 /** Global overlay: trophy / challenge / level-up notifications, shown one at a time. */
 export function Celebrations() {
+  const { t } = useT();
   const [queue, setQueue] = useState<Item[]>([]);
   useEffect(() => onCelebrate((c) => setQueue((q) => [...q, { id: Math.random(), c }])), []);
   const current = queue[0];
@@ -28,16 +30,16 @@ export function Celebrations() {
         <div className="levelup-card">
           <div className="levelup-rays" />
           <div className="levelup-star">⭐</div>
-          <small>Nuovo livello</small>
+          <small>{t('cel.level')}</small>
           <b>{c.level}</b>
         </div>
       </div>
     );
   }
   const [icon, title, sub] =
-    c.kind === 'trophy' ? [c.trophy.icon, 'Trofeo sbloccato!', c.trophy.title]
-      : c.kind === 'challenge' ? ['🎯', 'Sfida completata!', `${c.title} · riscuoti il premio`]
-        : ['🎁', c.title, rewardText(c.reward)];
+    c.kind === 'trophy' ? [c.trophy.icon, t('cel.trophy'), t(c.trophy.title)]
+      : c.kind === 'challenge' ? ['🎯', t('cel.challenge'), t('cel.challengeSub', { title: t(c.title) })]
+        : ['🎁', t(c.title), rewardText(c.reward)];
   return (
     <div className="celebration" key={current.id} onClick={dismiss}>
       <span className={`celebration-icon ${c.kind}`}>{icon}</span>

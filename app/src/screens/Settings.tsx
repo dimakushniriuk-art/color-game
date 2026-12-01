@@ -1,3 +1,4 @@
+import { LANGS, useT } from '../i18n';
 import { useState } from 'react';
 import { resetPlayer } from '../state/rewards';
 import { resetProgress, updateSettings, useSettings, type Settings as S } from '../state/store';
@@ -16,53 +17,62 @@ const Toggle = ({ label, hint, k }: { label: string; hint?: string; k: keyof S }
 };
 
 export function Settings({ onPrivacy }: { onPrivacy(): void }) {
+  const { t, lang, setLang } = useT();
   const s = useSettings();
   const [confirm, setConfirm] = useState(false);
   return (
     <div className="screen-scroll">
-      <header className="page-head"><h1>Impostazioni</h1></header>
+      <header className="page-head"><h1>{t('settings.title')}</h1></header>
 
-      <div className="group-title">Gioco</div>
+      <div className="group-title">{t('settings.game')}</div>
       <div className="group">
-        <Toggle k="highlight" label="Evidenzia le zone" hint="Mostra a scacchi le zone del colore scelto" />
-        <Toggle k="autoNextColor" label="Colore successivo automatico" hint="Quando finisci un colore passa al prossimo" />
-        <Toggle k="sound" label="Suoni" />
-        <Toggle k="haptics" label="Vibrazione" />
+        <Toggle k="highlight" label={t('settings.highlight')} hint={t('settings.highlightHint')} />
+        <Toggle k="autoNextColor" label={t('settings.autoNext')} hint={t('settings.autoNextHint')} />
+        <Toggle k="sound" label={t('settings.sound')} />
+        <Toggle k="haptics" label={t('settings.haptics')} />
       </div>
 
-      <div className="group-title">Aspetto</div>
+      <div className="group-title">{t('settings.look')}</div>
       <div className="group">
         <div className="row">
-          <div className="row-text"><span>Tema</span></div>
+          <div className="row-text"><span>{t('settings.theme')}</span></div>
           <div className="mini-seg">
-            {(['system', 'light', 'dark'] as const).map((t) => (
-              <button key={t} className={s.theme === t ? 'on' : ''} onClick={() => updateSettings({ theme: t })}>
-                {t === 'system' ? 'Auto' : t === 'light' ? 'Chiaro' : 'Scuro'}
+            {(['system', 'light', 'dark'] as const).map((th) => (
+              <button key={th} className={s.theme === th ? 'on' : ''} onClick={() => updateSettings({ theme: th })}>
+                {th === 'system' ? t('settings.themeSystem') : th === 'light' ? t('settings.themeLight') : t('settings.themeDark')}
               </button>
+            ))}
+          </div>
+        </div>
+        <div className="row">
+          <div className="row-text"><span>{t('settings.language')}</span></div>
+          <div className="mini-seg">
+            {LANGS.map((l) => (
+              <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="group-title">Altro</div>
+      <div className="group-title">{t('settings.other')}</div>
       <div className="group">
         <button className="row row-link" onClick={() => updateSettings({ onboardingDone: false, coachDone: false })}>
-          <div className="row-text"><span>Rivedi il tutorial</span></div><IconChevron size={18} />
+          <div className="row-text"><span>{t('settings.tutorial')}</span></div><IconChevron size={18} />
         </button>
         <button className="row row-link" onClick={onPrivacy}>
-          <div className="row-text"><span>Privacy</span></div><IconChevron size={18} />
+          <div className="row-text"><span>{t('settings.privacy')}</span></div><IconChevron size={18} />
         </button>
         <button className="row row-link danger" onClick={() => setConfirm(true)}>
-          <div className="row-text"><span>Ricomincia da zero</span></div>
+          <div className="row-text"><span>{t('settings.reset')}</span></div>
         </button>
       </div>
-      <p className="version">Color Game · versione 0.1.0</p>
+      <p className="version">{t('settings.version', { version: '0.1.0' })}</p>
 
       {confirm && (
         <Modal
-          title="Ricominciare da zero?"
-          text="Disegni, monete, livelli, sfide e trofei verranno azzerati. L'operazione non si può annullare."
-          confirmLabel="Cancella"
+          title={t('settings.resetTitle')}
+          text={t('settings.resetText')}
+          confirmLabel={t('settings.resetConfirm')}
           danger
           onConfirm={() => { resetProgress(); resetPlayer(); setConfirm(false); }}
           onCancel={() => setConfirm(false)}

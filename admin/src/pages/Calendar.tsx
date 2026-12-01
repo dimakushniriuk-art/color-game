@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { coverOf } from './Archive';
 import { fetchArtworks, fetchPublications, useLoad } from '../lib/data';
-import { dayKey, fmtDateTime, fmtRelative, monthGrid, MONTHS, timeOf, toIso, WEEKDAYS } from '../lib/dates';
+import { useT } from '../i18n';
+import { dayKey, fmtDateTime, fmtLongDay, fmtRelative, monthGrid, monthName, timeOf, toIso, weekdays } from '../lib/dates';
 import { supabase } from '../lib/supabase';
 import type { Artwork, Publication } from '../lib/types';
 
 type Editing = { day: string; pub?: Publication };
 
 export function Calendar() {
+  const { t } = useT();
   const today = new Date();
   const [ym, setYm] = useState({ y: today.getFullYear(), m: today.getMonth() });
   const grid = useMemo(() => monthGrid(ym.y, ym.m), [ym]);
@@ -40,8 +42,8 @@ export function Calendar() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>Calendario delle pubblicazioni</h1>
-          <p className="muted">Clicca un giorno per programmare un'opera all'ora esatta. Trascina un'opera su un altro giorno per spostarla. Orari nel fuso di questo computer.</p>
+          <h1>{t('cal.title')}</h1>
+          <p className="muted">{t('cal.intro')}</p>
         </div>
       </div>
       {(err || pubs.error || arts.error) && <div className="notice err">{err || pubs.error || arts.error}</div>}
@@ -49,13 +51,13 @@ export function Calendar() {
       <div className="cal-layout">
         <div className="cal">
           <div className="cal-nav">
-            <button className="ghost" onClick={() => shift(-1)}>‹</button>
-            <h2>{MONTHS[ym.m]} {ym.y}</h2>
-            <button className="ghost" onClick={() => shift(1)}>›</button>
-            <button className="link" onClick={() => setYm({ y: today.getFullYear(), m: today.getMonth() })}>Oggi</button>
+            <button className="ghost" aria-label={t('cal.prev')} title={t('cal.prev')} onClick={() => shift(-1)}>‹</button>
+            <h2>{monthName(ym.m)} {ym.y}</h2>
+            <button className="ghost" aria-label={t('cal.next')} title={t('cal.next')} onClick={() => shift(1)}>›</button>
+            <button className="link" onClick={() => setYm({ y: today.getFullYear(), m: today.getMonth() })}>{t('cal.today')}</button>
           </div>
           <div className="cal-grid">
-            {WEEKDAYS.map((w) => <div key={w} className="cal-wd">{w}</div>)}
+            {weekdays().map((w) => <div key={w} className="cal-wd">{w}</div>)}
             {grid.map((d) => {
               const k = dayKey(d), list = byDay.get(k) ?? [], out = d.getMonth() !== ym.m, past = k < todayKey;
               return (
@@ -83,8 +85,8 @@ export function Calendar() {
         </div>
 
         <aside className="upcoming panel">
-          <h3>Prossime uscite</h3>
-          {!upcoming.data?.length && <p className="muted small">Nessuna uscita programmata.</p>}
+          <h3>{t('cal.upcoming')}</h3>
+          {!upcoming.data?.length && <p className="muted small">{t('cal.noUpcoming')}</p>}
           {upcoming.data?.map((p) => {
             const a = byId.get(p.artwork_id);
             return (
@@ -97,7 +99,7 @@ export function Calendar() {
         </aside>
       </div>
 
-      {editing && <DayDialog key={editing.pub?.id ?? "nuova-" + editing.day} editing={editing} artworks={arts.data ?? []} dayPubs={byDay.get(editing.day) ?? []} byId={byId}
+      {editing && <DayDialog key={editing.pub?.id ?? 'new-' + editing.day} editing={editing} artworks={arts.data ?? []} dayPubs={byDay.get(editing.day) ?? []} byId={byId}
         onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reloadAll(); }} onPick={(p) => setEditing({ day: editing.day, pub: p })} />}
     </div>
   );
@@ -107,6 +109,7 @@ function DayDialog({ editing, artworks, dayPubs, byId, onClose, onSaved, onPick 
   editing: Editing; artworks: Artwork[]; dayPubs: Publication[]; byId: Map<string, Artwork>;
   onClose(): void; onSaved(): void; onPick(p?: Publication): void;
 }) {
+  const { t } = useT();
   const pub = editing.pub;
   const [day, setDay] = useState(editing.day);
   const [time, setTime] = useState(pub ? timeOf(pub.publish_at) : '09:00');
@@ -119,11 +122,11 @@ function DayDialog({ editing, artworks, dayPubs, byId, onClose, onSaved, onPick 
 
   const ready = artworks.filter((a) => a.package_path && a.status !== 'archiviata');
   const shown = ready.filter((a) => !q.trim() || [a.title, a.artist].some((v) => v?.toLowerCase().includes(q.trim().toLowerCase())));
-  const label = new Date(`${editing.day}T12:00:00`).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const label = fmtLongDay(editing.day);
   const inPast = new Date(toIso(day, time)).getTime() <= Date.now();
 
   async function save() {
-    if (!artworkId) return setErr('Scegli un\'opera.');
+    if (!artworkId) return setErr(t('cal.pickArtwork'));
     setBusy(true); setErr(null);
     const row = { artwork_id: artworkId, publish_at: toIso(day, time), featured, note: note.trim() || null };
     const { error } = pub ? await supabase.from('publications').update(row).eq('id', pub.id) : await supabase.from('publications').insert(row);
@@ -131,7 +134,7 @@ function DayDialog({ editing, artworks, dayPubs, byId, onClose, onSaved, onPick 
     if (error) setErr(error.message); else onSaved();
   }
   async function remove() {
-    if (!pub || !confirm('Togliere questa opera dal calendario?')) return;
+    if (!pub || !confirm(t('cal.confirmRemove'))) return;
     const { error } = await supabase.from('publications').delete().eq('id', pub.id);
     if (error) setErr(error.message); else onSaved();
   }
@@ -139,7 +142,7 @@ function DayDialog({ editing, artworks, dayPubs, byId, onClose, onSaved, onPick 
   return (
     <div className="overlay" onClick={onClose}>
       <div className="dialog" onClick={(e) => e.stopPropagation()}>
-        <div className="dialog-head"><h3>{label}</h3><button className="link" onClick={onClose}>✕</button></div>
+        <div className="dialog-head"><h3>{label}</h3><button className="link" aria-label={t('common.close')} title={t('common.close')} onClick={onClose}>✕</button></div>
 
         {dayPubs.length > 0 && (
           <div className="day-list">
@@ -148,21 +151,21 @@ function DayDialog({ editing, artworks, dayPubs, byId, onClose, onSaved, onPick 
                 {timeOf(p.publish_at)} · {byId.get(p.artwork_id)?.title ?? '…'} {p.featured && '★'}
               </button>
             ))}
-            <button className={`day-pub ${!pub ? 'on' : ''}`} onClick={() => onPick(undefined)}>＋ Nuova</button>
+            <button className={`day-pub ${!pub ? 'on' : ''}`} onClick={() => onPick(undefined)}>＋ {t('cal.new')}</button>
           </div>
         )}
 
         <div className="form-row">
-          <label>Giorno<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
-          <label>Ora esatta<input type="time" step={60} value={time} onChange={(e) => setTime(e.target.value)} /></label>
-          <label className="check"><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Disegno del giorno (premio ×2)</label>
+          <label>{t('common.day')}<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
+          <label>{t('cal.exactTime')}<input type="time" step={60} value={time} onChange={(e) => setTime(e.target.value)} /></label>
+          <label className="check"><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> {t('cal.featuredBonus')}</label>
         </div>
-        {inPast && <p className="small warn-text">Questo orario è già passato: l'opera comparirà subito nell'app.</p>}
+        {inPast && <p className="small warn-text">{t('cal.pastWarn')}</p>}
 
-        <label className="full">Opera</label>
-        <input className="search" placeholder="Cerca tra le opere pronte…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <label className="full">{t('cal.artwork')}</label>
+        <input className="search" placeholder={t('cal.searchReady')} value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="picker">
-          {!ready.length && <p className="muted small">Nessuna opera con pacchetto. Importa prima un pacchetto dallo Studio nell'archivio.</p>}
+          {!ready.length && <p className="muted small">{t('cal.noReady')}</p>}
           {shown.map((a) => (
             <button key={a.id} className={`pick ${artworkId === a.id ? 'on' : ''}`} onClick={() => setArtworkId(a.id)}>
               {coverOf(a) ? <img src={coverOf(a)!} alt="" /> : <span className="ph" />}
@@ -172,14 +175,14 @@ function DayDialog({ editing, artworks, dayPubs, byId, onClose, onSaved, onPick 
           ))}
         </div>
 
-        <label className="full">Nota interna<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="facoltativa" /></label>
+        <label className="full">{t('cal.note')}<input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('cal.optional')} /></label>
         {err && <p className="err">{err}</p>}
         <div className="dialog-foot">
-          {pub && <button className="link danger" onClick={remove}>Togli dal calendario</button>}
+          {pub && <button className="link danger" onClick={remove}>{t('cal.removeFromCal')}</button>}
           <span style={{ flex: 1 }} />
-          {artworkId && <a className="link" href={`#/opere/${artworkId}`}>Apri scheda</a>}
-          <button className="ghost" onClick={onClose}>Annulla</button>
-          <button onClick={save} disabled={busy}>{pub ? 'Salva modifiche' : 'Programma'}</button>
+          {artworkId && <a className="link" href={`#/opere/${artworkId}`}>{t('cal.openCard')}</a>}
+          <button className="ghost" onClick={onClose}>{t('common.cancel')}</button>
+          <button onClick={save} disabled={busy}>{pub ? t('cal.saveChanges') : t('cal.schedule')}</button>
         </div>
       </div>
     </div>

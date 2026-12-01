@@ -189,3 +189,11 @@ label.full { margin-top: 4px; }
   .cal-item .n, .cal-item img { display: none; }
   .jump { margin-left: 0; width: 100%; }
 }
+
+/* Selettore lingua (bandiere SVG) */
+.lang-switch { display: flex; gap: 6px; align-items: center; }
+.lang-switch.floating { position: fixed; top: 12px; right: 16px; z-index: 20; }
+.lang-switch .flag { padding: 0; width: 26px; height: 18px; border: 1px solid var(--linea); border-radius: 4px; background: none; line-height: 0; cursor: pointer; opacity: .45; overflow: hidden; box-shadow: none; }
+.lang-switch .flag:hover { opacity: .8; }
+.lang-switch .flag.on { opacity: 1; outline: 2px solid var(--inchiostro); outline-offset: 1px; }
+.lang-switch .flag svg { width: 100%; height: 100%; display: block; }

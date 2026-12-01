@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icona-192.png">
 <link rel="apple-touch-icon" href="icona-192.png">
-<title>Colora — Arte da colorare</title>
+<title data-i18n="app.pageTitle">Colora — Arte da colorare</title>
 <style>
   :root{--carta:#f6f1e7;--inchiostro:#1d1b18;--tenue:#6d665b;--linea:#d9cfbd;--accento:#b4462f;--card:#fffdf8}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -47,13 +47,13 @@
 </head>
 <body>
 <section id="home">
-  <h1>Colora <span>l'arte</span></h1>
-  <div class="nota">Apri un pacchetto creato con il Laboratorio (.zip) e colora toccando le zone. I progressi si salvano da soli su questo dispositivo, anche senza internet.</div>
+  <h1 data-i18n-html="app.h1">Colora <span>l'arte</span></h1>
+  <div class="nota" data-i18n="app.intro">Apri un pacchetto creato con il Laboratorio (.zip) e colora toccando le zone. I progressi si salvano da soli su questo dispositivo, anche senza internet.</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
     <input type="file" id="fileZip" accept=".zip,application/zip" multiple hidden>
-    <button id="btnApri">＋ Apri pacchetto (.zip)</button>
-    <button id="btnDalPC">📥 Dal PC</button>
-    <a href="./"><button class="sec">Laboratorio</button></a>
+    <button id="btnApri" data-i18n="app.openZip">＋ Apri pacchetto (.zip)</button>
+    <button id="btnDalPC" data-i18n="app.fromPcBtn">📥 Dal PC</button>
+    <a href="./"><button class="sec" data-i18n="app.lab">Laboratorio</button></a>
   </div>
   <div id="dalPC" class="nota" style="margin-top:12px"></div>
   <div id="opere" class="opere"></div>
@@ -61,31 +61,34 @@
 
 <section id="gioco">
   <div id="top">
-    <button class="sec" id="btnIndietro" title="Indietro">←</button>
+    <button class="sec" id="btnIndietro" data-i18n-title="app.back" title="Indietro">←</button>
     <div class="tit"><span id="titolo"></span> · <span id="perc">0%</span></div>
-    <button class="sec" id="btnAnnulla" title="Annulla">↶</button>
-    <button class="sec" id="btnOcchio" title="Tieni premuto per vedere l'originale">👁</button>
-    <button class="sec" id="btnAiuto" title="Suggerimento" style="display:none">💡 <span id="nAiuti"></span></button>
-    <button class="sec" id="btnMenu" title="Menu">⋯</button>
+    <button class="sec" id="btnAnnulla" data-i18n-title="app.undo" title="Annulla">↶</button>
+    <button class="sec" id="btnOcchio" data-i18n-title="app.eye" title="Tieni premuto per vedere l'originale">👁</button>
+    <button class="sec" id="btnAiuto" data-i18n-title="app.hint" title="Suggerimento" style="display:none">💡 <span id="nAiuti"></span></button>
+    <button class="sec" id="btnMenu" data-i18n-title="app.menu" title="Menu">⋯</button>
   </div>
   <div id="menu">
-    <label><input type="checkbox" id="optRivela" checked> Rivela l'originale (al posto del colore piatto)</label>
-    <label><input type="checkbox" id="optGuidato" checked> Solo il colore giusto</label>
-    <label><input type="checkbox" id="optEvidenzia" checked> Evidenzia le zone del colore scelto</label>
-    <label><input type="checkbox" id="optNumeri" checked> Mostra i numeri</label>
-    <label><input type="checkbox" id="optContorni"> Mostra i contorni dei pezzi</label>
-    <label>Colore delle linee <select id="optColLinee"><option value="#1c1c1c">Nero</option><option value="#555555">Grigio scuro</option><option value="#6b4a2e">Seppia</option><option value="#24406e">Blu</option><option value="#8a8a8a">Grigio chiaro</option></select></label>
-    <button class="sec" id="btnCentra">Adatta allo schermo</button>
-    <button class="sec" id="btnSalvaPng">Salva immagine (PNG)</button>
-    <button class="sec" id="btnAzzera">Ricomincia da capo</button>
+    <label><input type="checkbox" id="optRivela" checked> <span data-i18n="app.optReveal">Rivela l'originale (al posto del colore piatto)</span></label>
+    <label><input type="checkbox" id="optGuidato" checked> <span data-i18n="app.optGuided">Solo il colore giusto</span></label>
+    <label><input type="checkbox" id="optEvidenzia" checked> <span data-i18n="app.optHighlight">Evidenzia le zone del colore scelto</span></label>
+    <label><input type="checkbox" id="optNumeri" checked> <span data-i18n="app.optNumbers">Mostra i numeri</span></label>
+    <label><input type="checkbox" id="optContorni"> <span data-i18n="app.optOutlines">Mostra i contorni dei pezzi</span></label>
+    <label><span data-i18n="app.lineColor">Colore delle linee</span> <select id="optColLinee"><option value="#1c1c1c" data-i18n="app.cBlack">Nero</option><option value="#555555" data-i18n="app.cDarkGray">Grigio scuro</option><option value="#6b4a2e" data-i18n="app.cSepia">Seppia</option><option value="#24406e" data-i18n="app.cBlue">Blu</option><option value="#8a8a8a" data-i18n="app.cLightGray">Grigio chiaro</option></select></label>
+    <button class="sec" id="btnCentra" data-i18n="app.fit">Adatta allo schermo</button>
+    <button class="sec" id="btnSalvaPng" data-i18n="app.savePng">Salva immagine (PNG)</button>
+    <button class="sec" id="btnAzzera" data-i18n="app.reset">Ricomincia da capo</button>
+    <div data-i18n-lang-slot></div>
   </div>
   <div id="area"><div id="foglio"><canvas id="tela"></canvas><canvas id="strato"></canvas><canvas id="schizzo"></canvas></div><canvas id="numeri"></canvas><div id="avviso"></div></div>
   <div id="tavolozza"></div>
 </section>
 
+<script src="i18n.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
+const tt = (k, p) => I18N.t(k, p);
 
 // ---------- database (condiviso con il Laboratorio) ----------
 function db() { return new Promise((ok, ko) => { const r = indexedDB.open("arte-da-colorare", 2);
@@ -95,7 +98,7 @@ async function dbOp(modo, fn) { const d = await db(); return new Promise((ok, ko
 
 // ---------- lettura ZIP (store e deflate) ----------
 async function leggiZip(buf) {
-  const u = new Uint8Array(buf), dv = new DataView(buf); let e = u.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error("non è uno zip valido");
+  const u = new Uint8Array(buf), dv = new DataView(buf); let e = u.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error(tt("app.err.notZip"));
   const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const files = {}, dec = new TextDecoder();
   for (let k = 0; k < n; k++) {
     const metodo = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
@@ -104,12 +107,12 @@ async function leggiZip(buf) {
     files[nome] = { metodo, dati };
   }
   return { nomi: Object.keys(files), leggi: async (nome) => { const f = files[nome]; if (!f) return null; if (f.metodo === 0) return f.dati;
-    if (f.metodo === 8) return new Uint8Array(await new Response(new Blob([f.dati]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()); throw new Error("compressione non supportata"); } };
+    if (f.metodo === 8) return new Uint8Array(await new Response(new Blob([f.dati]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()); throw new Error(tt("app.err.compression")); } };
 }
 async function importaZip(file) {
   const z = await leggiZip(await file.arrayBuffer()), cerca = (fine) => z.nomi.find((n) => n.endsWith(fine));
   const jn = cerca("dati/zone.json"), mn = cerca("dati/mappa_zone.png"), ln = cerca("immagini/sketch.png"), cn = cerca("immagini/colorata_piatta.png");
-  if (!jn || !mn || !ln) throw new Error("il pacchetto non contiene zone.json, mappa_zone.png e sketch.png");
+  if (!jn || !mn || !ln) throw new Error(tt("app.err.missingFiles"));
   const dati = JSON.parse(new TextDecoder().decode(await z.leggi(jn)));
   const rec = { id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nome: dati.nome || file.name.replace(/\.zip$/i, ""), creato: Date.now(), dati,
     mappa: new Blob([await z.leggi(mn)], { type: "image/png" }), linee: new Blob([await z.leggi(ln)], { type: "image/png" }), colorata: cn ? new Blob([await z.leggi(cn)], { type: "image/png" }) : null,
@@ -123,26 +126,26 @@ function caricaImg(src) { return new Promise((ok, ko) => { const i = new Image()
 
 // ---------- home ----------
 async function disegnaHome() {
-  $("home").style.display = "block"; $("gioco").style.display = "none";
+  $("home").style.display = "block"; $("gioco").style.display = "none"; I18N.show(true);
   if (location.search) history.replaceState(null, "", "app.html");
   const lista = ((await dbOp("readonly", (s) => s.getAll())) || []).sort((a, b) => b.aggiornato - a.aggiornato);
-  $("opere").innerHTML = lista.length ? "" : '<div class="nota">Nessun disegno ancora. Apri un pacchetto .zip creato nel Laboratorio.</div>';
+  $("opere").innerHTML = lista.length ? "" : '<div class="nota" data-i18n="app.noDrawings">' + tt("app.noDrawings") + "</div>";
   for (const o of lista) {
     const fatte = o.progresso.filter((v) => v).length, pct = Math.round(100 * fatte / Math.max(1, o.progresso.length));
     const el = document.createElement("div"); el.className = "opera";
-    el.innerHTML = `<img src="${o.mini}"><b></b><div class="barra-prog"><div style="width:${pct}%"></div></div><div class="riga"><span>${pct}%</span><button class="sec">Elimina</button></div>`;
+    el.innerHTML = `<img src="${o.mini}"><b></b><div class="barra-prog"><div style="width:${pct}%"></div></div><div class="riga"><span>${pct}%</span><button class="sec">${tt("app.delete")}</button></div>`;
     el.querySelector("b").textContent = o.nome;
     el.onclick = (e) => { if (e.target.tagName === "BUTTON") return; apri(o.id); };
     el.querySelector("button").onclick = async () => { if (confirmaElimina(o.nome)) { await dbOp("readwrite", (s) => s.delete(o.id)); disegnaHome(); } };
     $("opere").appendChild(el);
   }
 }
-function confirmaElimina(nome) { return window.confirm(`Eliminare "${nome}" e i suoi progressi?`); }
+function confirmaElimina(nome) { return window.confirm(tt("app.confirmDelete", { name: nome })); }
 $("btnApri").onclick = () => $("fileZip").click();
 // ---------- disegni inviati dal Laboratorio sul PC ("📥 Dal PC") ----------
 async function importaDalPC(id) {
   const recId = "pc-" + id, esiste = await dbOp("readonly", (s) => s.get(recId)); if (esiste) return recId;
-  const r = await fetch("/api/condivisi/" + id, { cache: "no-store" }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "errore " + r.status);
+  const r = await fetch("/api/condivisi/" + id, { cache: "no-store" }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || tt("app.err.http", { s: r.status }));
   const fd = await r.formData(), meta = JSON.parse(fd.get("meta")), b = (k) => fd.get(k) || null;
   const rec = { id: recId, nome: meta.nome, creato: meta.creato || Date.now(), aggiornato: Date.now(), dati: meta.dati, mini: meta.mini,
     mappa: b("mappa"), linee: b("linee"), schizzo: b("schizzo"), colorata: b("colorata"), originale: b("originale"), progresso: new Uint16Array(meta.dati.zone.length) };
@@ -150,12 +153,12 @@ async function importaDalPC(id) {
 }
 async function mostraDalPC(manuale) {
   const box = $("dalPC"); let lista = [];
-  try { const r = await fetch("/api/condivisi", { cache: "no-store" }); if (r.ok) lista = await r.json(); } catch (e) { if (manuale) box.textContent = "PC non raggiungibile."; return; }
-  if (!lista.length) { box.textContent = manuale ? "Nessun disegno inviato dal PC. Nel Laboratorio, passo 4, premi \"📱 Invia al telefono\"." : ""; return; }
-  box.innerHTML = "<b>Inviati dal PC</b> — tocca per aprire:";
+  try { const r = await fetch("/api/condivisi", { cache: "no-store" }); if (r.ok) lista = await r.json(); } catch (e) { if (manuale) I18N.set(box, "app.pcDown"); return; }
+  if (!lista.length) { I18N.set(box, manuale ? "app.pcNone" : null); return; }
+  I18N.set(box, null); box.innerHTML = '<b data-i18n="app.pcSent">' + tt("app.pcSent") + '</b> <span data-i18n="app.pcTap">' + tt("app.pcTap") + "</span>";
   for (const c of lista) { const bt = document.createElement("button"); bt.className = "sec"; bt.style.margin = "6px 6px 0 0";
-    bt.textContent = `${c.nome} (${c.mb} MB, ${new Date(c.ts).toLocaleTimeString("it", { hour: "2-digit", minute: "2-digit" })})`;
-    bt.onclick = async () => { bt.disabled = true; bt.textContent = "Scarico…"; try { apri(await importaDalPC(c.id)); } catch (e) { alert("Non riuscito: " + e.message); bt.disabled = false; } };
+    bt.textContent = `${c.nome} (${c.mb} MB, ${new Date(c.ts).toLocaleTimeString(I18N.locale, { hour: "2-digit", minute: "2-digit" })})`;
+    bt.onclick = async () => { bt.disabled = true; bt.textContent = tt("app.downloading"); try { apri(await importaDalPC(c.id)); } catch (e) { alert(tt("app.failed") + " " + e.message); bt.disabled = false; } };
     box.appendChild(document.createElement("br")); box.appendChild(bt); }
 }
 $("btnDalPC").onclick = () => mostraDalPC(true);
@@ -169,14 +172,14 @@ const QS = new URLSearchParams(location.search), GIOCO = QS.get("gioco") === "1"
 function manda(m) { if (GIOCO) window.parent.postMessage(Object.assign({ cg: 1 }, m), "*"); }
 async function apriPacchetto(base, idOpera, titolo) {
   base = base.replace(/\/?$/, "/");
-  const prendi = async (n, obblig) => { const r = await fetch(base + n, { cache: "force-cache" }); if (!r.ok) { if (obblig) throw new Error(n + " non trovato"); return null; } return r; };
+  const prendi = async (n, obblig) => { const r = await fetch(base + n, { cache: "force-cache" }); if (!r.ok) { if (obblig) throw new Error(tt("app.err.notFound", { n })); return null; } return r; };
   const recId = "g-" + idOpera, vecchio = await dbOp("readonly", (s) => s.get(recId));
   let dati = vecchio && vecchio.base === base ? vecchio.dati : null;
   if (!dati) dati = await (await prendi("zone.json", true)).json();
   const blob = async (n) => { const r = await prendi(n, false); return r ? await r.blob() : null; };
   const [mappa, linee, outline, schizzo, colorata, originale] = await Promise.all(["regions_idmap.png", "linee.png", "outline.png", "schizzo.png", "colorata.png", "originale.jpg"].map(blob));
   const svgR = await prendi("linee.svg", false), svg = svgR ? await svgR.text() : null;
-  if (!mappa) throw new Error("mappa delle zone non trovata");
+  if (!mappa) throw new Error(tt("app.err.noMap"));
   const rec = { id: recId, base, nome: titolo || dati.nome || "Disegno", creato: vecchio ? vecchio.creato : Date.now(), aggiornato: Date.now(), dati,
     mappa, linee: linee || outline, schizzo, svg, colorata, originale,
     progresso: vecchio && vecchio.base === base && vecchio.progresso.length === dati.zone.length ? vecchio.progresso : new Uint16Array(dati.zone.length) };
@@ -192,7 +195,7 @@ function aiuto() { // zoom su una zona ancora da colorare del colore scelto (la 
   const z = libere.reduce((a, b) => (b.etichetta.raggio < a.etichetta.raggio ? b : a)), a = $("area").getBoundingClientRect();
   const s = Math.min(12, Math.max(G.fitS * 3, 40 / Math.max(2, z.etichetta.raggio)));
   G.vista = { s, x: a.width / 2 - (z.etichetta.x + 0.5) * s, y: a.height / 2 - (z.etichetta.y + 0.5) * s }; applicaVista();
-  avviso(`Ecco una zona del colore ${G.sel}`);
+  avviso(tt("app.hereZone", { n: G.sel }));
 }
 window.addEventListener("message", (e) => {
   if (e.source !== window.parent || !e.data || !e.data.cg) return;
@@ -215,14 +218,14 @@ async function apri(id) {
   G.svgSketch = null;
   if (o.svg) { try { const p = new DOMParser().parseFromString(o.svg, "image/svg+xml").getElementById("sketch"), dd = p && p.getAttribute("d"); if (dd) G.svgSketch = new Path2D(dd); } catch (e) { G.svgSketch = null; } }
   G.schizzo = !G.svgSketch && o.schizzo ? await caricaImg(URL.createObjectURL(o.schizzo)) : null;
-  avviso("Preparo le linee…"); await new Promise((r) => setTimeout(r, 20)); preparaVettori(); disegnaSchizzo();
+  avviso(tt("app.preparing")); await new Promise((r) => setTimeout(r, 20)); preparaVettori(); disegnaSchizzo();
   G.pal = d.palette; G.storia = []; G.sel = primoNonFinito() || 1;
   G.colorata = o.colorata ? await caricaImg(URL.createObjectURL(o.colorata)) : null;
   G.orig = o.originale ? await leggiPix(o.originale) : null; $("optRivela").disabled = !G.orig;
   const tela = $("tela"); tela.width = W; tela.height = H; G.ctx = tela.getContext("2d"); G.img = G.ctx.createImageData(W, H);
   const strato = $("strato"); strato.width = W; strato.height = H; G.sctx = strato.getContext("2d"); G.simg = G.sctx.createImageData(W, H);
   $("foglio").style.width = W + "px"; $("foglio").style.height = H + "px";
-  $("titolo").textContent = o.nome; $("home").style.display = "none"; $("gioco").style.display = "flex";
+  $("titolo").textContent = o.nome; $("home").style.display = "none"; $("gioco").style.display = "flex"; I18N.show(false);
   if (!document.body.classList.contains("incorporato")) history.replaceState(null, "", "app.html?id=" + id);
   disegnaTavolozza(); centra(); render(); aggiornaPerc();
 }
@@ -357,11 +360,11 @@ try { const cl = localStorage.getItem("colora_colLinee"); if (cl) $("optColLinee
 function disegnaTavolozza() {
   const rest = restanti(), box = $("tavolozza"); box.innerHTML = "";
   G.pal.forEach((p, i) => { const n = i + 1; if (rest[n] === 0 && n !== G.sel) return; const el = document.createElement("div"); el.className = "colore" + (n === G.sel ? " sel" : "") + (rest[n] === 0 ? " finito" : "");
-    el.innerHTML = `<i style="background:${p.hex}"></i><b>${n}</b><small>${p.matita ? p.matita.codice + " " + p.matita.nome : rest[n] + " zone"}</small>`;
+    el.innerHTML = `<i style="background:${p.hex}"></i><b>${n}</b><small>${p.matita ? p.matita.codice + " " + p.matita.nome : tt("app.nZones", { n: rest[n] })}</small>`;
     el.onclick = () => { G.sel = n; disegnaTavolozza(); renderStrato(); aggiornaDettaglio(); }; box.appendChild(el); });
   const s = box.querySelector(".sel"); if (s) s.scrollIntoView({ inline: "center", block: "nearest" });
 }
-function aggiornaPerc() { const tot = G.colZona.length; let ok = 0; for (let k = 0; k < tot; k++) if (G.op.progresso[k] === G.colZona[k]) ok++; const p = Math.round(100 * ok / Math.max(1, tot)); $("perc").textContent = p + "%"; if (ok === tot && tot) avviso("🎉 Completato!"); }
+function aggiornaPerc() { const tot = G.colZona.length; let ok = 0; for (let k = 0; k < tot; k++) if (G.op.progresso[k] === G.colZona[k]) ok++; const p = Math.round(100 * ok / Math.max(1, tot)); $("perc").textContent = p + "%"; if (ok === tot && tot) avviso(tt("app.completed")); }
 let tSalva = null; function salvaProgressi() { clearTimeout(tSalva); tSalva = setTimeout(() => { G.op.aggiornato = Date.now(); dbOp("readwrite", (s) => s.put(G.op)); }, 400); }
 function avviso(t) { const a = $("avviso"); a.textContent = t; a.style.opacity = 1; clearTimeout(a._t); a._t = setTimeout(() => (a.style.opacity = 0), 1300); }
 function zonaIn(x, y) { x = Math.round(x); y = Math.round(y); const { W, H } = G;
@@ -369,17 +372,17 @@ function zonaIn(x, y) { x = Math.round(x); y = Math.round(y); const { W, H } = G
   return -1; }
 function tocca(x, y) {
   const z = zonaIn(x, y); if (z < 0) return;
-  if ($("optGuidato").checked && G.colZona[z] !== G.sel) { avviso(`Questa zona è il colore ${G.colZona[z]}`); return; }
+  if ($("optGuidato").checked && G.colZona[z] !== G.sel) { avviso(tt("app.zoneIs", { n: G.colZona[z] })); return; }
   if (G.op.progresso[z] === G.sel) return;
   G.storia.push([z, G.op.progresso[z]]); if (G.storia.length > 500) G.storia.shift();
   G.op.progresso[z] = G.sel; render(); aggiornaPerc(); salvaProgressi();
   if (G.sel === G.colZona[z]) manda({ tipo: "zona", z, totale: G.colZona.length });
   if (restanti()[G.sel] === 0) { const fatto = G.sel, n = prossimoNonFinito(fatto); manda({ tipo: "colore", n: fatto });
-    if (n) { G.sel = n; renderStrato(); aggiornaDettaglio(); avviso(`Colore ${fatto} finito ✓ — ora il ${n}`); } else { avviso("🎉 Tutti i colori completati!"); manda({ tipo: "fine" }); } }
+    if (n) { G.sel = n; renderStrato(); aggiornaDettaglio(); avviso(tt("app.colorDone", { a: fatto, b: n })); } else { avviso(tt("app.allDone")); manda({ tipo: "fine" }); } }
   disegnaTavolozza(); if (navigator.vibrate) navigator.vibrate(8);
 }
 $("btnAnnulla").onclick = () => { const u = G.storia.pop(); if (!u) return; G.op.progresso[u[0]] = u[1]; manda({ tipo: "annulla", z: u[0] }); render(); aggiornaPerc(); disegnaTavolozza(); salvaProgressi(); };
-const occhio = (on) => { if (!G.colorata && !G.orig) { if (on) avviso("Riferimento a colori non presente"); return; } G.soluzione = on; render(); };
+const occhio = (on) => { if (!G.colorata && !G.orig) { if (on) avviso(tt("app.noRef")); return; } G.soluzione = on; render(); };
 $("btnOcchio").addEventListener("pointerdown", () => occhio(true)); ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => $("btnOcchio").addEventListener(ev, () => G.soluzione && occhio(false)));
 $("btnIndietro").onclick = () => { salvaProgressi(); if (GIOCO) manda({ tipo: "indietro" }); else disegnaHome(); };
 $("btnAiuto").onclick = () => manda({ tipo: "aiuto" });
@@ -389,7 +392,7 @@ $("optContorni").addEventListener("change", () => { try { localStorage.setItem("
 try { $("optContorni").checked = localStorage.getItem("colora_contorni") === "true"; } catch (e) {}
 $("btnCentra").onclick = () => { centra(); $("menu").style.display = "none"; };
 $("btnSalvaPng").onclick = () => { const c = document.createElement("canvas"); c.width = G.W; c.height = G.H; const g = c.getContext("2d"); g.drawImage($("tela"), 0, 0); if (G.schizzo) g.drawImage($("schizzo"), 0, 0, G.W, G.H); if (G.vLinee) { g.fillStyle = $("optColLinee").value; g.fill(G.vLinee); } c.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = G.op.nome + "_colorato.png"; a.click(); }); };
-$("btnAzzera").onclick = () => { if (!window.confirm("Cancellare tutti i colori di questo disegno?")) return; G.op.progresso.fill(0); G.storia = []; manda({ tipo: "azzera" }); render(); aggiornaPerc(); disegnaTavolozza(); salvaProgressi(); $("menu").style.display = "none"; };
+$("btnAzzera").onclick = () => { if (!window.confirm(tt("app.confirmReset"))) return; G.op.progresso.fill(0); G.storia = []; manda({ tipo: "azzera" }); render(); aggiornaPerc(); disegnaTavolozza(); salvaProgressi(); $("menu").style.display = "none"; };
 
 // ---------- zoom e spostamento (dita, rotella, trascinamento) ----------
 let rafZoom = 0;
@@ -421,13 +424,14 @@ function zoomIn(cx, cy, f) { const v = G.vista, s2 = Math.max(0.1, Math.min(12, 
   if (GIOCO) { // dentro l'app dei giocatori
     document.body.classList.add("incorporato"); $("home").style.display = "none"; $("btnAiuto").style.display = "";
     try { await apriPacchetto(qs.get("pkg"), id, qs.get("titolo")); }
-    catch (e) { manda({ tipo: "errore", msg: e.message }); document.body.innerHTML = '<p style="padding:20px;font-family:system-ui">Impossibile aprire il disegno: ' + e.message.replace(/</g, "&lt;") + "</p>"; }
+    catch (e) { manda({ tipo: "errore", msg: e.message }); document.body.innerHTML = '<p style="padding:20px;font-family:system-ui">' + tt("app.cantOpen") + " " + e.message.replace(/</g, "&lt;") + "</p>"; }
     return;
   }
   if (qs.get("incorporato")) { $("btnIndietro").style.display = "none"; document.body.classList.add("incorporato"); }
   if (id) apri(id); else { disegnaHome(); if (!qs.get("incorporato")) mostraDalPC(false); }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
+I18N.onChange(() => { if ($("home").style.display !== "none") disegnaHome(); else if (G.op) disegnaTavolozza(); });
 </script>
 </body>
 </html>

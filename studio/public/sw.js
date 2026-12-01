@@ -1,6 +1,6 @@
 // Service worker: rende l'app di colorazione usabile offline (i disegni stanno in IndexedDB).
-const CACHE = "colora-v6";
-const FILE = ["app.html", "manifest.webmanifest", "icona-192.png", "icona-512.png"];
+const CACHE = "colora-v7";
+const FILE = ["app.html", "i18n.js", "manifest.webmanifest", "icona-192.png", "icona-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {

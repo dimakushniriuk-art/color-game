@@ -11,7 +11,7 @@
 <link rel="icon" href="studio-icon.svg" type="image/svg+xml">
 <link rel="icon" href="studio-favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="studio-apple-touch-icon.png">
-<title>Arte da colorare</title>
+<title data-i18n="ai.pageTitle">Arte da colorare</title>
 <style>
   :root{
     --carta:#f6f1e7; --inchiostro:#1d1b18; --tenue:#6d665b; --linea:#d9cfbd;
@@ -62,115 +62,117 @@
 </head>
 <body>
 <header>
-  <h1>Arte <span>da colorare</span> <a href="./" style="font-size:14px;color:var(--accento2);font-family:system-ui">← Laboratorio</a></h1>
+  <h1><span data-i18n-html="common.brand">Arte <span>da colorare</span></span> <a href="./" style="font-size:14px;color:var(--accento2);font-family:system-ui" data-i18n="ai.backLab">← Laboratorio</a></h1>
   <div class="pw">
-    <label for="pw">Password</label>
-    <input type="password" id="pw" placeholder="password app" autocomplete="current-password">
-    <button class="sec" id="btnCheck">Verifica</button>
+    <label for="pw" data-i18n="common.password">Password</label>
+    <input type="password" id="pw" placeholder="password app" data-i18n-placeholder="common.appPassword" autocomplete="current-password">
+    <button class="sec" id="btnCheck" data-i18n="common.verify">Verifica</button>
     <span id="stato"></span>
   </div>
 </header>
 
 <main>
   <div class="controlli">
-    <label>Modello Gemini
+    <label><span data-i18n="ai.model">Modello Gemini</span>
       <select id="modello">
-        <option value="gemini-nano-banana-2.1">Nano Banana 2.1 (consigliato)</option>
-        <option value="gemini-3.1-flash-image">Nano Banana 2 (3.1 Flash Image)</option>
-        <option value="gemini-3-pro-image">Nano Banana Pro (qualità max, costa di più)</option>
-        <option value="gemini-3.1-flash-lite-image">Nano Banana 2 Lite (economico)</option>
-        <option value="gemini-2.5-flash-image">Nano Banana (vecchio)</option>
+        <option value="gemini-nano-banana-2.1" data-i18n="ai.m1">Nano Banana 2.1 (consigliato)</option>
+        <option value="gemini-3.1-flash-image" data-i18n="ai.m2">Nano Banana 2 (3.1 Flash Image)</option>
+        <option value="gemini-3-pro-image" data-i18n="ai.m3">Nano Banana Pro (qualità max, costa di più)</option>
+        <option value="gemini-3.1-flash-lite-image" data-i18n="ai.m4">Nano Banana 2 Lite (economico)</option>
+        <option value="gemini-2.5-flash-image" data-i18n="ai.m5">Nano Banana (vecchio)</option>
       </select>
     </label>
-    <label>Stile colorata
+    <label><span data-i18n="ai.style">Stile colorata</span>
       <select id="stile">
-        <option value="fedele">Fedele all'originale</option>
-        <option value="arricchita">Arricchita (più colori e decorazioni)</option>
+        <option value="fedele" data-i18n="ai.sFaithful">Fedele all'originale</option>
+        <option value="arricchita" data-i18n="ai.sRich">Arricchita (più colori e decorazioni)</option>
       </select>
     </label>
-    <label>Formato
+    <label><span data-i18n="ai.format">Formato</span>
       <select id="formato">
-        <option value="auto">Come l'originale</option>
-        <option value="3:4">Verticale 3:4</option>
-        <option value="2:3">Verticale 2:3</option>
-        <option value="4:3">Orizzontale 4:3</option>
-        <option value="3:2">Orizzontale 3:2</option>
-        <option value="1:1">Quadrato</option>
+        <option value="auto" data-i18n="ai.fAuto">Come l'originale</option>
+        <option value="3:4" data-i18n="ai.f34">Verticale 3:4</option>
+        <option value="2:3" data-i18n="ai.f23">Verticale 2:3</option>
+        <option value="4:3" data-i18n="ai.f43">Orizzontale 4:3</option>
+        <option value="3:2" data-i18n="ai.f32">Orizzontale 3:2</option>
+        <option value="1:1" data-i18n="ai.f11">Quadrato</option>
       </select>
     </label>
-    <label>Risoluzione
+    <label><span data-i18n="ai.res">Risoluzione</span>
       <select id="risoluzione">
-        <option value="1K">1K (economica)</option>
-        <option value="2K" selected>2K (buona per stampa A4)</option>
-        <option value="4K">4K (costosa)</option>
+        <option value="1K" data-i18n="ai.r1">1K (economica)</option>
+        <option value="2K" selected data-i18n="ai.r2">2K (buona per stampa A4)</option>
+        <option value="4K" data-i18n="ai.r4">4K (costosa)</option>
       </select>
     </label>
-    <button class="principale" id="btnTutto" disabled>Genera tutto ▸</button>
+    <button class="principale" id="btnTutto" disabled data-i18n="ai.all">Genera tutto ▸</button>
   </div>
 
   <details>
-    <summary>Prompt (modificabili — in inglese i modelli rendono in modo più costante)</summary>
-    <div>1 · Opera → illustrazione colorata</div>
+    <summary data-i18n="ai.prompts">Prompt (modificabili — in inglese i modelli rendono in modo più costante)</summary>
+    <div data-i18n="ai.p1">1 · Opera → illustrazione colorata</div>
     <textarea id="promptColore"></textarea>
-    <div>2 · Illustrazione → pagina da colorare</div>
+    <div data-i18n="ai.p2">2 · Illustrazione → pagina da colorare</div>
     <textarea id="promptSketch"></textarea>
-    <div>3 · Originale → pagina da colorare (diretto, segue lo stile scelto)</div>
+    <div data-i18n="ai.p3">3 · Originale → pagina da colorare (diretto, segue lo stile scelto)</div>
     <textarea id="promptDiretto"></textarea>
-    <button class="sec" id="btnResetPrompt">Ripristina prompt predefiniti</button>
+    <button class="sec" id="btnResetPrompt" data-i18n="ai.resetPrompts">Ripristina prompt predefiniti</button>
   </details>
 
   <div class="griglia">
     <section class="card">
-      <h2>1 <small>Opera originale</small></h2>
+      <h2>1 <small data-i18n="ai.s1">Opera originale</small></h2>
       <div class="tela" id="telaOrig">
-        <div class="vuoto">Trascina qui l'immagine<br>oppure usa il pulsante sotto</div>
+        <div class="vuoto" data-i18n-html="ai.s1empty">Trascina qui l'immagine<br>oppure usa il pulsante sotto</div>
       </div>
       <div class="azioni">
         <input type="file" id="file" accept="image/*" hidden>
-        <button class="sec" id="btnFile">Scegli immagine…</button>
+        <button class="sec" id="btnFile" data-i18n="ai.pick">Scegli immagine…</button>
       </div>
     </section>
 
     <section class="card">
-      <h2>2 <small>Illustrazione colorata</small></h2>
+      <h2>2 <small data-i18n="ai.s2">Illustrazione colorata</small></h2>
       <div class="tela" id="telaColore">
-        <div class="vuoto">Qui comparirà la versione colorata</div>
-        <div class="carica"><div class="spin"></div><div>Gemini sta dipingendo… (20–60 s)</div></div>
+        <div class="vuoto" data-i18n="ai.s2empty">Qui comparirà la versione colorata</div>
+        <div class="carica"><div class="spin"></div><div data-i18n="ai.s2working">Gemini sta dipingendo… (20–60 s)</div></div>
       </div>
       <div class="azioni">
-        <button id="btnColore" disabled>Genera colorata</button>
-        <button class="sec" id="dlColore" disabled>Scarica PNG</button>
-        <button class="sec" id="prColore" disabled>Stampa A4</button>
+        <button id="btnColore" disabled data-i18n="ai.genColor">Genera colorata</button>
+        <button class="sec" id="dlColore" disabled data-i18n="ai.dlPng">Scarica PNG</button>
+        <button class="sec" id="prColore" disabled data-i18n="common.printA4">Stampa A4</button>
       </div>
     </section>
 
     <section class="card">
-      <h2>3 <small>Da colorare</small></h2>
+      <h2>3 <small data-i18n="ai.s3">Da colorare</small></h2>
       <div class="tela" id="telaSketch">
-        <div class="vuoto">Qui comparirà il disegno da colorare</div>
-        <div class="carica"><div class="spin"></div><div>Sto tracciando le linee…</div></div>
+        <div class="vuoto" data-i18n="ai.s3empty">Qui comparirà il disegno da colorare</div>
+        <div class="carica"><div class="spin"></div><div data-i18n="ai.s3working">Sto tracciando le linee…</div></div>
       </div>
       <div class="azioni">
-        <button class="principale" id="btnDiretto" disabled title="Una sola chiamata AI: dall'opera originale al disegno">Sketch diretto dall'originale</button>
-        <button id="btnSketchAI" disabled>Sketch dalla colorata</button>
-        <button class="sec" id="btnSketchLocale" disabled title="Gratis, istantaneo, senza AI">Sketch senza AI</button>
-        <button class="sec" id="dlSketch" disabled>Scarica PNG</button>
-        <button class="sec" id="prSketch" disabled>Stampa A4</button>
+        <button class="principale" id="btnDiretto" disabled data-i18n="ai.direct" data-i18n-title="ai.directT" title="Una sola chiamata AI: dall'opera originale al disegno">Sketch diretto dall'originale</button>
+        <button id="btnSketchAI" disabled data-i18n="ai.fromColor">Sketch dalla colorata</button>
+        <button class="sec" id="btnSketchLocale" disabled data-i18n="ai.noAi" data-i18n-title="ai.noAiT" title="Gratis, istantaneo, senza AI">Sketch senza AI</button>
+        <button class="sec" id="dlSketch" disabled data-i18n="ai.dlPng">Scarica PNG</button>
+        <button class="sec" id="prSketch" disabled data-i18n="common.printA4">Stampa A4</button>
       </div>
-      <div class="slider">Dettaglio <input type="range" id="slDettaglio" min="5" max="31" step="2" value="15"></div>
-      <div class="slider">Pulizia <input type="range" id="slPulizia" min="2" max="25" value="10"></div>
-      <div class="slider">Spessore <input type="range" id="slSpessore" min="1" max="4" value="2"></div>
+      <div class="slider"><span data-i18n="ai.detail">Dettaglio</span> <input type="range" id="slDettaglio" min="5" max="31" step="2" value="15"></div>
+      <div class="slider"><span data-i18n="ai.clean">Pulizia</span> <input type="range" id="slPulizia" min="2" max="25" value="10"></div>
+      <div class="slider"><span data-i18n="ai.thickness">Spessore</span> <input type="range" id="slSpessore" min="1" max="4" value="2"></div>
     </section>
   </div>
 
   <div id="log"></div>
 </main>
 
+<script src="i18n.js"></script>
 <script src="vendor/supabase-2.119.2.js"></script>
 <script src="team.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
+const tt = (k, p) => I18N.t(k, p);
 
 const PROMPT_FEDELE = `Recreate this exact painting as a clean, high-quality colored illustration, staying as faithful to the original as possible. If the photo shows a picture frame, wall or anything around the painting, ignore it and reproduce only the painted canvas, filling the whole image. Keep exactly the same composition, framing, figures, poses, anatomy, facial features, expressions, proportions, objects and background elements: do not add, remove, move or reinterpret anything. Keep the original color palette, lighting direction, contrast, mood and color relationships; only make the colors slightly cleaner and more luminous, as if the painting had been professionally restored. Define the shapes with thin, clean dark outlines and smooth shading. No new decorative elements, no stylization of clouds or landscape, no text, no signature, no border.`;
 const PROMPT_COLORE = `Redraw this artwork as a vibrant, richly colored illustration, like a high-quality illustrated storybook page: clean bold black outlines around every shape, bright saturated colors, smooth soft shading. Keep exactly the same composition, characters, poses, framing and overall scene. Enrich it with tasteful decorative details consistent with the artwork (patterned fabrics, flowers, stylized waves, detailed foliage). No text, no signature, no border, no frame.`;
@@ -183,11 +185,11 @@ const RAPPORTI = ["1:1","2:3","3:2","3:4","4:3","4:5","5:4","9:16","16:9","21:9"
 const stato = { orig: null, origRatio: "3:4", colore: null, sketch: null };
 
 // ---------- utilità ----------
-function log(msg, cls) {
+function log(key, cls, params) {
   const el = $("log");
-  const riga = document.createElement("div");
+  const riga = document.createElement("div"), ts = Date.now();
   if (cls) riga.className = cls;
-  riga.textContent = new Date().toLocaleTimeString() + "  " + msg;
+  I18N.reg(riga, () => new Date(ts).toLocaleTimeString(I18N.locale) + "  " + tt(key, params));
   el.prepend(riga);
 }
 function salva(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -285,7 +287,7 @@ async function chiamaGemini(prompt, b64, ratio) {
     });
     const testo = await r.text();
     let dati = null; try { dati = JSON.parse(testo); } catch (e) {}
-    if (r.status === 401) throw new Error("Password errata");
+    if (r.status === 401) throw new Error(tt("ai.err.wrongPw"));
     if (!r.ok) {
       const msg = (dati && (dati.error?.message || dati.error)) || testo.slice(0, 300);
       ultimoErrore = `[${t.nome}] HTTP ${r.status}: ${msg}`;
@@ -296,9 +298,9 @@ async function chiamaGemini(prompt, b64, ratio) {
     const { img, testo: txt } = estraiImmagine(dati);
     if (img) { salva("metodoOk", t.nome); return "data:" + img.mime + ";base64," + img.data; }
     const blocco = JSON.stringify(dati).match(/"(blockReason|finishReason|finish_reason|block_reason)"\s*:\s*"([A-Z_]+)"/);
-    throw new Error("Nessuna immagine restituita" + (blocco ? ` (${blocco[1]}: ${blocco[2]} — probabile filtro di sicurezza)` : "") + (txt ? ` — risposta: ${txt.slice(0, 300)}` : ""));
+    throw new Error(tt("ai.err.noImage") + (blocco ? tt("ai.err.safety", { a: blocco[1], b: blocco[2] }) : "") + (txt ? tt("ai.err.answer", { t: txt.slice(0, 300) }) : ""));
   }
-  throw new Error(ultimoErrore || "Richiesta non riuscita");
+  throw new Error(ultimoErrore || tt("ai.err.requestFailed"));
 }
 
 // ---------- passi ----------
@@ -307,13 +309,13 @@ async function generaColore() {
   lavoro("telaColore", true); aggiornaPulsanti();
   try {
     const ratio = $("formato").value === "auto" ? stato.origRatio : $("formato").value;
-    log(`Genero l'illustrazione colorata (${$("modello").value}, ${ratio}, ${$("risoluzione").value})…`);
+    log("ai.l.genColor", null, { model: $("modello").value, ratio, res: $("risoluzione").value });
     const b64 = await aBase64(stato.orig);
     stato.colore = await chiamaGemini($("promptColore").value, b64, ratio);
     mostra("telaColore", stato.colore);
-    log("Illustrazione colorata pronta.", "ok");
+    log("ai.l.colorReady", "ok");
     return true;
-  } catch (e) { log("Errore: " + e.message, "err"); return false; }
+  } catch (e) { log("ai.l.error", "err", { m: e.message }); return false; }
   finally { lavoro("telaColore", false); aggiornaPulsanti(); }
 }
 
@@ -322,12 +324,12 @@ async function generaSketchDiretto() {
   lavoro("telaSketch", true); aggiornaPulsanti();
   try {
     const ratio = $("formato").value === "auto" ? stato.origRatio : $("formato").value;
-    log(`Genero la pagina da colorare direttamente dall'originale (${$("stile").value}, ${ratio})…`);
+    log("ai.l.genDirect", null, { style: $("stile").value, ratio });
     const b64 = await aBase64(stato.orig);
     stato.sketch = await chiamaGemini($("promptDiretto").value, b64, ratio);
     mostra("telaSketch", stato.sketch);
-    log("Pagina da colorare pronta.", "ok");
-  } catch (e) { log("Errore: " + e.message, "err"); }
+    log("ai.l.pageReady", "ok");
+  } catch (e) { log("ai.l.error", "err", { m: e.message }); }
   finally { lavoro("telaSketch", false); aggiornaPulsanti(); }
 }
 
@@ -337,12 +339,12 @@ async function generaSketchAI() {
   try {
     const img = await caricaImg(stato.colore);
     const ratio = rapportoVicino(img.width, img.height);
-    log("Genero la pagina da colorare con AI…");
+    log("ai.l.genAi");
     const b64 = await aBase64(stato.colore);
     stato.sketch = await chiamaGemini($("promptSketch").value, b64, ratio);
     mostra("telaSketch", stato.sketch);
-    log("Pagina da colorare pronta.", "ok");
-  } catch (e) { log("Errore: " + e.message, "err"); }
+    log("ai.l.pageReady", "ok");
+  } catch (e) { log("ai.l.error", "err", { m: e.message }); }
   finally { lavoro("telaSketch", false); aggiornaPulsanti(); }
 }
 
@@ -402,7 +404,7 @@ async function generaSketchLocale() {
   stato.sketch = c.toDataURL("image/png");
   mostra("telaSketch", stato.sketch);
   aggiornaPulsanti();
-  log("Sketch senza AI pronto (regola i cursori e ripremi per affinarlo).", "ok");
+  log("ai.l.localReady", "ok");
 }
 
 async function generaTutto() {
@@ -423,7 +425,7 @@ async function stampa(dataUrl) {
   const img = await caricaImg(dataUrl);
   const orient = img.width > img.height ? "landscape" : "portrait";
   const w = window.open("", "_blank");
-  if (!w) { log("Il browser ha bloccato la finestra di stampa: consenti i popup.", "err"); return; }
+  if (!w) { log("ai.l.popup", "err"); return; }
   w.document.write(`<!DOCTYPE html><html><head><title>Stampa</title><style>
     @page{size:A4 ${orient};margin:8mm} html,body{margin:0;height:100%}
     body{display:flex;align-items:center;justify-content:center}
@@ -435,7 +437,7 @@ const nomeBase = () => (stato.nomeFile || "opera").replace(/\.[^.]+$/, "");
 
 // ---------- caricamento immagine ----------
 function apriFile(f) {
-  if (!f || !f.type.startsWith("image/")) { log("Il file non è un'immagine.", "err"); return; }
+  if (!f || !f.type.startsWith("image/")) { log("ai.l.notImage", "err"); return; }
   stato.nomeFile = f.name;
   const fr = new FileReader();
   fr.onload = async () => {
@@ -444,8 +446,8 @@ function apriFile(f) {
       stato.orig = fr.result; stato.origRatio = rapportoVicino(img.width, img.height);
       stato.colore = stato.sketch = null;
       mostra("telaOrig", fr.result);
-      log(`Caricata: ${f.name} (${img.width}×${img.height}, formato più vicino ${stato.origRatio})`);
-    } catch (e) { log("Il browser non riesce a leggere questo formato. Prova JPG o PNG.", "err"); }
+      log("ai.l.loaded", null, { name: f.name, w: img.width, h: img.height, ratio: stato.origRatio });
+    } catch (e) { log("ai.l.badFormat", "err"); }
     aggiornaPulsanti();
   };
   fr.readAsDataURL(f);
@@ -474,9 +476,9 @@ $("btnCheck").onclick = async () => {
   try {
     const r = await fetch("/api/check", { headers: { "x-app-password": $("pw").value } });
     const j = await r.json();
-    if (!r.ok) { $("stato").innerHTML = '<span class="err">✕ password errata</span>'; return; }
-    $("stato").innerHTML = j.chiave ? '<span class="ok">✓ collegato</span>' : '<span class="err">chiave Gemini mancante sul server</span>';
-  } catch (e) { $("stato").innerHTML = '<span class="err">server non raggiungibile</span>'; }
+    if (!r.ok) { I18N.setSpan($("stato"), "err", "common.pwWrong"); return; }
+    if (j.chiave) I18N.setSpan($("stato"), "ok", "common.connected"); else I18N.setSpan($("stato"), "err", "ai.noKey");
+  } catch (e) { I18N.setSpan($("stato"), "err", "common.noServer"); }
 };
 
 // prompt e preferenze salvati
@@ -502,7 +504,7 @@ $("btnResetPrompt").onclick = () => {
   $(id).onchange = (e) => salva(id, e.target.value);
 });
 $("pw").value = leggi("pw") || "";
-log("Pronto. Inserisci la password, premi Verifica e carica un'opera.");
+log("ai.l.ready");
 </script>
 </body>
 </html>

@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../App';
 import { confirmDelete, createArtwork, deleteArtwork, fetchArtworks, fetchPublications, publishNow, updateArtwork, useLoad } from '../lib/data';
-import { fmtDateTime } from '../lib/dates';
+import { useT } from '../i18n';
+import { tr } from '../i18n/core';
+import { fmtDateTime, fmtShortDateTime } from '../lib/dates';
 import { parseStudioZip, uploadPackage } from '../lib/studioPackage';
 import { INBOX_BUCKET, INBOX_DIR, publicUrl, supabase, upload } from '../lib/supabase';
-import { STATUS_LABEL, type Artwork, type Status } from '../lib/types';
+import { STATUSES, type Artwork, type Status } from '../lib/types';
 
 export function coverOf(a: Artwork) { return publicUrl(a.images[0]?.path ?? a.thumb_path); }
 
 /** Crea un'opera nuova partendo da uno zip dello Studio (pacchetto + originale come prima foto). */
 export async function importZip(file: File, onStep: (m: string) => void): Promise<Artwork> {
-  onStep(`Leggo ${file.name}…`);
+  onStep(tr('step.reading', { name: file.name }));
   const pkg = await parseStudioZip(file);
   const art = await createArtwork({ title: pkg.name });
   const folder = await uploadPackage(art.id, pkg, onStep);
@@ -18,7 +20,7 @@ export async function importZip(file: File, onStep: (m: string) => void): Promis
   if (pkg.original) {
     const p = `opere/${art.id}/foto/${Date.now().toString(36)}-originale.jpg`;
     await upload(p, pkg.original, 'image/jpeg');
-    images.push({ path: p, caption: 'Originale usato nello Studio' });
+    images.push({ path: p, caption: tr('archive.originalCaption') });
   }
   return updateArtwork(art.id, {
     package_path: folder, thumb_path: `${folder}/thumb.jpg`, width: pkg.width, height: pkg.height,
@@ -27,6 +29,7 @@ export async function importZip(file: File, onStep: (m: string) => void): Promis
 }
 
 export function Archive() {
+  const { t } = useT();
   const arts = useLoad(fetchArtworks);
   const pubs = useLoad(() => fetchPublications(new Date().toISOString()));
   const pubs_all = useLoad(() => fetchPublications());
@@ -52,15 +55,15 @@ export function Archive() {
   async function remove(a: Artwork) {
     const pubs = (pubs_all.data ?? []).filter((p) => p.artwork_id === a.id).length;
     if (!confirmDelete(a.title, pubs)) return;
-    setErr(null); setBusy(`Elimino "${a.title}"…`);
+    setErr(null); setBusy(t('archive.deleting', { title: a.title }));
     try { await deleteArtwork(a.id); arts.setData((list) => (list ?? []).filter((x) => x.id !== a.id)); pubs_all.reload(); }
     catch (e: any) { setErr(e.message); }
     setBusy(null);
   }
   async function pubNow(a: Artwork) {
-    if (!confirm(`Pubblicare subito "${a.title}" nell'app?`)) return;
-    setErr(null); setBusy(`Pubblico "${a.title}"…`);
-    try { await publishNow(a, false); arts.reload(); pubs_all.reload(); setBusy(null); setOk(`"${a.title}" è nell'app da adesso.`); }
+    if (!confirm(t('confirm.publishNow', { title: a.title }))) return;
+    setErr(null); setBusy(t('archive.publishing', { title: a.title }));
+    try { await publishNow(a, false); arts.reload(); pubs_all.reload(); setBusy(null); setOk(t('archive.published', { title: a.title })); }
     catch (e: any) { setErr(e.message); setBusy(null); }
   }
   async function newArtwork() {
@@ -83,12 +86,12 @@ export function Archive() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>Archivio opere</h1>
-          <p className="muted">{arts.data ? `${arts.data.length} opere` : 'Caricamento…'} · ogni opera ha la sua scheda, le foto vere e il pacchetto per l'app.</p>
+          <h1>{t('nav.archive')}</h1>
+          <p className="muted">{arts.data ? t('archive.count', { count: arts.data.length }) : t('common.loading')} · {t('archive.intro')}</p>
         </div>
         <div className="actions">
-          <button className="ghost" onClick={() => zipInput.current?.click()} disabled={!!busy}>⬆ Importa pacchetti dallo Studio (.zip)</button>
-          <button onClick={newArtwork}>＋ Nuova opera</button>
+          <button className="ghost" onClick={() => zipInput.current?.click()} disabled={!!busy}>⬆ {t('archive.importZip')}</button>
+          <button onClick={newArtwork}>＋ {t('archive.newArtwork')}</button>
           <input ref={zipInput} type="file" accept=".zip,application/zip" multiple hidden onChange={(e) => { importFiles(e.target.files); e.target.value = ''; }} />
         </div>
       </div>
@@ -100,18 +103,18 @@ export function Archive() {
       <Inbox busy={!!busy} setBusy={setBusy} setErr={setErr} onImported={(a) => go('opere/' + a.id)} />
 
       <div className="filters">
-        <input className="search" placeholder="Cerca per titolo, pittore, anno, museo, tag…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="search" placeholder={t('archive.search')} value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="seg">
-          {(['tutte', 'bozza', 'pronta', 'archiviata'] as const).map((s) => (
-            <button key={s} className={status === s ? 'on' : ''} onClick={() => setStatus(s)}>{s === 'tutte' ? 'Tutte' : STATUS_LABEL[s]}</button>
+          {(['tutte', ...STATUSES] as const).map((s) => (
+            <button key={s} className={status === s ? 'on' : ''} onClick={() => setStatus(s)}>{s === 'tutte' ? t('archive.all') : t('status.' + s)}</button>
           ))}
         </div>
       </div>
 
       {arts.data && !arts.data.length && (
         <div className="empty">
-          <h3>L'archivio è vuoto</h3>
-          <p>Nello Studio prepara un'opera e premi <b>📤 Invia all'admin</b>: comparirà qui sopra in "Arrivati dallo Studio". Puoi anche importare uno zip scaricato o creare una scheda vuota con <b>＋ Nuova opera</b>.</p>
+          <h3>{t('archive.emptyTitle')}</h3>
+          <p>{t('archive.emptyBody', { send: '📤 ' + t('archive.sendToAdmin'), inbox: t('inbox.title'), newArt: '＋ ' + t('archive.newArtwork') })}</p>
         </div>
       )}
 
@@ -120,19 +123,19 @@ export function Archive() {
           const cover = coverOf(a), next = nextPub.get(a.id);
           return (
             <a key={a.id} className="art-card" href={`#/opere/${a.id}`}>
-              <div className="art-img">{cover ? <img src={cover} alt="" loading="lazy" /> : <span>Nessuna immagine</span>}
+              <div className="art-img">{cover ? <img src={cover} alt="" loading="lazy" /> : <span>{t('common.noImage')}</span>}
                 {a.package_path && a.status !== 'archiviata' && (pubs_all.data ?? []).every((p) => p.artwork_id !== a.id || new Date(p.publish_at).getTime() > Date.now()) && (
-                  <button className="art-pub" title="Pubblica subito nell'app" disabled={!!busy} onClick={(e) => { e.preventDefault(); e.stopPropagation(); pubNow(a); }}>🚀 Pubblica ora</button>
+                  <button className="art-pub" title={t('archive.publishTitle')} disabled={!!busy} onClick={(e) => { e.preventDefault(); e.stopPropagation(); pubNow(a); }}>🚀 {t('common.publishNow')}</button>
                 )}
-                <button className="art-del" title="Elimina opera" disabled={!!busy} onClick={(e) => { e.preventDefault(); e.stopPropagation(); remove(a); }}>🗑</button>
+                <button className="art-del" title={t('artwork.deleteTitle')} disabled={!!busy} onClick={(e) => { e.preventDefault(); e.stopPropagation(); remove(a); }}>🗑</button>
               </div>
               <div className="art-body">
                 <div className="art-title">{a.title}</div>
                 <div className="muted small">{[a.artist, a.year].filter(Boolean).join(', ') || '—'}</div>
                 <div className="art-tags">
-                  <span className={`badge st-${a.status}`}>{STATUS_LABEL[a.status]}</span>
-                  {!a.package_path && <span className="badge warn">senza pacchetto</span>}
-                  {(pubs_all.data ?? []).some((p) => p.artwork_id === a.id && new Date(p.publish_at).getTime() <= Date.now()) && a.status !== 'archiviata' && <span className="badge st-pronta">✓ nell'app</span>}
+                  <span className={`badge st-${a.status}`}>{t('status.' + a.status)}</span>
+                  {!a.package_path && <span className="badge warn">{t('archive.noPackage')}</span>}
+                  {(pubs_all.data ?? []).some((p) => p.artwork_id === a.id && new Date(p.publish_at).getTime() <= Date.now()) && a.status !== 'archiviata' && <span className="badge st-pronta">✓ {t('archive.inApp')}</span>}
                   {next && <span className="badge cal">📅 {fmtDateTime(next)}</span>}
                 </div>
               </div>
@@ -148,6 +151,7 @@ interface InboxItem { name: string; size: number; at: string }
 
 /** Pacchetti inviati dallo Studio col pulsante "📤 Invia all'admin" (bucket privato, cartella inbox/). */
 function Inbox({ onImported, setBusy, setErr, busy }: { onImported(a: Artwork): void; setBusy(m: string | null): void; setErr(m: string | null): void; busy: boolean }) {
+  const { t } = useT();
   const [items, setItems] = useState<InboxItem[] | null>(null);
   const load = () => supabase.storage.from(INBOX_BUCKET).list(INBOX_DIR, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } })
     .then(({ data }) => setItems((data ?? []).filter((f) => f.name.endsWith('.zip')).map((f) => ({
@@ -159,29 +163,29 @@ function Inbox({ onImported, setBusy, setErr, busy }: { onImported(a: Artwork): 
   async function importa(it: InboxItem) {
     setErr(null);
     try {
-      setBusy(`Scarico ${label(it.name)}…`);
+      setBusy(t('inbox.downloading', { name: label(it.name) }));
       const { data, error } = await supabase.storage.from(INBOX_BUCKET).download(`${INBOX_DIR}/${it.name}`);
-      if (error || !data) throw new Error(error?.message ?? 'download non riuscito');
+      if (error || !data) throw new Error(error?.message ?? t('err.downloadFailed'));
       const art = await importZip(new File([data], it.name, { type: 'application/zip' }), setBusy);
       await supabase.storage.from(INBOX_BUCKET).remove([`${INBOX_DIR}/${it.name}`]);
       setBusy(null); onImported(art);
     } catch (e: any) { setErr(e.message); setBusy(null); }
   }
   async function scarta(it: InboxItem) {
-    if (!confirm(`Scartare "${label(it.name)}"? Il pacchetto inviato dallo Studio verrà cancellato.`)) return;
+    if (!confirm(t('confirm.discard', { name: label(it.name) }))) return;
     await supabase.storage.from(INBOX_BUCKET).remove([`${INBOX_DIR}/${it.name}`]);
     load();
   }
   return (
     <section className="inbox panel">
-      <h3>📥 Arrivati dallo Studio <span className="badge cal">{items.length}</span></h3>
-      <p className="muted small">Inviati con "📤 Invia all'admin". Importa per creare la scheda dell'opera con il suo pacchetto.</p>
+      <h3>📥 {t('inbox.title')} <span className="badge cal">{items.length}</span></h3>
+      <p className="muted small">{t('inbox.hint', { send: '📤 ' + t('archive.sendToAdmin') })}</p>
       <ul>
         {items.map((it) => (
           <li key={it.name}>
-            <span><b>{label(it.name)}</b> <span className="muted small">{it.at && new Date(it.at).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {(it.size / 1048576).toFixed(1)} MB</span></span>
-            <button className="small" disabled={busy} onClick={() => importa(it)}>Importa</button>
-            <button className="link danger" disabled={busy} onClick={() => scarta(it)}>Scarta</button>
+            <span><b>{label(it.name)}</b> <span className="muted small">{it.at && fmtShortDateTime(it.at)} · {(it.size / 1048576).toFixed(1)} MB</span></span>
+            <button className="small" disabled={busy} onClick={() => importa(it)}>{t('inbox.import')}</button>
+            <button className="link danger" disabled={busy} onClick={() => scarta(it)}>{t('inbox.discard')}</button>
           </li>
         ))}
       </ul>

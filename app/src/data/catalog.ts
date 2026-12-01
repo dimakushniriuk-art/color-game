@@ -108,7 +108,7 @@ export function loadPuzzle(item: CatalogItem): Promise<Puzzle> {
 
 async function buildDemo(id: string): Promise<Puzzle> {
   const scene = DEMO_SCENES.find((s) => s.id === id);
-  if (!scene) throw new Error('Disegno non trovato');
+  if (!scene) throw new Error('Drawing not found');
   await new Promise((r) => setTimeout(r, 0)); // let the UI paint first
   const { rgba, cellSize } = renderScene(scene, DEMO_SIZE);
   const pal = makePalette(scene.palette);

@@ -11,7 +11,7 @@
 <link rel="icon" href="studio-icon.svg" type="image/svg+xml">
 <link rel="icon" href="studio-favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="studio-apple-touch-icon.png">
-<title>Arte da colorare — puzzle di colori</title>
+<title data-i18n="pz.pageTitle">Arte da colorare — puzzle di colori</title>
 <style>
   :root{--carta:#f6f1e7;--inchiostro:#1d1b18;--tenue:#6d665b;--linea:#d9cfbd;--accento:#b4462f;--accento2:#2f5d62;--card:#fffdf8;--ok:#2f6b3a;--err:#a12a1c}
   *{box-sizing:border-box}
@@ -60,101 +60,103 @@
 </head>
 <body>
 <header>
-  <h1>Arte <span>da colorare</span></h1>
-  <a href="./">← Laboratorio</a> · <a href="ai.html">Versione AI semplice</a>
+  <h1 data-i18n-html="common.brand">Arte <span>da colorare</span></h1>
+  <div><a href="./" data-i18n="pz.backLab">← Laboratorio</a> · <a href="ai.html" data-i18n="pz.aiVersion">Versione AI semplice</a></div>
 </header>
 
 <main>
   <div class="pannello">
-    <label class="campo">Colori (fedeltà della colorata)
+    <label class="campo"><span data-i18n="pz.colors">Colori (fedeltà della colorata)</span>
       <span class="riga"><input type="range" id="kRange" min="2" max="500" value="120"><input type="number" id="kNum" min="2" max="500" value="120"></span>
     </label>
-    <label class="campo">Dettaglio del disegno (forme)
+    <label class="campo"><span data-i18n="pz.detail">Dettaglio del disegno (forme)</span>
       <span class="riga"><input type="range" id="kd" min="2" max="120" value="20"><output id="kdOut"></output></span>
     </label>
-    <label class="campo">Grandezza minima dei pezzi
+    <label class="campo"><span data-i18n="pz.minSize">Grandezza minima dei pezzi</span>
       <span class="riga"><input type="range" id="minArea" min="0" max="100" value="25"><output id="minAreaOut"></output></span>
     </label>
-    <label class="campo">Morbidezza (meno rumore)
+    <label class="campo"><span data-i18n="pz.smooth">Morbidezza (meno rumore)</span>
       <span class="riga"><input type="range" id="smooth" min="0" max="5" value="2"><output id="smoothOut"></output></span>
     </label>
-    <label class="campo">Precisione di elaborazione
+    <label class="campo"><span data-i18n="pz.precision">Precisione di elaborazione</span>
       <select id="workRes">
-        <option value="800">Veloce (800 px)</option>
-        <option value="1200" selected>Normale (1200 px)</option>
-        <option value="1600">Alta (1600 px, più lenta)</option>
+        <option value="800" data-i18n="pz.pFast">Veloce (800 px)</option>
+        <option value="1200" selected data-i18n="pz.pNormal">Normale (1200 px)</option>
+        <option value="1600" data-i18n="pz.pHigh">Alta (1600 px, più lenta)</option>
       </select>
     </label>
-    <div class="campo"><button class="principale" id="btnElabora" disabled>Elabora ▸</button></div>
+    <div class="campo"><button class="principale" id="btnElabora" disabled data-i18n="pz.process">Elabora ▸</button></div>
   </div>
 
   <div class="barra"><div id="barra"></div></div>
-  <div id="stato">Carica un'opera per iniziare.</div>
+  <div id="stato" data-i18n="pz.startHint">Carica un'opera per iniziare.</div>
 
   <div class="griglia">
     <section class="card">
-      <h2>1 <small>Opera originale</small></h2>
+      <h2>1 <small data-i18n="pz.s1">Opera originale</small></h2>
       <div class="tela" id="telaOrig">
-        <div class="vuoto">Trascina qui l'immagine<br>oppure usa il pulsante sotto</div>
+        <div class="vuoto" data-i18n-html="pz.s1empty">Trascina qui l'immagine<br>oppure usa il pulsante sotto</div>
         <div id="selezione"></div>
       </div>
       <div class="azioni">
         <input type="file" id="file" accept="image/*" hidden>
-        <button class="sec" id="btnFile">Scegli immagine…</button>
-        <button class="sec" id="btnRitaglia" disabled>Ritaglia selezione</button>
-        <button class="sec" id="btnAnnullaRit" disabled>Annulla ritaglio</button>
+        <button class="sec" id="btnFile" data-i18n="pz.pick">Scegli immagine…</button>
+        <button class="sec" id="btnRitaglia" disabled data-i18n="pz.crop">Ritaglia selezione</button>
+        <button class="sec" id="btnAnnullaRit" disabled data-i18n="pz.cropUndo">Annulla ritaglio</button>
       </div>
-      <div class="nota">Per togliere la cornice: trascina col mouse un rettangolo sul quadro e premi "Ritaglia selezione".</div>
+      <div class="nota" data-i18n="pz.cropNote">Per togliere la cornice: trascina col mouse un rettangolo sul quadro e premi "Ritaglia selezione".</div>
     </section>
 
     <section class="card">
-      <h2>2 <small>Colorata a pezzi</small></h2>
-      <div class="tela" id="telaColore"><div class="vuoto">Qui comparirà l'immagine divisa in pezzi di colore</div></div>
-      <label class="campo">Vista
-        <select id="vistaColore"><option value="fine">Colori fini (più fedele)</option><option value="pezzi">Pezzi col colore prevalente</option></select>
+      <h2>2 <small data-i18n="pz.s2">Colorata a pezzi</small></h2>
+      <div class="tela" id="telaColore"><div class="vuoto" data-i18n="pz.s2empty">Qui comparirà l'immagine divisa in pezzi di colore</div></div>
+      <label class="campo"><span data-i18n="pz.view">Vista</span>
+        <select id="vistaColore"><option value="fine" data-i18n="pz.viewFine">Colori fini (più fedele)</option><option value="pezzi" data-i18n="pz.viewPieces">Pezzi col colore prevalente</option></select>
       </label>
-      <label class="check"><input type="checkbox" id="contorniColore"> Mostra i contorni dei pezzi</label>
+      <label class="check"><input type="checkbox" id="contorniColore"> <span data-i18n="pz.outlines">Mostra i contorni dei pezzi</span></label>
       <div class="azioni">
-        <button class="sec" id="dlColore" disabled>Scarica PNG</button>
-        <button class="sec" id="prColore" disabled>Stampa A4</button>
+        <button class="sec" id="dlColore" disabled data-i18n="pz.dlPng">Scarica PNG</button>
+        <button class="sec" id="prColore" disabled data-i18n="common.printA4">Stampa A4</button>
       </div>
     </section>
 
     <section class="card">
-      <h2>3 <small>Da colorare</small></h2>
-      <div class="tela" id="telaSketch"><div class="vuoto">Qui comparirà il disegno da colorare</div></div>
+      <h2>3 <small data-i18n="pz.s3">Da colorare</small></h2>
+      <div class="tela" id="telaSketch"><div class="vuoto" data-i18n="pz.s3empty">Qui comparirà il disegno da colorare</div></div>
       <div class="pannello" style="margin:0;padding:10px">
-        <label class="check"><input type="checkbox" id="numeri" checked> Numeri dei colori nei pezzi</label>
-        <label class="campo">Spessore linee
+        <label class="check"><input type="checkbox" id="numeri" checked> <span data-i18n="pz.numbers">Numeri dei colori nei pezzi</span></label>
+        <label class="campo"><span data-i18n="pz.thickness">Spessore linee</span>
           <span class="riga"><input type="range" id="spessore" min="1" max="4" value="1"><output id="spessoreOut"></output></span>
         </label>
-        <label class="campo">Colore linee
-          <select id="coloreLinee"><option value="#000000">Nero</option><option value="#555555">Grigio scuro</option><option value="#9a9a9a">Grigio chiaro</option></select>
+        <label class="campo"><span data-i18n="pz.lineColor">Colore linee</span>
+          <select id="coloreLinee"><option value="#000000" data-i18n="pz.cBlack">Nero</option><option value="#555555" data-i18n="pz.cDark">Grigio scuro</option><option value="#9a9a9a" data-i18n="pz.cLight">Grigio chiaro</option></select>
         </label>
       </div>
       <div class="azioni">
-        <button class="sec" id="dlSketch" disabled>Scarica PNG</button>
-        <button class="sec" id="prSketch" disabled>Stampa A4</button>
-        <button class="sec" id="prLegenda" disabled>Stampa legenda colori</button>
+        <button class="sec" id="dlSketch" disabled data-i18n="pz.dlPng">Scarica PNG</button>
+        <button class="sec" id="prSketch" disabled data-i18n="common.printA4">Stampa A4</button>
+        <button class="sec" id="prLegenda" disabled data-i18n="pz.printLegend">Stampa legenda colori</button>
       </div>
     </section>
   </div>
 
   <section class="legenda">
-    <h3>Legenda colori <small class="nota" id="infoLegenda"></small></h3>
-    <div id="colori" class="nota">Dopo l'elaborazione qui trovi i colori numerati (1 = il più usato).</div>
+    <h3><span data-i18n="pz.legend">Legenda colori</span> <small class="nota" id="infoLegenda"></small></h3>
+    <div id="colori" class="nota" data-i18n="pz.legendEmpty">Dopo l'elaborazione qui trovi i colori numerati (1 = il più usato).</div>
   </section>
 </main>
 
+<script src="i18n.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
+const tt = (k, p) => I18N.t(k, p);
 const OUT_LATO = 2400;       // lato lungo delle immagini finali (buono per A4)
 
 const st = { img: null, crop: null, src: null, res: null, sel: null, nome: "opera", worker: null };
 
 // ---------- utilità ----------
-function stato(msg, pct) { $("stato").textContent = msg; if (pct != null) $("barra").style.width = pct + "%"; }
+function stato(key, params, pct) { I18N.set($("stato"), key, params); if (pct != null) $("barra").style.width = pct + "%"; }
 function salva(k, v) { try { localStorage.setItem("puz_" + k, v); } catch (e) {} }
 function leggi(k) { try { return localStorage.getItem("puz_" + k); } catch (e) { return null; } }
 function caricaImg(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
@@ -169,14 +171,14 @@ function mettiCanvas(telaId, canvas) {
 
 // ---------- caricamento + ritaglio ----------
 function apriFile(f) {
-  if (!f || !f.type.startsWith("image/")) { stato("Il file non è un'immagine."); return; }
+  if (!f || !f.type.startsWith("image/")) { stato("pz.notImage"); return; }
   st.nome = f.name.replace(/\.[^.]+$/, "");
   const fr = new FileReader();
   fr.onload = async () => {
-    try { st.img = await caricaImg(fr.result); } catch (e) { stato("Il browser non riesce a leggere questo formato: prova JPG o PNG."); return; }
+    try { st.img = await caricaImg(fr.result); } catch (e) { stato("pz.badFormat"); return; }
     st.crop = null; st.sel = null; mostraOriginale();
     $("btnElabora").disabled = false; $("btnAnnullaRit").disabled = true;
-    stato(`Caricata ${f.name} (${st.img.width}×${st.img.height}). Se c'è la cornice, ritagliala; poi premi Elabora.`, 0);
+    stato("pz.loaded", { name: f.name, w: st.img.width, h: st.img.height }, 0);
     elabora();
   };
   fr.readAsDataURL(f);
@@ -225,16 +227,16 @@ function elabora() {
   const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(src, 0, 0, w, h);
   const rgba = g.getImageData(0, 0, w, h).data;
   const K = Number($("kNum").value);
-  $("btnElabora").disabled = true; stato("Elaborazione…", 2);
+  $("btnElabora").disabled = true; stato("pz.working", null, 2);
   const wk = new Worker("segmenta-worker.js"); st.worker = wk;
   wk.onmessage = (e) => {
     const m = e.data;
-    if (m.tipo === "progresso") stato(m.msg, m.pct);
-    else if (m.tipo === "errore") { stato("Errore: " + m.msg, 0); $("btnElabora").disabled = false; wk.terminate(); st.worker = null; }
+    if (m.tipo === "progresso") stato("=w", { m: m.msg }, m.pct);
+    else if (m.tipo === "errore") { stato("pz.error", { m: m.msg }, 0); $("btnElabora").disabled = false; wk.terminate(); st.worker = null; }
     else if (m.tipo === "fatto") {
       st.res = m.res; wk.terminate(); st.worker = null; $("btnElabora").disabled = false;
       disegnaTutto();
-      stato(`Pronto: ${m.res.nReg.toLocaleString("it")} pezzi da colorare, ${m.res.palette.length} colori nel disegno, ${m.res.kFine} colori nella colorata — ${(m.res.ms / 1000).toFixed(1)} s.`, 100);
+      stato("pz.done", { n: I18N.N(m.res.nReg), colors: m.res.palette.length, fine: m.res.kFine, s: (m.res.ms / 1000).toFixed(1) }, 100);
     }
   };
   wk.postMessage({ rgba, w, h, K, Kd: Number($("kd").value), minArea: minAreaPx(), smooth: Number($("smooth").value) }, [rgba.buffer]);
@@ -304,11 +306,11 @@ function disegnaLegenda() {
   const box = $("colori"); box.innerHTML = "";
   r.palette.forEach((c, i) => {
     const el = document.createElement("div"); el.className = "col";
-    el.title = `${(100 * r.counts[i] / tot).toFixed(1)}% dell'immagine`;
+    el.title = tt("pz.pct", { p: (100 * r.counts[i] / tot).toFixed(1) });
     el.innerHTML = `<b>${i + 1}</b><i style="background:${hex(c)}"></i><span>${hex(c)}</span>`;
     box.appendChild(el);
   });
-  $("infoLegenda").textContent = `— ${r.palette.length} colori`;
+  I18N.set($("infoLegenda"), "pz.legendInfo", { n: r.palette.length });
 }
 function disegnaTutto() {
   if (!st.res) return;
@@ -322,7 +324,7 @@ function disegnaTutto() {
 function scarica(cv, nome) { cv.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, "image/png"); }
 function finestraStampa(html, orient) {
   const w = window.open("", "_blank");
-  if (!w) { stato("Il browser ha bloccato la finestra di stampa: consenti i popup per questo sito."); return; }
+  if (!w) { stato("pz.popup"); return; }
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${st.nome}</title><style>
     @page{size:A4 ${orient};margin:8mm} html,body{margin:0} body{font-family:system-ui,sans-serif}
     .pag{height:calc(100vh);display:flex;align-items:center;justify-content:center}
@@ -337,7 +339,7 @@ function stampaImg(cv) { finestraStampa(`<div class="pag"><img src="${cv.toDataU
 function stampaLegenda() {
   const r = st.res;
   const righe = r.palette.map((c, i) => `<div><b>${i + 1}</b><i style="background:${hex(c)}"></i>${hex(c)}</div>`).join("");
-  finestraStampa(`<h3>${st.nome} — legenda colori (${r.palette.length})</h3><div class="leg">${righe}</div>`, "portrait");
+  finestraStampa(`<h3>${st.nome} — ${tt("pz.printTitle", { n: r.palette.length })}</h3><div class="leg">${righe}</div>`, "portrait");
 }
 $("dlColore").onclick = () => scarica(st.cvColore, st.nome + "_colorata.png");
 $("dlSketch").onclick = () => scarica(st.cvSketch, st.nome + "_da_colorare.png");
@@ -380,6 +382,7 @@ to.addEventListener("drop", (e) => { if (e.dataTransfer.files[0]) apriFile(e.dat
   const n = leggi("numeri"); if (n !== null) $("numeri").checked = n === "true";
   aggiornaEtichette();
 })();
+I18N.onChange(() => { if (st.res) disegnaLegenda(); });
 </script>
 </body>
 </html>

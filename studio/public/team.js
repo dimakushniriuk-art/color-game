@@ -60,25 +60,28 @@
     if (sito) {
       const vai = document.createElement("div");
       vai.className = "vai";
-      vai.innerHTML = '<a href="/admin/">⚙ Admin</a><a href="/" target="_blank" rel="noopener">🌐 Web App</a><a href="/demo/" target="_blank" rel="noopener">📱 Demo</a>';
+      vai.innerHTML = '<a href="/admin/" data-i18n="team.admin">⚙ Admin</a><a href="/" target="_blank" rel="noopener" data-i18n="team.webApp">🌐 Web App</a><a href="/demo/" target="_blank" rel="noopener" data-i18n="team.demo">📱 Demo</a>';
+      if (window.I18N) I18N.apply(vai);
       (blocco || header).appendChild(vai);
     }
     async function disegna() {
       await token();
       vecchi.forEach((el) => (el.style.display = sessione ? "none" : ""));
       if (sessione) {
-        box.innerHTML = `<span class="chi">👤 <b></b></span><button class="link" type="button">Esci</button>`;
+        box.innerHTML = `<span class="chi">👤 <b></b></span><button class="link" type="button" data-i18n="team.logout">Esci</button>`;
         box.querySelector("b").textContent = sessione.user.email;
+        if (window.I18N) I18N.apply(box);
         box.querySelector("button").onclick = async () => { await client.auth.signOut(); disegna(); };
       } else {
-        box.innerHTML = `<form style="display:contents"><input type="email" placeholder="email del team" autocomplete="username" required>` +
-          `<input type="password" placeholder="password" autocomplete="current-password" required><button class="sec">Entra</button>` +
-          `<span class="errore"></span></form>${vecchi.length ? '<span class="chi">oppure password Studio:</span>' : ""}`;
+        box.innerHTML = `<form style="display:contents"><input type="email" placeholder="email del team" data-i18n-placeholder="team.email" autocomplete="username" required>` +
+          `<input type="password" placeholder="password" data-i18n-placeholder="common.passwordLc" autocomplete="current-password" required><button class="sec" data-i18n="team.login">Entra</button>` +
+          `<span class="errore"></span></form>${vecchi.length ? '<span class="chi" data-i18n="team.orStudioPw">oppure password Studio:</span>' : ""}`;
+        if (window.I18N) I18N.apply(box);
         const f = box.querySelector("form"), [em, pw] = f.querySelectorAll("input");
         f.onsubmit = async (e) => {
           e.preventDefault();
           const { error } = await client.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
-          if (error) { box.querySelector(".errore").textContent = error.message === "Invalid login credentials" ? "email o password errate" : error.message; return; }
+          if (error) { const er = box.querySelector(".errore"); if (error.message === "Invalid login credentials") { if (window.I18N) I18N.set(er, "team.badCreds"); else er.textContent = "email o password errate"; } else if (window.I18N) I18N.set(er, "=", { m: error.message }); else er.textContent = error.message; return; }
           disegna();
         };
       }

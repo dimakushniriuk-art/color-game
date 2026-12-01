@@ -11,7 +11,7 @@
 <link rel="icon" href="studio-icon.svg" type="image/svg+xml">
 <link rel="icon" href="studio-favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="studio-apple-touch-icon.png">
-<title>Arte da colorare — Laboratorio</title>
+<title data-i18n="ix.pageTitle">Arte da colorare — Laboratorio</title>
 <style>
   :root{--carta:#f6f1e7;--inchiostro:#1d1b18;--tenue:#6d665b;--linea:#d9cfbd;--accento:#b4462f;--accento2:#2f5d62;--card:#fffdf8;--ok:#2f6b3a;--err:#a12a1c}
   *{box-sizing:border-box}
@@ -95,11 +95,11 @@
 </head>
 <body>
 <header>
-  <h1>Arte <span>da colorare</span> <small class="nota">laboratorio</small></h1>
+  <h1><span data-i18n-html="common.brand">Arte <span>da colorare</span></span> <small class="nota" data-i18n="ix.lab">laboratorio</small></h1>
   <div class="pw">
-    <label for="pw">Password</label><input type="password" id="pw" placeholder="password app">
-    <button class="sec" id="btnCheck">Verifica</button><span id="statoPw"></span>
-    <nav><a href="app.html">🎨 App Colora</a><a href="puzzle.html">Puzzle senza AI</a><a href="ai.html">AI semplice</a></nav>
+    <label for="pw" data-i18n="common.password">Password</label><input type="password" id="pw" placeholder="password app" data-i18n-placeholder="common.appPassword">
+    <button class="sec" id="btnCheck" data-i18n="common.verify">Verifica</button><span id="statoPw"></span>
+    <nav><a href="app.html" data-i18n="ix.navApp">🎨 App Colora</a><a href="puzzle.html" data-i18n="ix.navPuzzle">Puzzle senza AI</a><a href="ai.html" data-i18n="ix.navAi">AI semplice</a></nav>
   </div>
 </header>
 
@@ -107,224 +107,225 @@
   <div class="griglia">
     <!-- 0. ORIGINALE -->
     <section class="card">
-      <h2>1 <small>Carica la foto</small></h2>
-      <div class="tela" id="telaOrig"><div class="vuoto">Trascina qui l'opera<br>oppure usa il pulsante</div><div id="selezione"></div></div>
+      <h2>1 <small data-i18n="ix.s1.title">Carica la foto</small></h2>
+      <div class="tela" id="telaOrig"><div class="vuoto" data-i18n-html="ix.s1.empty">Trascina qui l'opera<br>oppure usa il pulsante</div><div id="selezione"></div></div>
       <div class="segbar">
         <input type="file" id="fileOrig" accept="image/*" hidden>
-        <button class="principale" id="btnFile">📂 Scegli immagine…</button>
-        <button class="sec" id="btnAutoCornice" disabled title="Trova da sola la cornice o il bordo uniforme attorno al quadro e lo toglie">⚡ Togli la cornice (auto)</button>
+        <button class="principale" id="btnFile" data-i18n="ix.s1.pick">📂 Scegli immagine…</button>
+        <button class="sec" id="btnAutoCornice" disabled data-i18n="ix.s1.autoFrame" data-i18n-title="ix.s1.autoFrameT" title="Trova da sola la cornice o il bordo uniforme attorno al quadro e lo toglie">⚡ Togli la cornice (auto)</button>
       </div>
-      <div class="seginfo" id="infoFoto">Nessuna immagine</div>
+      <div class="seginfo" id="infoFoto" data-i18n="ix.s1.noImage">Nessuna immagine</div>
       <div class="pannelli">
-        <fieldset class="pannello"><legend>Ritaglio <small>trascina sul quadro o scrivi i valori</small></legend>
-          <div class="cursore" title="Bordo sinistro del ritaglio"><label for="ritX">Da sinistra</label><input type="range" id="ritX" min="0" max="95" step="0.5" value="0"><input type="number" class="num" data-per="ritX" min="0" max="95" step="0.5" value="0"><span class="unita">%</span><output id="ritXOut" hidden></output></div>
-          <div class="cursore" title="Bordo alto del ritaglio"><label for="ritY">Dall'alto</label><input type="range" id="ritY" min="0" max="95" step="0.5" value="0"><input type="number" class="num" data-per="ritY" min="0" max="95" step="0.5" value="0"><span class="unita">%</span><output id="ritYOut" hidden></output></div>
-          <div class="cursore" title="Larghezza del ritaglio"><label for="ritW">Larghezza</label><input type="range" id="ritW" min="5" max="100" step="0.5" value="100"><input type="number" class="num" data-per="ritW" min="5" max="100" step="0.5" value="100"><span class="unita">%</span><output id="ritWOut" hidden></output></div>
-          <div class="cursore" title="Altezza del ritaglio"><label for="ritH">Altezza</label><input type="range" id="ritH" min="5" max="100" step="0.5" value="100"><input type="number" class="num" data-per="ritH" min="5" max="100" step="0.5" value="100"><span class="unita">%</span><output id="ritHOut" hidden></output></div>
+        <fieldset class="pannello"><legend data-i18n-html="ix.crop.legend">Ritaglio <small>trascina sul quadro o scrivi i valori</small></legend>
+          <div class="cursore" data-i18n-title="ix.crop.leftT" title="Bordo sinistro del ritaglio"><label for="ritX" data-i18n="ix.crop.left">Da sinistra</label><input type="range" id="ritX" min="0" max="95" step="0.5" value="0"><input type="number" class="num" data-per="ritX" min="0" max="95" step="0.5" value="0"><span class="unita">%</span><output id="ritXOut" hidden></output></div>
+          <div class="cursore" data-i18n-title="ix.crop.topT" title="Bordo alto del ritaglio"><label for="ritY" data-i18n="ix.crop.top">Dall'alto</label><input type="range" id="ritY" min="0" max="95" step="0.5" value="0"><input type="number" class="num" data-per="ritY" min="0" max="95" step="0.5" value="0"><span class="unita">%</span><output id="ritYOut" hidden></output></div>
+          <div class="cursore" data-i18n-title="ix.crop.widthT" title="Larghezza del ritaglio"><label for="ritW" data-i18n="ix.crop.width">Larghezza</label><input type="range" id="ritW" min="5" max="100" step="0.5" value="100"><input type="number" class="num" data-per="ritW" min="5" max="100" step="0.5" value="100"><span class="unita">%</span><output id="ritWOut" hidden></output></div>
+          <div class="cursore" data-i18n-title="ix.crop.heightT" title="Altezza del ritaglio"><label for="ritH" data-i18n="ix.crop.height">Altezza</label><input type="range" id="ritH" min="5" max="100" step="0.5" value="100"><input type="number" class="num" data-per="ritH" min="5" max="100" step="0.5" value="100"><span class="unita">%</span><output id="ritHOut" hidden></output></div>
           <div class="azioni">
-            <button class="principale" id="btnRitaglia" disabled>✂ Applica ritaglio</button>
-            <button class="sec" id="btnAnnullaRit" disabled>↺ Immagine intera</button>
+            <button class="principale" id="btnRitaglia" disabled data-i18n="ix.crop.apply">✂ Applica ritaglio</button>
+            <button class="sec" id="btnAnnullaRit" disabled data-i18n="ix.crop.reset">↺ Immagine intera</button>
           </div>
         </fieldset>
-        <fieldset class="pannello"><legend>Formato <small>lo sketch di Gemini esce in questo formato</small></legend>
-          <div class="cursore"><label for="formato">Formato</label><select id="formato"><option value="auto">Automatico (il più vicino)</option><option value="1:1">1:1</option><option value="2:3">2:3</option><option value="3:2">3:2</option><option value="3:4">3:4</option><option value="4:3">4:3</option><option value="4:5">4:5</option><option value="5:4">5:4</option><option value="9:16">9:16</option><option value="16:9">16:9</option><option value="21:9">21:9</option></select></div>
+        <fieldset class="pannello"><legend data-i18n-html="ix.fmt.legend">Formato <small>lo sketch di Gemini esce in questo formato</small></legend>
+          <div class="cursore"><label for="formato" data-i18n="ix.fmt.label">Formato</label><select id="formato"><option value="auto" data-i18n="ix.fmt.auto">Automatico (il più vicino)</option><option value="1:1">1:1</option><option value="2:3">2:3</option><option value="3:2">3:2</option><option value="3:4">3:4</option><option value="4:3">4:3</option><option value="4:5">4:5</option><option value="5:4">5:4</option><option value="9:16">9:16</option><option value="16:9">16:9</option><option value="21:9">21:9</option></select></div>
         </fieldset>
       </div>
-      <div class="nota">Il ritaglio si vede subito sul quadro; con "Applica" riparte lo sketch (richiesta a Gemini).</div>
+      <div class="nota" data-i18n="ix.s1.note">Il ritaglio si vede subito sul quadro; con "Applica" riparte lo sketch (richiesta a Gemini).</div>
     </section>
 
     <!-- 1. SKETCH -->
     <section class="card">
-      <h2>2 <small>Sketch con Gemini</small><em>Gemini</em></h2>
-      <div class="tela" id="telaSketch"><div class="vuoto">Qui comparirà lo sketch in bianco e nero</div><div class="carica"><div class="spin"></div><span id="caricaSketch">Gemini sta disegnando… (20–60 s)</span></div></div>
+      <h2>2 <small data-i18n="ix.s2.title">Sketch con Gemini</small><em>Gemini</em></h2>
+      <div class="tela" id="telaSketch"><div class="vuoto" data-i18n="ix.s2.empty">Qui comparirà lo sketch in bianco e nero</div><div class="carica"><div class="spin"></div><span id="caricaSketch" data-i18n="ix.s2.drawing">Gemini sta disegnando… (20–60 s)</span></div></div>
       <div class="segbar">
-        <button class="principale" id="btnAutoSketch" disabled title="Genera più varianti e sceglie la migliore (Gemini le confronta con l'originale)">⚡ Sketch migliore (auto)</button>
-        <button class="sec" id="btnSketch" disabled>✎ Genera sketch</button>
+        <button class="principale" id="btnAutoSketch" disabled data-i18n="ix.s2.auto" data-i18n-title="ix.s2.autoT" title="Genera più varianti e sceglie la migliore (Gemini le confronta con l'originale)">⚡ Sketch migliore (auto)</button>
+        <button class="sec" id="btnSketch" disabled data-i18n="ix.s2.gen">✎ Genera sketch</button>
       </div>
       <div class="seginfo" id="infoSketch">—</div>
       <div id="varianti" class="varianti"></div>
       <div class="pannelli">
-        <fieldset class="pannello"><legend>Gemini <small>vale per tutte le richieste a Gemini</small></legend>
-          <div class="cursore"><label for="modello">Modello</label><select id="modello">
-        <option value="gemini-nano-banana-2.1">Nano Banana 2.1 (consigliato)</option>
-        <option value="gemini-3-pro-image">Nano Banana Pro (più preciso, costa di più)</option>
+        <fieldset class="pannello"><legend data-i18n-html="ix.gem.legend">Gemini <small>vale per tutte le richieste a Gemini</small></legend>
+          <div class="cursore"><label for="modello" data-i18n="ix.gem.model">Modello</label><select id="modello">
+        <option value="gemini-nano-banana-2.1" data-i18n="ix.gem.m1">Nano Banana 2.1 (consigliato)</option>
+        <option value="gemini-3-pro-image" data-i18n="ix.gem.m2">Nano Banana Pro (più preciso, costa di più)</option>
         <option value="gemini-3.1-flash-image">Nano Banana 2</option>
-        <option value="gemini-3.1-flash-lite-image">Nano Banana 2 Lite (economico)</option>
+        <option value="gemini-3.1-flash-lite-image" data-i18n="ix.gem.m4">Nano Banana 2 Lite (economico)</option>
       </select></div>
-          <div class="cursore"><label for="risoluzione">Risoluzione</label><select id="risoluzione"><option value="1K">1K (economica)</option><option value="2K" selected>2K (stampa A4)</option><option value="4K">4K (costosa)</option></select></div>
-          <div class="cursore" title="Quante varianti generare insieme con 'Genera sketch' (l'auto ne fa almeno 3)"><label for="nVarianti">Varianti</label><input type="range" id="nVarianti" min="1" max="4" step="1" value="1"><input type="number" class="num" data-per="nVarianti" min="1" max="4" step="1" value="1"><span class="unita"></span><output id="nVariantiOut" hidden></output></div>
-          <label class="check" title="Appena carichi la foto parte lo sketch, poi la segmentazione"><input type="checkbox" id="autoSketch" checked> Parti da solo dopo la foto</label>
+          <div class="cursore"><label for="risoluzione" data-i18n="ix.gem.res">Risoluzione</label><select id="risoluzione"><option value="1K" data-i18n="ix.gem.r1">1K (economica)</option><option value="2K" selected data-i18n="ix.gem.r2">2K (stampa A4)</option><option value="4K" data-i18n="ix.gem.r4">4K (costosa)</option></select></div>
+          <div class="cursore" data-i18n-title="ix.gem.variantsT" title="Quante varianti generare insieme con 'Genera sketch' (l'auto ne fa almeno 3)"><label for="nVarianti" data-i18n="ix.gem.variants">Varianti</label><input type="range" id="nVarianti" min="1" max="4" step="1" value="1"><input type="number" class="num" data-per="nVarianti" min="1" max="4" step="1" value="1"><span class="unita"></span><output id="nVariantiOut" hidden></output></div>
+          <label class="check" data-i18n-title="ix.gem.autoStartT" title="Appena carichi la foto parte lo sketch, poi la segmentazione"><input type="checkbox" id="autoSketch" checked> <span data-i18n="ix.gem.autoStart">Parti da solo dopo la foto</span></label>
         </fieldset>
       </div>
       <div class="azioni piccole">
         <input type="file" id="fileSketch" accept="image/*" hidden>
-        <button class="sec" id="btnCaricaSketch">Carica il mio sketch…</button>
-        <button class="sec" id="dlSketch" disabled>Scarica</button>
+        <button class="sec" id="btnCaricaSketch" data-i18n="ix.s2.upload">Carica il mio sketch…</button>
+        <button class="sec" id="dlSketch" disabled data-i18n="common.download">Scarica</button>
       </div>
-      <details class="prompt"><summary>Prompt 1 — sketch (stile del disegno)</summary><textarea id="p1"></textarea></details>
+      <details class="prompt"><summary data-i18n="ix.s2.prompt">Prompt 1 — sketch (stile del disegno)</summary><textarea id="p1"></textarea></details>
     </section>
 
     <!-- 2. SEGMENTATA -->
     <section class="card">
-      <h2>3 <small>Segmentazione e colori</small><em>calcolo locale</em></h2>
-      <div class="tela" id="telaSeg"><div class="vuoto" id="vuotoSeg">Si calcola dopo lo sketch (passo 2): l'originale diviso in pezzi col colore prevalente, con lo sketch sopra</div><div class="carica"><div class="spin"></div><span id="caricaSeg">Segmentazione…</span></div></div>
+      <h2>3 <small data-i18n="ix.s3.title">Segmentazione e colori</small><em data-i18n="ix.s3.local">calcolo locale</em></h2>
+      <div class="tela" id="telaSeg"><div class="vuoto" id="vuotoSeg" data-i18n="ix.s3.empty">Si calcola dopo lo sketch (passo 2): l'originale diviso in pezzi col colore prevalente, con lo sketch sopra</div><div class="carica"><div class="spin"></div><span id="caricaSeg" data-i18n="ix.s3.working">Segmentazione…</span></div></div>
       <div class="segbar">
-        <button class="principale" id="btnAutoSeg" title="Prova molte combinazioni sull'immagine e sceglie le impostazioni più fedeli (con la password, Gemini sceglie tra le 3 migliori)">⚡ Impostazioni migliori (auto)</button>
-        <button class="sec" id="btnPerfeziona" title="Gemini guarda il risultato e suggerisce correzioni (i colori restano quelli reali)">✨ Consiglio di Gemini</button>
-        <button class="sec" id="btnConsigliati" title="Riporta i cursori a valori equilibrati e fedeli">↺ Valori consigliati</button>
+        <button class="principale" id="btnAutoSeg" data-i18n="ix.s3.auto" data-i18n-title="ix.s3.autoT" title="Prova molte combinazioni sull'immagine e sceglie le impostazioni più fedeli (con la password, Gemini sceglie tra le 3 migliori)">⚡ Impostazioni migliori (auto)</button>
+        <button class="sec" id="btnPerfeziona" data-i18n="ix.s3.advice" data-i18n-title="ix.s3.adviceT" title="Gemini guarda il risultato e suggerisce correzioni (i colori restano quelli reali)">✨ Consiglio di Gemini</button>
+        <button class="sec" id="btnConsigliati" data-i18n="ix.s3.defaults" data-i18n-title="ix.s3.defaultsT" title="Riporta i cursori a valori equilibrati e fedeli">↺ Valori consigliati</button>
       </div>
       <div class="seginfo" id="segInfo">—</div>
       <div class="pannelli">
-        <fieldset class="pannello"><legend>Pezzi <small>si aggiorna mentre muovi</small></legend>
-          <div class="cursore" title="Quanti colori reali può usare il disegno"><label for="segK">Colori</label><input type="range" id="segK" min="2" max="500" step="1" value="120"><input type="number" class="num" data-per="segK" min="2" max="500" step="1" value="120"><span class="unita"></span><output id="segKOut" hidden></output></div>
-          <div class="cursore" title="Più alto = forme più articolate"><label for="segKd">Dettaglio delle forme</label><input type="range" id="segKd" min="2" max="120" step="1" value="60"><input type="number" class="num" data-per="segKd" min="2" max="120" step="1" value="60"><span class="unita"></span><output id="segKdOut" hidden></output></div>
-          <div class="cursore" title="Nessun pezzo più piccolo di questa % dell'immagine"><label for="segMinPct">Pezzo minimo</label><input type="range" id="segMinPct" min="0.02" max="0.5" step="0.01" value="0.07"><input type="number" class="num" data-per="segMinPct" min="0.02" max="0.5" step="0.01" value="0.07"><span class="unita">%</span><output id="segMinPctOut" hidden></output></div>
-          <div class="cursore" title="Ammorbidisce le sfumature prima di dividere"><label for="segSmooth">Morbidezza</label><input type="range" id="segSmooth" min="0" max="4" step="1" value="1"><input type="number" class="num" data-per="segSmooth" min="0" max="4" step="1" value="1"><span class="unita"></span><output id="segSmoothOut" hidden></output></div>
-          <div class="cursore" title="Quante linee dello sketch diventano confini (anche le più corte con valori alti)"><label for="segSegui">Segui lo sketch</label><input type="range" id="segSegui" min="0" max="100" step="1" value="60"><input type="number" class="num" data-per="segSegui" min="0" max="100" step="1" value="60"><span class="unita"></span><output id="segSeguiOut" hidden></output></div>
-          <label class="check"><input type="checkbox" id="segSpessore" checked> Niente strisce sottili (spessore minimo)</label>
+        <fieldset class="pannello"><legend data-i18n-html="ix.pieces.legend">Pezzi <small>si aggiorna mentre muovi</small></legend>
+          <div class="cursore" data-i18n-title="ix.pieces.colorsT" title="Quanti colori reali può usare il disegno"><label for="segK" data-i18n="ix.pieces.colors">Colori</label><input type="range" id="segK" min="2" max="500" step="1" value="120"><input type="number" class="num" data-per="segK" min="2" max="500" step="1" value="120"><span class="unita"></span><output id="segKOut" hidden></output></div>
+          <div class="cursore" data-i18n-title="ix.pieces.detailT" title="Più alto = forme più articolate"><label for="segKd" data-i18n="ix.pieces.detail">Dettaglio delle forme</label><input type="range" id="segKd" min="2" max="120" step="1" value="60"><input type="number" class="num" data-per="segKd" min="2" max="120" step="1" value="60"><span class="unita"></span><output id="segKdOut" hidden></output></div>
+          <div class="cursore" data-i18n-title="ix.pieces.minT" title="Nessun pezzo più piccolo di questa % dell'immagine"><label for="segMinPct" data-i18n="ix.pieces.min">Pezzo minimo</label><input type="range" id="segMinPct" min="0.02" max="0.5" step="0.01" value="0.07"><input type="number" class="num" data-per="segMinPct" min="0.02" max="0.5" step="0.01" value="0.07"><span class="unita">%</span><output id="segMinPctOut" hidden></output></div>
+          <div class="cursore" data-i18n-title="ix.pieces.smoothT" title="Ammorbidisce le sfumature prima di dividere"><label for="segSmooth" data-i18n="ix.pieces.smooth">Morbidezza</label><input type="range" id="segSmooth" min="0" max="4" step="1" value="1"><input type="number" class="num" data-per="segSmooth" min="0" max="4" step="1" value="1"><span class="unita"></span><output id="segSmoothOut" hidden></output></div>
+          <div class="cursore" data-i18n-title="ix.pieces.followT" title="Quante linee dello sketch diventano confini (anche le più corte con valori alti)"><label for="segSegui" data-i18n="ix.pieces.follow">Segui lo sketch</label><input type="range" id="segSegui" min="0" max="100" step="1" value="60"><input type="number" class="num" data-per="segSegui" min="0" max="100" step="1" value="60"><span class="unita"></span><output id="segSeguiOut" hidden></output></div>
+          <label class="check"><input type="checkbox" id="segSpessore" checked> <span data-i18n="ix.pieces.thin">Niente strisce sottili (spessore minimo)</span></label>
         </fieldset>
-        <fieldset class="pannello"><legend>Viso <small>pezzi più piccoli ammessi</small></legend>
-          <div class="cursore" title="Nelle zone viso i pezzi possono scendere fino a questa %"><label for="segMinViso">Pezzo minimo nel viso</label><input type="range" id="segMinViso" min="0.005" max="0.07" step="0.005" value="0.02"><input type="number" class="num" data-per="segMinViso" min="0.005" max="0.07" step="0.005" value="0.02"><span class="unita">%</span><output id="segMinVisoOut" hidden></output></div>
+        <fieldset class="pannello"><legend data-i18n-html="ix.face.legend">Viso <small>pezzi più piccoli ammessi</small></legend>
+          <div class="cursore" data-i18n-title="ix.face.minT" title="Nelle zone viso i pezzi possono scendere fino a questa %"><label for="segMinViso" data-i18n="ix.face.min">Pezzo minimo nel viso</label><input type="range" id="segMinViso" min="0.005" max="0.07" step="0.005" value="0.02"><input type="number" class="num" data-per="segMinViso" min="0.005" max="0.07" step="0.005" value="0.02"><span class="unita">%</span><output id="segMinVisoOut" hidden></output></div>
           <div class="azioni">
-            <button class="sec" id="btnTrovaViso" title="Gemini trova i visi nell'opera">🔍 Trova il viso (Gemini)</button>
-            <button class="sec" id="btnSegnaViso" title="Trascina un rettangolo sul viso nel riquadro qui sopra">▭ Segna a mano</button>
-            <button class="sec" id="btnTogliViso">✕ Togli</button>
+            <button class="sec" id="btnTrovaViso" data-i18n="ix.face.find" data-i18n-title="ix.face.findT" title="Gemini trova i visi nell'opera">🔍 Trova il viso (Gemini)</button>
+            <button class="sec" id="btnSegnaViso" data-i18n="ix.face.mark" data-i18n-title="ix.face.markT" title="Trascina un rettangolo sul viso nel riquadro qui sopra">▭ Segna a mano</button>
+            <button class="sec" id="btnTogliViso" data-i18n="ix.face.clear">✕ Togli</button>
           </div>
         </fieldset>
-        <fieldset class="pannello"><legend>Vista <small>solo come si vede, istantaneo</small></legend>
-          <div class="cursore"><label for="segVista">Mostra</label><select id="segVista"><option value="pezzi">Pezzi col colore prevalente</option><option value="fine">Pixel col colore prevalente (più fine)</option></select></div>
-          <div class="cursore" title="Solo anteprima: mostra la luce dell'originale dentro i pezzi"><label for="segReal">Realismo (luci e ombre)</label><input type="range" id="segReal" min="0" max="100" step="1" value="65"><input type="number" class="num" data-per="segReal" min="0" max="100" step="1" value="65"><span class="unita">%</span><output id="segRealOut" hidden></output></div>
-          <div class="azioni"><label class="check"><input type="checkbox" id="segSketchSopra" checked> Sketch</label><label class="check"><input type="checkbox" id="segBordi"> Contorni dei pezzi</label></div>
+        <fieldset class="pannello"><legend data-i18n-html="ix.view.legend">Vista <small>solo come si vede, istantaneo</small></legend>
+          <div class="cursore"><label for="segVista" data-i18n="ix.view.show">Mostra</label><select id="segVista"><option value="pezzi" data-i18n="ix.view.pieces">Pezzi col colore prevalente</option><option value="fine" data-i18n="ix.view.fine">Pixel col colore prevalente (più fine)</option></select></div>
+          <div class="cursore" data-i18n-title="ix.view.realT" title="Solo anteprima: mostra la luce dell'originale dentro i pezzi"><label for="segReal" data-i18n="ix.view.real">Realismo (luci e ombre)</label><input type="range" id="segReal" min="0" max="100" step="1" value="65"><input type="number" class="num" data-per="segReal" min="0" max="100" step="1" value="65"><span class="unita">%</span><output id="segRealOut" hidden></output></div>
+          <div class="azioni"><label class="check"><input type="checkbox" id="segSketchSopra" checked> <span data-i18n="ix.view.sketch">Sketch</span></label><label class="check"><input type="checkbox" id="segBordi"> <span data-i18n="ix.view.borders">Contorni dei pezzi</span></label></div>
         </fieldset>
       </div>
       <div class="azioni piccole">
-        <button class="sec" id="btnSegLoc" disabled>Ricalcola</button>
+        <button class="sec" id="btnSegLoc" disabled data-i18n="ix.s3.recalc">Ricalcola</button>
         <input type="file" id="fileSeg" accept="image/*" hidden>
-        <button class="sec" id="btnCaricaSeg">Carica…</button>
-        <button class="sec" id="dlSeg" disabled>Scarica</button>
+        <button class="sec" id="btnCaricaSeg" data-i18n="ix.s3.load">Carica…</button>
+        <button class="sec" id="dlSeg" disabled data-i18n="common.download">Scarica</button>
       </div>
-      <div class="nota">Nessun colore inventato: tutti i colori vengono dai pixel dell'originale e vengono assegnati alle zone dello sketch.</div>
-      <div class="azioni"><label class="check"><input type="checkbox" id="perfContorni"> anche i contorni disegnati da Gemini (solo i confini, non i colori)</label><button class="sec" id="btnTogliMappa" style="padding:3px 8px;font-size:12px">togli contorni Gemini</button></div>
+      <div class="nota" data-i18n="ix.s3.note">Nessun colore inventato: tutti i colori vengono dai pixel dell'originale e vengono assegnati alle zone dello sketch.</div>
+      <div class="azioni"><label class="check"><input type="checkbox" id="perfContorni"> <span data-i18n="ix.s3.gemOutlines">anche i contorni disegnati da Gemini (solo i confini, non i colori)</span></label><button class="sec" id="btnTogliMappa" style="padding:3px 8px;font-size:12px" data-i18n="ix.s3.gemOutlinesOff">togli contorni Gemini</button></div>
       <div class="nota" id="statoPerf"></div>
       <div class="nota" id="statoColori"></div>
-      <details class="prompt"><summary>Alternativa con Gemini (ridisegna l'immagine: non fedele)</summary>
-        <label class="check" style="margin-top:6px"><input type="checkbox" id="segConSketch" checked> Usa lo sketch del passo 1 come guida</label>
-        <div class="azioni" style="margin-top:6px"><button class="sec" id="btnSeg" disabled>Genera con Gemini</button></div>
+      <details class="prompt"><summary data-i18n="ix.alt.summary">Alternativa con Gemini (ridisegna l'immagine: non fedele)</summary>
+        <label class="check" style="margin-top:6px"><input type="checkbox" id="segConSketch" checked> <span data-i18n="ix.alt.useSketch">Usa lo sketch del passo 1 come guida</span></label>
+        <div class="azioni" style="margin-top:6px"><button class="sec" id="btnSeg" disabled data-i18n="ix.alt.gen">Genera con Gemini</button></div>
         <textarea id="p2"></textarea></details>
     </section>
 
     <!-- 4. COLORA -->
     <section class="card largo">
-      <h2>4 <small>Colora — tocca una zona col colore giusto: appare il pezzo dell'originale</small></h2>
-      <div class="cornice-app"><iframe id="frameApp" title="Colora" src="about:blank"></iframe><div class="vuoto" id="vuotoApp">Qui comparirà il disegno da colorare quando sketch e segmentazione sono pronti.</div></div>
+      <h2>4 <small data-i18n="ix.s4.title">Colora — tocca una zona col colore giusto: appare il pezzo dell'originale</small></h2>
+      <div class="cornice-app"><iframe id="frameApp" data-i18n-title="ix.s4.frameTitle" title="Colora" src="about:blank"></iframe><div class="vuoto" id="vuotoApp" data-i18n="ix.s4.empty">Qui comparirà il disegno da colorare quando sketch e segmentazione sono pronti.</div></div>
       <div class="azioni">
-        <select id="zone4" title="Quali zone si colorano"><option value="seg">Zone = pezzi della segmentazione (passo 3)</option><option value="sketch">Zone = aree dello sketch (passo 2)</option></select>
-        <label class="check"><input type="checkbox" id="linee4" checked> Sovrapponi le linee dello sketch</label>
-        <button class="principale" id="btnSchermo" disabled>Apri a schermo intero</button>
-        <button class="principale" id="btnAdmin" disabled style="background:var(--ok);border-color:var(--ok)">📤 Invia all'admin</button>
-        <button class="sec" id="btnZip4" disabled title="Scarica sul computer lo stesso pacchetto che si invia all'admin">⬇ Salva zip</button>
-        <a id="vaiAdmin" href="/admin/#/opere" style="display:none;font-family:system-ui;font-size:13px;align-self:center">Apri l'admin →</a>
-        <button class="sec" id="btnRigenera4" disabled>Ricrea dal passo 3</button>
-        <span class="nota">Nel menu ⋯ dell'app: "Rivela l'originale" oppure colore piatto, "solo il colore giusto", numeri.</span>
+        <select id="zone4" data-i18n-title="ix.s4.zonesT" title="Quali zone si colorano"><option value="seg" data-i18n="ix.s4.zSeg">Zone = pezzi della segmentazione (passo 3)</option><option value="sketch" data-i18n="ix.s4.zSketch">Zone = aree dello sketch (passo 2)</option></select>
+        <label class="check"><input type="checkbox" id="linee4" checked> <span data-i18n="ix.s4.lines">Sovrapponi le linee dello sketch</span></label>
+        <button class="principale" id="btnSchermo" disabled data-i18n="ix.s4.full">Apri a schermo intero</button>
+        <button class="principale" id="btnAdmin" disabled style="background:var(--ok);border-color:var(--ok)" data-i18n="ix.s4.send">📤 Invia all'admin</button>
+        <button class="sec" id="btnZip4" disabled data-i18n="ix.s4.zip" data-i18n-title="ix.s4.zipT" title="Scarica sul computer lo stesso pacchetto che si invia all'admin">⬇ Salva zip</button>
+        <a id="vaiAdmin" href="/admin/#/opere" style="display:none;font-family:system-ui;font-size:13px;align-self:center" data-i18n="ix.s4.openAdmin">Apri l'admin →</a>
+        <button class="sec" id="btnRigenera4" disabled data-i18n="ix.s4.regen">Ricrea dal passo 3</button>
+        <span class="nota" data-i18n="ix.s4.menuNote">Nel menu ⋯ dell'app: "Rivela l'originale" oppure colore piatto, "solo il colore giusto", numeri.</span>
       </div>
     </section>
   </div>
 
-  <details class="avanzate"><summary>Opzioni avanzate: allineamento, zone e colori, numeri, stampa e pacchetti</summary>
+  <details class="avanzate"><summary data-i18n="ix.adv.summary">Opzioni avanzate: allineamento, zone e colori, numeri, stampa e pacchetti</summary>
   <div class="griglia">
     <!-- 3a. SOVRAPPOSIZIONE -->
     <section class="card">
-      <h2>3 <small>Sovrapposizione sketch + reale</small></h2>
-      <div class="tela" id="telaOver"><div class="vuoto">Serve lo sketch (passo 1)</div></div>
+      <h2>3 <small data-i18n="ix.ov.title">Sovrapposizione sketch + reale</small></h2>
+      <div class="tela" id="telaOver"><div class="vuoto" data-i18n="ix.ov.empty">Serve lo sketch (passo 1)</div></div>
       <div class="regola">
-        <label class="campo">Trasparenza sketch<span class="riga"><input type="range" id="opac" min="0" max="100" value="70"><output id="opacOut"></output></span></label>
-        <label class="campo">Fonte dei colori
-          <select id="fonte"><option value="seg">Segmentata (passo 3)</option><option value="orig">Immagine reale</option></select></label>
-        <label class="campo">Sposta X<span class="riga"><input type="range" id="dx" min="-60" max="60" value="0"><output id="dxOut"></output></span></label>
-        <label class="campo">Sposta Y<span class="riga"><input type="range" id="dy" min="-60" max="60" value="0"><output id="dyOut"></output></span></label>
-        <label class="campo">Scala<span class="riga"><input type="range" id="sc" min="90" max="110" value="100" step="0.5"><output id="scOut"></output></span></label>
-        <div class="campo"><button class="sec" id="btnAzzera">Azzera allineamento</button></div>
+        <label class="campo"><span data-i18n="ix.ov.opacity">Trasparenza sketch</span><span class="riga"><input type="range" id="opac" min="0" max="100" value="70"><output id="opacOut"></output></span></label>
+        <label class="campo"><span data-i18n="ix.ov.source">Fonte dei colori</span>
+          <select id="fonte"><option value="seg" data-i18n="ix.ov.srcSeg">Segmentata (passo 3)</option><option value="orig" data-i18n="ix.ov.srcOrig">Immagine reale</option></select></label>
+        <label class="campo"><span data-i18n="ix.ov.dx">Sposta X</span><span class="riga"><input type="range" id="dx" min="-60" max="60" value="0"><output id="dxOut"></output></span></label>
+        <label class="campo"><span data-i18n="ix.ov.dy">Sposta Y</span><span class="riga"><input type="range" id="dy" min="-60" max="60" value="0"><output id="dyOut"></output></span></label>
+        <label class="campo"><span data-i18n="ix.ov.scale">Scala</span><span class="riga"><input type="range" id="sc" min="90" max="110" value="100" step="0.5"><output id="scOut"></output></span></label>
+        <div class="campo"><button class="sec" id="btnAzzera" data-i18n="ix.ov.reset">Azzera allineamento</button></div>
       </div>
-      <div class="azioni"><button class="principale" id="btnAllinea" disabled>Allinea automaticamente</button><span class="nota" id="statoAllinea"></span></div>
-      <div class="nota">Se le linee non coincidono con il quadro, correggi con Sposta/Scala guardando questa anteprima.</div>
+      <div class="azioni"><button class="principale" id="btnAllinea" disabled data-i18n="ix.ov.auto">Allinea automaticamente</button><span class="nota" id="statoAllinea"></span></div>
+      <div class="nota" data-i18n="ix.ov.note">Se le linee non coincidono con il quadro, correggi con Sposta/Scala guardando questa anteprima.</div>
     </section>
 
     <!-- 3b. COLORATA A SEGMENTI -->
     <section class="card">
-      <h2>3 <small>Colori prevalenti</small><em>calcolo locale</em></h2>
-      <div class="tela" id="telaCol"><div class="vuoto">Qui ogni zona dello sketch prende il colore che prevale nell'immagine reale</div><div class="carica"><div class="spin"></div><span id="caricaCol">Calcolo…</span></div></div>
+      <h2>3 <small data-i18n="ix.dom.title">Colori prevalenti</small><em data-i18n="ix.s3.local">calcolo locale</em></h2>
+      <div class="tela" id="telaCol"><div class="vuoto" data-i18n="ix.dom.empty">Qui ogni zona dello sketch prende il colore che prevale nell'immagine reale</div><div class="carica"><div class="spin"></div><span id="caricaCol" data-i18n="ix.dom.working">Calcolo…</span></div></div>
       <div class="regola">
-        <label class="campo">Massimo colori<span class="riga"><input type="range" id="kRange" min="2" max="500" value="60"><input type="number" id="kNum" min="2" max="500" value="60" style="width:64px"></span></label>
-        <label class="campo">Soglia linee<span class="riga"><input type="range" id="soglia" min="60" max="230" value="150"><output id="sogliaOut"></output></span></label>
-        <label class="campo">Chiudi buchi linee<span class="riga"><input type="range" id="chiusura" min="0" max="3" value="1"><output id="chiusuraOut"></output></span></label>
-        <label class="campo">Collega linee aperte (px)<span class="riga"><input type="range" id="gap" min="0" max="30" value="10"><output id="gapOut"></output></span></label>
-        <label class="campo">Tavolozza
-          <select id="tavolozza"><option value="libera">Colori liberi (dall'immagine)</option><option value="faber120">Faber-Castell Polychromos 120</option><option value="prisma150">Prismacolor Premier 150</option><option value="prisma24">Prismacolor Premier 24</option><option value="mia">La mia scatola…</option></select></label>
-        <label class="campo">Zona minima (px)<span class="riga"><input type="range" id="minArea" min="5" max="400" value="30"><output id="minAreaOut"></output></span></label>
-        <label class="campo">Sfumature (toni per zona)<span class="riga"><input type="range" id="toni" min="1" max="5" value="3"><output id="toniOut"></output></span></label>
-        <label class="campo">Vista colorata
-          <select id="vista"><option value="piatta">Piatta (un colore per zona)</option><option value="morbida">Morbida (sfumature reali)</option></select></label>
+        <label class="campo"><span data-i18n="ix.dom.maxColors">Massimo colori</span><span class="riga"><input type="range" id="kRange" min="2" max="500" value="60"><input type="number" id="kNum" min="2" max="500" value="60" style="width:64px"></span></label>
+        <label class="campo"><span data-i18n="ix.dom.threshold">Soglia linee</span><span class="riga"><input type="range" id="soglia" min="60" max="230" value="150"><output id="sogliaOut"></output></span></label>
+        <label class="campo"><span data-i18n="ix.dom.close">Chiudi buchi linee</span><span class="riga"><input type="range" id="chiusura" min="0" max="3" value="1"><output id="chiusuraOut"></output></span></label>
+        <label class="campo"><span data-i18n="ix.dom.gap">Collega linee aperte (px)</span><span class="riga"><input type="range" id="gap" min="0" max="30" value="10"><output id="gapOut"></output></span></label>
+        <label class="campo"><span data-i18n="ix.dom.palette">Tavolozza</span>
+          <select id="tavolozza"><option value="libera" data-i18n="ix.dom.palFree">Colori liberi (dall'immagine)</option><option value="faber120">Faber-Castell Polychromos 120</option><option value="prisma150">Prismacolor Premier 150</option><option value="prisma24">Prismacolor Premier 24</option><option value="mia" data-i18n="ix.dom.palMine">La mia scatola…</option></select></label>
+        <label class="campo"><span data-i18n="ix.dom.minArea">Zona minima (px)</span><span class="riga"><input type="range" id="minArea" min="5" max="400" value="30"><output id="minAreaOut"></output></span></label>
+        <label class="campo"><span data-i18n="ix.dom.tones">Sfumature (toni per zona)</span><span class="riga"><input type="range" id="toni" min="1" max="5" value="3"><output id="toniOut"></output></span></label>
+        <label class="campo"><span data-i18n="ix.dom.view">Vista colorata</span>
+          <select id="vista"><option value="piatta" data-i18n="ix.dom.viewFlat">Piatta (un colore per zona)</option><option value="morbida" data-i18n="ix.dom.viewSoft">Morbida (sfumature reali)</option></select></label>
       </div>
-      <details class="prompt" id="boxMia"><summary>La mia scatola di matite (scegli quelle che hai)</summary>
+      <details class="prompt" id="boxMia"><summary data-i18n="ix.box.summary">La mia scatola di matite (scegli quelle che hai)</summary>
         <div class="azioni" style="margin-top:6px"><select id="miaMarca"><option value="faber120">Faber-Castell Polychromos</option><option value="prisma150">Prismacolor Premier</option></select>
-          <button class="sec" id="miaTutte">Tutte</button><button class="sec" id="miaNessuna">Nessuna</button><span class="nota" id="miaConta"></span></div>
+          <button class="sec" id="miaTutte" data-i18n="ix.box.all">Tutte</button><button class="sec" id="miaNessuna" data-i18n="ix.box.none">Nessuna</button><span class="nota" id="miaConta"></span></div>
         <div id="miaLista" class="lista-matite"></div>
       </details>
-      <label class="check"><input type="checkbox" id="lineeSopra" checked> Mostra le linee sopra i colori</label>
+      <label class="check"><input type="checkbox" id="lineeSopra" checked> <span data-i18n="ix.dom.linesOn">Mostra le linee sopra i colori</span></label>
       <div class="azioni">
-        <button class="principale" id="btnColori" disabled>Rileva colori</button>
-        <button class="sec" id="btnColGemini" disabled title="Alternativa: fa colorare lo sketch a Gemini">Colora con Gemini</button>
-        <button class="sec" id="dlCol" disabled>Scarica</button>
-        <button class="sec" id="prCol" disabled>Stampa A4</button>
+        <button class="principale" id="btnColori" disabled data-i18n="ix.dom.detect">Rileva colori</button>
+        <button class="sec" id="btnColGemini" disabled data-i18n="ix.dom.gemColor" data-i18n-title="ix.dom.gemColorT" title="Alternativa: fa colorare lo sketch a Gemini">Colora con Gemini</button>
+        <button class="sec" id="dlCol" disabled data-i18n="common.download">Scarica</button>
+        <button class="sec" id="prCol" disabled data-i18n="common.printA4">Stampa A4</button>
       </div>
-      <details class="prompt"><summary>Prompt 3 — colorazione con Gemini (alternativa)</summary><textarea id="p3"></textarea></details>
+      <details class="prompt"><summary data-i18n="ix.dom.prompt3">Prompt 3 — colorazione con Gemini (alternativa)</summary><textarea id="p3"></textarea></details>
     </section>
 
     <!-- 3c. DA COLORARE NUMERATA -->
     <section class="card">
-      <h2>4 <small>Da colorare con numeri</small></h2>
-      <div class="tela" id="telaNum"><div class="vuoto">Qui comparirà lo sketch con il numero del colore in ogni zona</div></div>
+      <h2>4 <small data-i18n="ix.num.title">Da colorare con numeri</small></h2>
+      <div class="tela" id="telaNum"><div class="vuoto" data-i18n="ix.num.empty">Qui comparirà lo sketch con il numero del colore in ogni zona</div></div>
       <div class="regola">
-        <label class="campo">Stile pagina
-          <select id="stilePagina"><option value="linee">Linee + numeri</option><option value="grigi">Scala di grigi (guida delle ombre)</option></select></label>
-        <label class="campo">Linee delle sfumature
-          <select id="lineeToni"><option value="tratteggio">Tratteggiate</option><option value="grigio">Grigio chiaro</option><option value="nessuna">Nascoste</option></select></label>
-        <label class="check"><input type="checkbox" id="numeri" checked> Numeri nelle zone</label>
-        <label class="campo">Grandezza numeri<span class="riga"><input type="range" id="fsMax" min="8" max="40" value="22"><output id="fsMaxOut"></output></span></label>
+        <label class="campo"><span data-i18n="ix.num.style">Stile pagina</span>
+          <select id="stilePagina"><option value="linee" data-i18n="ix.num.styleLines">Linee + numeri</option><option value="grigi" data-i18n="ix.num.styleGray">Scala di grigi (guida delle ombre)</option></select></label>
+        <label class="campo"><span data-i18n="ix.num.toneLines">Linee delle sfumature</span>
+          <select id="lineeToni"><option value="tratteggio" data-i18n="ix.num.dashed">Tratteggiate</option><option value="grigio" data-i18n="ix.num.lightGray">Grigio chiaro</option><option value="nessuna" data-i18n="ix.num.hidden">Nascoste</option></select></label>
+        <label class="check"><input type="checkbox" id="numeri" checked> <span data-i18n="ix.num.numbers">Numeri nelle zone</span></label>
+        <label class="campo"><span data-i18n="ix.num.size">Grandezza numeri</span><span class="riga"><input type="range" id="fsMax" min="8" max="40" value="22"><output id="fsMaxOut"></output></span></label>
       </div>
       <div class="azioni">
-        <button class="sec" id="dlNum" disabled>Scarica</button>
-        <button class="sec" id="prNum" disabled>Stampa A4</button>
-        <button class="sec" id="prLeg" disabled>Stampa legenda</button>
+        <button class="sec" id="dlNum" disabled data-i18n="common.download">Scarica</button>
+        <button class="sec" id="prNum" disabled data-i18n="common.printA4">Stampa A4</button>
+        <button class="sec" id="prLeg" disabled data-i18n="ix.num.printLegend">Stampa legenda</button>
       </div>
-      <div class="azioni"><button class="sec" id="dlSvg" disabled>Scarica SVG (vettoriale)</button><button class="sec" id="dlPdf" disabled>Scarica PDF A4</button></div>
-      <button class="principale" id="btnPacchetto" disabled>⬇ Scarica pacchetto per app (.zip)</button>
-      <button class="principale" id="btnApp" disabled style="background:var(--accento2);border-color:var(--accento2)">🎨 Colora nell'app</button>
-      <div class="nota">Il pacchetto contiene tutte le immagini, la mappa delle zone, la tavolozza e un file dati (JSON) pronto per un'app di colorazione.</div>
+      <div class="azioni"><button class="sec" id="dlSvg" disabled data-i18n="ix.num.svg">Scarica SVG (vettoriale)</button><button class="sec" id="dlPdf" disabled data-i18n="ix.num.pdf">Scarica PDF A4</button></div>
+      <button class="principale" id="btnPacchetto" disabled data-i18n="ix.num.pack">⬇ Scarica pacchetto per app (.zip)</button>
+      <button class="principale" id="btnApp" disabled style="background:var(--accento2);border-color:var(--accento2)" data-i18n="ix.num.app">🎨 Colora nell'app</button>
+      <div class="nota" data-i18n="ix.num.note">Il pacchetto contiene tutte le immagini, la mappa delle zone, la tavolozza e un file dati (JSON) pronto per un'app di colorazione.</div>
     </section>
   </div>
   </details>
 
-  <section class="legenda"><h3>Legenda colori <small class="nota" id="infoLeg"></small></h3><div id="colori" class="nota">Dopo "Rileva colori" qui trovi i colori numerati (1 = il più usato).</div></section>
-  <section class="legenda"><h3>Galleria <small class="nota">opere salvate in questo browser (riaprirle non costa nulla)</small></h3>
-    <div class="azioni"><button class="sec" id="btnSalvaGal" disabled>Salva l'opera attuale</button>
-      <label class="check"><input type="checkbox" id="autoSalva" checked> Salva da sola dopo ogni sketch Gemini</label>
-      <input type="file" id="fileSerie" accept="image/*" multiple hidden><button class="principale" id="btnSerie">Elabora in serie…</button>
-      <label class="check"><input type="checkbox" id="serieZip" checked> scarica il pacchetto di ogni opera</label><span class="nota" id="statoSerie"></span></div>
+  <section class="legenda"><h3><span data-i18n="ix.leg.title">Legenda colori</span> <small class="nota" id="infoLeg"></small></h3><div id="colori" class="nota" data-i18n="ix.leg.empty">Dopo "Rileva colori" qui trovi i colori numerati (1 = il più usato).</div></section>
+  <section class="legenda"><h3><span data-i18n="ix.gal.title">Galleria</span> <small class="nota" data-i18n="ix.gal.sub">opere salvate in questo browser (riaprirle non costa nulla)</small></h3>
+    <div class="azioni"><button class="sec" id="btnSalvaGal" disabled data-i18n="ix.gal.save">Salva l'opera attuale</button>
+      <label class="check"><input type="checkbox" id="autoSalva" checked> <span data-i18n="ix.gal.auto">Salva da sola dopo ogni sketch Gemini</span></label>
+      <input type="file" id="fileSerie" accept="image/*" multiple hidden><button class="principale" id="btnSerie" data-i18n="ix.gal.batch">Elabora in serie…</button>
+      <label class="check"><input type="checkbox" id="serieZip" checked> <span data-i18n="ix.gal.batchZip">scarica il pacchetto di ogni opera</span></label><span class="nota" id="statoSerie"></span></div>
     <div id="galleria" class="galleria"></div>
   </section>
-  <details class="prompt" style="margin-top:12px"><summary>Gestione prompt: esporta, importa, ripristina</summary>
+  <details class="prompt" style="margin-top:12px"><summary data-i18n="ix.pm.summary">Gestione prompt: esporta, importa, ripristina</summary>
     <div class="azioni" style="margin-top:6px">
-      <button class="sec" id="btnEsportaPreset">Esporta i miei prompt (.json)</button>
+      <button class="sec" id="btnEsportaPreset" data-i18n="ix.pm.export">Esporta i miei prompt (.json)</button>
       <input type="file" id="fileImporta" accept=".json,application/json" hidden>
-      <button class="sec" id="btnImportaPreset">Importa prompt…</button>
-      <button class="sec" id="btnResetPrompt">Ricarica i prompt predefiniti nei 3 riquadri</button>
+      <button class="sec" id="btnImportaPreset" data-i18n="ix.pm.import">Importa prompt…</button>
+      <button class="sec" id="btnResetPrompt" data-i18n="ix.pm.reset">Ricarica i prompt predefiniti nei 3 riquadri</button>
     </div>
-    <div class="nota">I prompt salvati restano in questo browser. Esportali per non perderli o per usarli su un altro PC.</div>
+    <div class="nota" data-i18n="ix.pm.note">I prompt salvati restano in questo browser. Esportali per non perderli o per usarli su un altro PC.</div>
   </details>
   <div id="log"></div>
 </main>
 
+<script src="i18n.js"></script>
 <script src="vendor/supabase-2.119.2.js"></script>
 <script src="team.js"></script>
 <script src="vettori.js"></script>
@@ -355,7 +356,8 @@ const RAPPORTI = ["1:1","2:3","3:2","3:4","4:3","4:5","5:4","9:16","16:9","21:9"
 const st = { visi: [], img: null, crop: null, sel: null, base: null, ratio: "3:4", sketch: null, seg: null, res: null, nome: "opera", worker: null };
 
 // ---------- utilità ----------
-function log(msg, cls) { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = new Date().toLocaleTimeString() + "  " + msg; $("log").prepend(d); }
+const tt = (k, p) => I18N.t(k, p), KK = I18N.K, T = (id, k, p) => I18N.set($(id), k, p);
+function log(key, cls, params) { const d = document.createElement("div"), ts = Date.now(); if (cls) d.className = cls; I18N.reg(d, () => new Date(ts).toLocaleTimeString(I18N.locale) + "  " + tt(key, params)); $("log").prepend(d); }
 function salva(k, v) { try { localStorage.setItem("lab_" + k, v); } catch (e) {} }
 function leggi(k) { try { return localStorage.getItem("lab_" + k); } catch (e) { return null; } }
 function caricaImg(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
@@ -380,18 +382,18 @@ function aggiorna() {
 // ---------- originale, ritaglio e formato Gemini ----------
 // dopo la foto: prima lo sketch (passo 2), poi la segmentazione (passo 3)
 function avviaDopoFoto() {
-  mostra("telaSeg", Object.assign(document.createElement("div"), { className: "vuoto", textContent: "In attesa dello sketch (passo 2)…" }));
-  if ($("autoSketch").checked) { log("Genero lo sketch automaticamente…"); generaSketch(); }
-  else log("Ora genera o carica lo sketch (passo 2): la segmentazione partirà subito dopo.");
+  { const v = document.createElement("div"); v.className = "vuoto"; I18N.set(v, "ix.waitSketch"); mostra("telaSeg", v); }
+  if ($("autoSketch").checked) { log("ix.l.autoSketch"); generaSketch(); }
+  else log("ix.l.nextSketch");
 }
 function apriOrig(f) {
-  if (!f || !f.type.startsWith("image/")) return log("Il file non è un'immagine.", "err");
+  if (!f || !f.type.startsWith("image/")) return log("ix.l.notImage", "err");
   st.nome = f.name.replace(/\.[^.]+$/, "");
   const fr = new FileReader();
   fr.onload = async () => {
-    try { st.img = await caricaImg(fr.result); } catch (e) { return log("Formato non leggibile dal browser: usa JPG o PNG.", "err"); }
+    try { st.img = await caricaImg(fr.result); } catch (e) { return log("ix.l.badFormat", "err"); }
     st.crop = null; st.sketch = st.seg = st.res = st.colGemini = null; preparaBase();
-    log(`Caricata ${f.name} (${st.img.width}×${st.img.height}).`); avviaDopoFoto();
+    log("ix.l.loadedImg", null, { name: f.name, w: st.img.width, h: st.img.height }); avviaDopoFoto();
   };
   fr.readAsDataURL(f);
 }
@@ -404,7 +406,7 @@ function preparaBase() {
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(st.img, x, y, w, h, 0, 0, w, h);
   st.base = cv; const vis = canvasDa(cv); vis.id = "cvOrig"; mostra("telaOrig", vis);
   $("selezione").style.display = "none"; st.sel = null; $("btnRitaglia").disabled = true; $("btnAnnullaRit").disabled = !st.crop;
-  $("infoFoto").textContent = `${st.nome} · originale ${st.img.width}×${st.img.height} · ${st.crop ? "ritagliata · " : ""}formato ${st.ratio} (${w}×${h})`;
+  T("infoFoto", "ix.s1.info", { name: st.nome, w: st.img.width, h: st.img.height, crop: st.crop ? KK("ix.s1.cropped") : "", ratio: st.ratio, bw: w, bh: h });
   impostaRitaglio(null);
   st.seg = null; st.segRes = null; st.mappaGemini = null;
   disegnaOverlay(); aggiorna();
@@ -425,9 +427,9 @@ $("btnRitaglia").onclick = () => {
   const [a, b] = st.ratio.split(":").map(Number), r = a / b; let bw = c.w, bh = c.h, bx = c.x, by = c.y;
   if (bw / bh > r) { const nw = Math.round(bh * r); bx += Math.round((bw - nw) / 2); bw = nw; } else { const nh = Math.round(bw / r); by += Math.round((bh - nh) / 2); bh = nh; }
   st.crop = { x: Math.round(bx + st.sel.x * bw), y: Math.round(by + st.sel.y * bh), w: Math.round(st.sel.w * bw), h: Math.round(st.sel.h * bh) };
-  st.sketch = st.seg = st.res = null; preparaBase(); log("Ritaglio applicato."); avviaDopoFoto();
+  st.sketch = st.seg = st.res = null; preparaBase(); log("ix.l.cropApplied"); avviaDopoFoto();
 };
-$("btnAnnullaRit").onclick = () => { st.crop = null; preparaBase(); log("Immagine intera ripristinata."); avviaDopoFoto(); };
+$("btnAnnullaRit").onclick = () => { st.crop = null; preparaBase(); log("ix.l.fullRestored"); avviaDopoFoto(); };
 // cursori del ritaglio (in % dell'immagine attuale) <-> rettangolo sul quadro
 function mostraSelezione() {
   const s = $("selezione"), cv = $("cvOrig"); if (!cv || !st.sel) { s.style.display = "none"; return; }
@@ -447,7 +449,7 @@ function impostaRitaglio(sel, daTrascinamento) {
   $("btnRitaglia").disabled = !(w > 0.03 && h > 0.03) || (x === 0 && y === 0 && w >= 0.999 && h >= 0.999);
 }));
 window.addEventListener("resize", mostraSelezione);
-$("formato").addEventListener("change", () => { salva("formato", $("formato").value); if (!st.img) return; st.sketch = st.seg = st.res = null; preparaBase(); log(`Formato ${$("formato").value === "auto" ? "automatico" : $("formato").value}.`); avviaDopoFoto(); });
+$("formato").addEventListener("change", () => { salva("formato", $("formato").value); if (!st.img) return; st.sketch = st.seg = st.res = null; preparaBase(); log("ix.l.format", null, { v: $("formato").value === "auto" ? KK("ix.l.fmtAuto") : $("formato").value }); avviaDopoFoto(); });
 { const f = leggi("formato"); if (f) $("formato").value = f; }
 
 // ⚡ cornice automatica: bordi uniformi (passepartout) e linee dritte forti vicino ai lati (la cornice)
@@ -483,9 +485,9 @@ function trovaCornice(img) {
 $("btnAutoCornice").onclick = () => {
   if (!st.img) return;
   const c = trovaCornice(st.img);
-  if (!c) return log("Nessuna cornice o bordo da togliere trovato.", "ok");
+  if (!c) return log("ix.l.noFrame", "ok");
   st.crop = c; st.sketch = st.seg = st.res = null; preparaBase();
-  log(`Cornice tolta: ritaglio ${c.w}×${c.h} px (da ${c.x}, ${c.y}).`, "ok"); avviaDopoFoto();
+  log("ix.l.frameRemoved", "ok", { w: c.w, h: c.h, x: c.x, y: c.y }); avviaDopoFoto();
 };
 
 // ---------- Gemini ----------
@@ -509,39 +511,39 @@ async function chiamaGemini(prompt, immagini) {
   for (const t of tent) {
     const r = await fetch(`/api/gemini?model=${encodeURIComponent(model)}&api=${t.api}`, { method: "POST", headers: { "content-type": "application/json", "x-app-password": $("pw").value }, body: JSON.stringify(t.b()) });
     const txt = await r.text(); let d = null; try { d = JSON.parse(txt); } catch (e) {}
-    if (r.status === 401) throw new Error("Password errata");
+    if (r.status === 401) throw new Error(tt("ix.err.wrongPw"));
     if (!r.ok) { ultimo = `[${t.n}] HTTP ${r.status}: ${(d && (d.error?.message || d.error)) || txt.slice(0, 300)}`; log(ultimo, "err"); if (r.status === 400 || r.status === 404) continue; throw new Error(ultimo); }
     const { img, testo } = estraiImmagine(d);
     if (img) { salva("metodoOk", t.n); return "data:" + img.mime + ";base64," + img.data; }
     const bl = JSON.stringify(d).match(/"(blockReason|finishReason|finish_reason|block_reason)"\s*:\s*"([A-Z_]+)"/);
-    throw new Error("Nessuna immagine restituita" + (bl ? ` (${bl[1]}: ${bl[2]} — probabile filtro di sicurezza)` : "") + (testo ? ` — ${testo.slice(0, 300)}` : ""));
+    throw new Error(tt("ix.err.noImage") + (bl ? tt("ix.err.safety", { a: bl[1], b: bl[2] }) : "") + (testo ? ` — ${testo.slice(0, 300)}` : ""));
   }
-  throw new Error(ultimo || "Richiesta non riuscita");
+  throw new Error(ultimo || tt("ix.err.requestFailed"));
 }
 async function passoGemini(telaId, chiave, prompt, immagini, etichetta) {
   lavoro(telaId, true);
   try {
-    log(`${etichetta}: invio a Gemini (${$("modello").value}, ${st.ratio}, ${$("risoluzione").value})…`);
+    log("ix.l.sendG", null, { label: KK(etichetta), model: $("modello").value, ratio: st.ratio, res: $("risoluzione").value });
     const url = await chiamaGemini(prompt, immagini);
-    st[chiave] = await caricaImg(url); mostra(telaId, canvasDa(st[chiave])); log(`${etichetta}: pronto.`, "ok"); return true;
-  } catch (e) { log(`${etichetta} — errore: ${e.message}`, "err"); return false; }
+    st[chiave] = await caricaImg(url); mostra(telaId, canvasDa(st[chiave])); log("ix.l.gReady", "ok", { label: KK(etichetta) }); return true;
+  } catch (e) { log("ix.l.gErr", "err", { label: KK(etichetta), m: e.message }); return false; }
   finally { lavoro(telaId, false); }
 }
 async function generaSketch() {
   const n = Number($("nVarianti").value), b64 = aJpegB64(st.base); lavoro("telaSketch", true); $("varianti").innerHTML = "";
-  log(`Sketch: invio a Gemini ${n > 1 ? n + " richieste in parallelo" : ""} (${$("modello").value}, ${st.ratio}, ${$("risoluzione").value})…`);
+  log("ix.l.sketchSend", null, { par: n > 1 ? KK("ix.l.parallel", { n }) : "", model: $("modello").value, ratio: st.ratio, res: $("risoluzione").value });
   const ris = await Promise.allSettled(Array.from({ length: n }, () => chiamaGemini($("p1").value, [b64])));
   lavoro("telaSketch", false);
-  const ok = []; for (const r of ris) { if (r.status === "fulfilled") ok.push(await caricaImg(r.value)); else log("Sketch — errore: " + r.reason.message, "err"); }
+  const ok = []; for (const r of ris) { if (r.status === "fulfilled") ok.push(await caricaImg(r.value)); else log("ix.l.sketchErr", "err", { m: r.reason.message }); }
   if (!ok.length) return false;
-  log(`Sketch pronti: ${ok.length}${ok.length > 1 ? " — clicca una miniatura per scegliere" : ""}.`, "ok"); st.variantiSketch = ok; mostraVarianti(); await scegliSketch(ok[0]);
+  log("ix.l.sketchesReady", "ok", { n: ok.length, pick: ok.length > 1 ? KK("ix.l.pick") : "" }); st.variantiSketch = ok; mostraVarianti(); await scegliSketch(ok[0]);
   if ($("autoSalva").checked) salvaGalleria(true);
   return true;
 }
 function mostraVarianti() { const box = $("varianti"); box.innerHTML = ""; if (!st.variantiSketch || st.variantiSketch.length < 2) return;
-  st.variantiSketch.forEach((im, i) => { const t = document.createElement("img"); t.src = im.src; t.title = "Variante " + (i + 1); if (im === st.sketch) t.className = "sel";
+  st.variantiSketch.forEach((im, i) => { const t = document.createElement("img"); t.src = im.src; t.title = tt("ix.variant", { n: i + 1 }); if (im === st.sketch) t.className = "sel";
     t.onclick = async () => { await scegliSketch(im); box.querySelectorAll("img").forEach((x) => (x.className = x === t ? "sel" : "")); }; box.appendChild(t); }); }
-async function scegliSketch(im) { const v = st.variantiSketch || []; $("infoSketch").textContent = (v.length > 1 ? `variante ${v.indexOf(im) + 1} di ${v.length} · ` : "") + `${$("modello").selectedOptions[0].text.replace(/ \(.*\)/, "")} · ${$("risoluzione").value} · formato ${st.ratio} · ${im.width}×${im.height}`; st.sketch = im; mostra("telaSketch", canvasDa(im)); st.res = null; disegnaOverlay(); await allineaAuto(); await segmentaLocale(); }
+async function scegliSketch(im) { const v = st.variantiSketch || []; T("infoSketch", "ix.s2.info", { pre: v.length > 1 ? KK("ix.s2.variantOf", { i: v.indexOf(im) + 1, n: v.length }) : "", model: $("modello").selectedOptions[0].text.replace(/ \(.*\)/, ""), res: $("risoluzione").value, ratio: st.ratio, w: im.width, h: im.height }); st.sketch = im; mostra("telaSketch", canvasDa(im)); st.res = null; disegnaOverlay(); await allineaAuto(); await segmentaLocale(); }
 $("btnSketch").onclick = generaSketch;
 $("nVarianti").addEventListener("input", () => salva("nVarianti", $("nVarianti").value));
 // ⚡ sketch migliore: più varianti in parallelo, poi Gemini sceglie la più fedele (riserva: misura locale di corrispondenza)
@@ -554,33 +556,33 @@ function corrispondenza(img) { return new Promise((ok) => { // quanto le linee c
 $("btnAutoSketch").onclick = async () => {
   if (!st.base) return;
   const n = Math.max(3, Number($("nVarianti").value)), b64 = aJpegB64(st.base), t0 = Date.now();
-  lavoro("telaSketch", true); $("caricaSketch").textContent = `Gemini disegna ${n} varianti… (20–60 s)`; $("varianti").innerHTML = "";
-  log(`Sketch migliore: ${n} varianti in parallelo (${$("modello").value}, ${st.ratio}, ${$("risoluzione").value})…`);
+  lavoro("telaSketch", true); T("caricaSketch", "ix.s2.drawingN", { n }); $("varianti").innerHTML = "";
+  log("ix.l.bestSend", null, { n, model: $("modello").value, ratio: st.ratio, res: $("risoluzione").value });
   try {
     const ris = await Promise.allSettled(Array.from({ length: n }, () => chiamaGemini($("p1").value, [b64])));
-    const ok = []; for (const r of ris) { if (r.status === "fulfilled") ok.push(await caricaImg(r.value)); else log("Sketch — errore: " + r.reason.message, "err"); }
+    const ok = []; for (const r of ris) { if (r.status === "fulfilled") ok.push(await caricaImg(r.value)); else log("ix.l.sketchErr", "err", { m: r.reason.message }); }
     if (!ok.length) return;
-    let k = 0, motivo = "unica riuscita";
+    let k = 0, motivo = KK("ix.mot.only");
     if (ok.length > 1) {
-      $("caricaSketch").textContent = "Gemini confronta le varianti con l'originale…";
+      T("caricaSketch", "ix.s2.comparing");
       try {
         const j = await chiamaGeminiTesto(PROMPT_SCEGLI_SKETCH(ok.length), [aJpegB64(st.base, 768), ...ok.map((im) => aJpegB64(canvasDa(im), 768))]);
-        const i = "ABCD".indexOf(String(j.best || "").trim().toUpperCase().charAt(0)); if (i >= 0 && i < ok.length) { k = i; motivo = "scelta da Gemini" + (j.reason ? ": " + j.reason : ""); } else throw new Error("risposta non valida");
+        const i = "ABCD".indexOf(String(j.best || "").trim().toUpperCase().charAt(0)); if (i >= 0 && i < ok.length) { k = i; motivo = KK("ix.mot.gemini", { reason: j.reason ? ": " + j.reason : "" }); } else throw new Error(tt("ix.err.badAnswer"));
       } catch (e) {
-        $("caricaSketch").textContent = "Misuro quale coincide meglio con l'originale…";
-        const q = []; for (const im of ok) q.push(await corrispondenza(im)); k = q.indexOf(Math.max(...q)); motivo = "quella che coincide meglio con l'originale";
+        T("caricaSketch", "ix.s2.measuring");
+        const q = []; for (const im of ok) q.push(await corrispondenza(im)); k = q.indexOf(Math.max(...q)); motivo = KK("ix.mot.measure");
       }
     }
     st.variantiSketch = ok; lavoro("telaSketch", false); mostraVarianti();
-    log(`Sketch migliore: variante ${k + 1} di ${ok.length} — ${motivo} (${Math.round((Date.now() - t0) / 1000)} s). Le altre restano nelle miniature.`, "ok");
+    log("ix.l.bestDone", "ok", { k: k + 1, n: ok.length, motive: motivo, s: Math.round((Date.now() - t0) / 1000) });
     await scegliSketch(ok[k]); $("varianti").querySelectorAll("img").forEach((x, i) => (x.className = i === k ? "sel" : ""));
     if ($("autoSalva").checked) salvaGalleria(true);
-  } finally { lavoro("telaSketch", false); $("caricaSketch").textContent = "Gemini sta disegnando… (20–60 s)"; }
+  } finally { lavoro("telaSketch", false); T("caricaSketch", "ix.s2.drawing"); }
 };
 $("btnSeg").onclick = () => {
   const usa = $("segConSketch").checked && st.sketch;
   const imgs = [aJpegB64(st.base)]; if (usa) imgs.push(aJpegB64(canvasDa(st.sketch)));
-  passoGemini("telaSeg", "seg", $("p2").value + (usa ? P2_GUIDA : ""), imgs, "Segmentata");
+  passoGemini("telaSeg", "seg", $("p2").value + (usa ? P2_GUIDA : ""), imgs, "ix.lbl.seg");
 };
 // ---------- passo 2: segmentazione locale dell'originale (nessun colore cambiato) ----------
 // immagine e linee dello sketch alla risoluzione di lavoro (lato lungo = maxLato)
@@ -611,17 +613,17 @@ function segmentaLocale(opz = {}) { return new Promise((fine) => {
   if (!st.base) return fine(false); if (st.wkSeg) st.wkSeg.terminate(); clearTimeout(tSegPieno);
   const anteprima = !!opz.anteprima, inp = inputSegmentazione(anteprima ? 560 : 1200);
   const pix = new Uint8ClampedArray(inp.rgba);
-  lavoro("telaSeg", !anteprima); $("segInfo").textContent = anteprima ? "Anteprima…" : "Calcolo…";
+  lavoro("telaSeg", !anteprima); T("segInfo", anteprima ? "ix.st.preview" : "ix.st.calc");
   const wk = new Worker("segmenta-worker.js"); st.wkSeg = wk;
-  wk.onmessage = (e) => { const m = e.data; if (m.tipo === "progresso") { $("caricaSeg").textContent = m.msg; return; }
+  wk.onmessage = (e) => { const m = e.data; if (m.tipo === "progresso") { T("caricaSeg", "=w", { m: m.msg }); return; }
     wk.terminate(); st.wkSeg = null; lavoro("telaSeg", false);
-    if (m.tipo === "errore") { log("Segmentazione — errore: " + m.msg, "err"); $("segInfo").textContent = "Errore"; return fine(false); }
+    if (m.tipo === "errore") { log("ix.l.segErr", "err", { m: m.msg }); T("segInfo", "ix.st.error"); return fine(false); }
     st.segPix = pix; st.segRes = m.res; st.segAnteprima = anteprima; disegnaSeg();
-    const r = m.res, info = `${r.nReg.toLocaleString("it")} pezzi · ${r.nFine} colori usati · pezzo minimo ${r.minArea} px${st.visi.length ? ` (viso ${r.minViso} px)` : ""} · ${(r.ms / 1000).toFixed(1)} s`;
-    $("segInfo").textContent = anteprima ? info + " · anteprima, rifinisco…" : info;
+    const r = m.res, info = KK("ix.st.segInfo", { n: I18N.N(r.nReg), colors: r.nFine, min: r.minArea, face: st.visi.length ? KK("ix.st.segFace", { px: r.minViso }) : "", s: (r.ms / 1000).toFixed(1) });
+    T("segInfo", anteprima ? "ix.st.segPreview" : "=k", { info });
     if (anteprima) { tSegPieno = setTimeout(() => segmentaLocale(), 700); return fine(true); }
     if ($("zone4").value === "seg") aggiornaColora();
-    log(`Segmentata: ${info}.`, "ok");
+    log("ix.l.segmented", "ok", { info });
     if (st.sketch) rilevaColori(); fine(true); };
   wk.postMessage(Object.assign({}, inp, parametriSeg()), inp.barriera ? [inp.rgba.buffer, inp.barriera.buffer] : [inp.rgba.buffer]);
 }); }
@@ -688,10 +690,10 @@ $("autoSketch").addEventListener("change", () => salva("autoSketch", $("autoSket
 // ---------- zone viso: lì i pezzi possono essere più piccoli (minimo "nel viso") ----------
 $("segSpessore").addEventListener("change", () => { salva("segSpessore", $("segSpessore").checked); segmentaLocale(); });
 { const v = leggi("segSpessore"); if (v !== null) $("segSpessore").checked = v === "true"; }
-$("btnTogliViso").onclick = () => { st.visi = []; log("Zone viso tolte.", "ok"); segmentaLocale(); };
+$("btnTogliViso").onclick = () => { st.visi = []; log("ix.l.facesCleared", "ok"); segmentaLocale(); };
 $("btnSegnaViso").onclick = () => {
-  const cv = $("telaSeg").querySelector("canvas"); if (!cv || !st.segRes) return log("Prima attendi la segmentazione.", "err");
-  log("Trascina un rettangolo sul viso nel riquadro del passo 3.");
+  const cv = $("telaSeg").querySelector("canvas"); if (!cv || !st.segRes) return log("ix.l.waitSeg", "err");
+  log("ix.l.dragFace");
   const tela = $("telaSeg"), box = document.createElement("div");
   box.style.cssText = "position:absolute;border:2px dashed #ff7a00;background:rgba(255,122,0,.12);pointer-events:none;display:none";
   tela.appendChild(box); cv.style.cursor = "crosshair";
@@ -704,21 +706,21 @@ $("btnSegnaViso").onclick = () => {
   const muovi = (e) => { if (a) disegna(pos(e)); };
   const su = (e) => { if (!a) return; const p = pos(e), f = [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[0], p[0]), Math.max(a[1], p[1])];
     cv.removeEventListener("pointerdown", giu); cv.removeEventListener("pointermove", muovi); cv.removeEventListener("pointerup", su); box.remove(); cv.style.cursor = "";
-    if ((f[2] - f[0]) * (f[3] - f[1]) < 0.0004) return log("Rettangolo troppo piccolo, riprova.", "err");
-    st.visi.push(f); log(`Zona viso aggiunta: lì il pezzo minimo è ${$("segMinViso").value}%.`, "ok"); segmentaLocale(); };
+    if ((f[2] - f[0]) * (f[3] - f[1]) < 0.0004) return log("ix.l.rectSmall", "err");
+    st.visi.push(f); log("ix.l.faceAdded", "ok", { min: $("segMinViso").value }); segmentaLocale(); };
   cv.addEventListener("pointerdown", giu); cv.addEventListener("pointermove", muovi); cv.addEventListener("pointerup", su);
 };
 const PROMPT_VISI = `Find every human face in this image (frontal, profile or partial). Answer ONLY with JSON: {"faces":[[ymin,xmin,ymax,xmax], ...]} with coordinates normalized 0-1000. Each box must include eyes, eyebrows, nose, mouth and chin. If there are no faces answer {"faces":[]}.`;
 $("btnTrovaViso").onclick = async () => {
-  if (!st.base) return log("Prima carica l'opera.", "err");
-  const btn = $("btnTrovaViso"); btn.disabled = true; $("statoPerf").textContent = "Gemini cerca i visi…";
+  if (!st.base) return log("ix.l.loadFirst", "err");
+  const btn = $("btnTrovaViso"); btn.disabled = true; T("statoPerf", "ix.st.findingFaces");
   try {
     const j = await chiamaGeminiTesto(PROMPT_VISI, [aJpegB64(st.base, 1024)]);
     const f = (j.faces || []).filter((b) => Array.isArray(b) && b.length === 4).map(([y0, x0, y1, x1]) => {
       const mx = (x1 - x0) * 0.08, my = (y1 - y0) * 0.08; // un po' di margine
       return [Math.max(0, (x0 - mx) / 1000), Math.max(0, (y0 - my) / 1000), Math.min(1, (x1 + mx) / 1000), Math.min(1, (y1 + my) / 1000)]; });
-    if (!f.length) { $("statoPerf").textContent = "Gemini non ha trovato visi: puoi segnarlo a mano."; return; }
-    st.visi = f; $("statoPerf").textContent = `✓ ${f.length === 1 ? "1 viso trovato" : f.length + " visi trovati"}.`; log(`Gemini ha trovato ${f.length} ${f.length === 1 ? "viso" : "visi"}: lì il pezzo minimo è ${$("segMinViso").value}%.`, "ok");
+    if (!f.length) { T("statoPerf", "ix.st.noFaces"); return; }
+    st.visi = f; T("statoPerf", "ix.st.faces", { n: f.length }); log("ix.l.facesFound", "ok", { n: f.length, min: $("segMinViso").value });
     await segmentaLocale();
   } catch (e) { $("statoPerf").innerHTML = '<span class="err">✕ ' + e.message.replace(/</g, "&lt;").slice(0, 200) + "</span>"; }
   finally { btn.disabled = false; }
@@ -746,34 +748,34 @@ function anteprimaCandidato(t) {
   return c;
 }
 $("btnAutoSeg").onclick = async () => {
-  if (!st.base) return log("Prima carica l'opera.", "err");
+  if (!st.base) return log("ix.l.loadFirst", "err");
   const btn = $("btnAutoSeg"); btn.disabled = true; if (st.wkSeg) { st.wkSeg.terminate(); st.wkSeg = null; } clearTimeout(tSegPieno);
-  lavoro("telaSeg", true); $("caricaSeg").textContent = "Cerco le impostazioni migliori…"; $("statoPerf").textContent = "";
+  lavoro("telaSeg", true); T("caricaSeg", "ix.st.seeking"); T("statoPerf");
   try {
     const inp = inputSegmentazione(480);
     const r = await new Promise((ok, ko) => { const wk = new Worker("segmenta-worker.js");
-      wk.onmessage = (e) => { const m = e.data; if (m.tipo === "progresso") { $("caricaSeg").textContent = m.msg; return; } wk.terminate(); m.tipo === "auto" ? ok(m.r) : ko(new Error(m.msg)); };
+      wk.onmessage = (e) => { const m = e.data; if (m.tipo === "progresso") { T("caricaSeg", "=w", { m: m.msg }); return; } wk.terminate(); m.tipo === "auto" ? ok(m.r) : ko(new Error(m.msg)); };
       wk.onerror = (e) => { wk.terminate(); ko(new Error(e.message)); };
       wk.postMessage(Object.assign({ tipo: "auto" }, inp, parametriSeg())); });
-    let scelta = r.top[0], motivo = "la più fedele all'originale tra " + r.prove + " prove";
+    let scelta = r.top[0], motivo = KK("ix.mot.fidel", { n: r.prove });
     if ($("pw").value && r.top.length > 1) {
-      $("caricaSeg").textContent = "Gemini confronta le 3 migliori…";
+      T("caricaSeg", "ix.st.comparing3");
       try {
         const j = await chiamaGeminiTesto(PROMPT_SCEGLI, [aJpegB64(st.base, 768), ...r.top.map((t) => aJpegB64(anteprimaCandidato(t), 768))]);
         const k = "ABC".indexOf(String(j.best || "").trim().toUpperCase().charAt(0));
-        if (k >= 0 && r.top[k]) { scelta = r.top[k]; motivo = "scelta da Gemini tra le 3 più fedeli" + (j.reason ? ": " + j.reason : ""); }
-      } catch (e) { log("Gemini non ha risposto, uso la misura di fedeltà: " + e.message, "err"); }
+        if (k >= 0 && r.top[k]) { scelta = r.top[k]; motivo = KK("ix.mot.gemini3", { reason: j.reason ? ": " + j.reason : "" }); }
+      } catch (e) { log("ix.l.gNoReplyFid", "err", { m: e.message }); }
     }
     const metti = (id, v) => { $(id).value = v; $(id + "Out").textContent = $(id).value; salva(id, $(id).value); };
     metti("segK", scelta.K); metti("segKd", scelta.Kd); metti("segSmooth", scelta.smooth); if (st.sketch) metti("segSegui", scelta.seguire);
-    $("statoPerf").textContent = `⚡ Colori ${scelta.K}, dettaglio ${scelta.Kd}, morbidezza ${scelta.smooth}${st.sketch ? `, segui sketch ${scelta.seguire}` : ""} — ${motivo} (${(r.ms / 1000).toFixed(0)} s).`;
-    log("Impostazioni automatiche: " + $("statoPerf").textContent.slice(2), "ok");
-  } catch (e) { log("Impostazioni automatiche — errore: " + e.message, "err"); }
+    const pp = { K: scelta.K, Kd: scelta.Kd, sm: scelta.smooth, follow: st.sketch ? KK("ix.st.autoFollow", { v: scelta.seguire }) : "", motive: motivo, s: (r.ms / 1000).toFixed(0) };
+    T("statoPerf", "ix.st.auto", pp); log("ix.l.autoSet", "ok", pp);
+  } catch (e) { log("ix.l.autoErr", "err", { m: e.message }); }
   finally { lavoro("telaSeg", false); btn.disabled = false; }
   await segmentaLocale();
 };
 const CONSIGLIATI = { segK: 120, segKd: 60, segMinPct: 0.07, segMinViso: 0.02, segSmooth: 1, segSegui: 60 };
-$("btnConsigliati").onclick = () => { for (const [k, v] of Object.entries(CONSIGLIATI)) { $(k).value = v; $(k + "Out").textContent = v; salva(k, v); } $("statoPerf").textContent = "Valori consigliati ripristinati."; segmentaLocale(); };
+$("btnConsigliati").onclick = () => { for (const [k, v] of Object.entries(CONSIGLIATI)) { $(k).value = v; $(k + "Out").textContent = v; salva(k, v); } T("statoPerf", "ix.st.defaultsRestored"); segmentaLocale(); };
 ["segVista", "segBordi"].forEach((id) => $(id).addEventListener("input", () => { if (st.segRes) { disegnaSeg(); if (st.res && $("fonte").value === "seg") rilevaColori(); } }));
 ["segK", "segKd", "segMinPct", "segMinViso", "segSmooth", "segSegui"].forEach((id) => { const v = leggi(id); if (v) $(id).value = v; $(id + "Out").textContent = $(id).value; });
 
@@ -786,20 +788,20 @@ async function chiamaGeminiTesto(prompt, immagini) {
       : { contents: [{ role: "user", parts: [{ text: prompt }, ...immagini.map((d) => ({ inline_data: { mime_type: "image/jpeg", data: d } }))] }], generationConfig: { responseMimeType: "application/json" } };
     const r = await fetch(`/api/gemini?model=${encodeURIComponent(model)}&api=${api}`, { method: "POST", headers: { "content-type": "application/json", "x-app-password": $("pw").value }, body: JSON.stringify(body) });
     const txt = await r.text(); let d = null; try { d = JSON.parse(txt); } catch (e) {}
-    if (r.status === 401) throw new Error("Password errata");
+    if (r.status === 401) throw new Error(tt("ix.err.wrongPw"));
     if (!r.ok) { ultimo = `[${model} / ${api}] HTTP ${r.status}: ${(d && (d.error?.message || d.error)) || txt.slice(0, 200)}`; continue; }
     const t = estraiImmagine(d).testo; const m = t && t.match(/\{[\s\S]*\}/);
-    if (m) { try { const j = JSON.parse(m[0]); salva("modelloTestoOk", model); return j; } catch (e) { ultimo = "risposta non in formato JSON"; } } else ultimo = "risposta vuota";
+    if (m) { try { const j = JSON.parse(m[0]); salva("modelloTestoOk", model); return j; } catch (e) { ultimo = tt("ix.err.notJson"); } } else ultimo = tt("ix.err.empty");
   }
-  throw new Error(ultimo || "nessun modello di testo disponibile");
+  throw new Error(ultimo || tt("ix.err.noTextModel"));
 }
 const PROMPT_CONSULENTE = (stato) => `You are an expert in paint-by-numbers and coloring-book design. Image 1 is the original artwork. Image 2 is the current automatic segmentation (each piece filled with the dominant real color of the original; the colors are never changed). ${stato.sketch ? "Image 3 is the line drawing (sketch) that the pieces can follow." : ""}
 Top priority: the result must look as close as possible to the original (realistic), never blotchy or posterized. Goal: pieces that follow the natural shapes of the artwork, faithful to the original; more and smaller pieces on faces, eyes, lips and hands; fewer and larger pieces in uniform areas like sky and background; no messy tiny fragments; a palette that is comfortable to color.
 Current settings: colors=${stato.K} (2-500, number of real colors), detail=${stato.Kd} (2-120, number of base shapes), smoothing=${stato.smooth} (0-4), follow_sketch=${stato.segui} (0-100). Result: ${stato.pezzi} pieces, ${stato.colori} colors.
 Look at image 2 critically compared with image 1 and suggest improved settings. Answer ONLY with JSON: {"colors":int,"detail":int,"smoothing":int,"follow_sketch":int,"reason":"one short sentence in Italian"}`;
 async function perfezionaConGemini() {
-  if (!st.base || !st.segRes) return log("Prima carica l'opera e attendi la segmentazione.", "err");
-  const btn = $("btnPerfeziona"); btn.disabled = true; $("statoPerf").textContent = "Gemini sta analizzando…";
+  if (!st.base || !st.segRes) return log("ix.l.loadAndWait", "err");
+  const btn = $("btnPerfeziona"); btn.disabled = true; T("statoPerf", "ix.st.analyzing");
   try {
     if ($("perfContorni").checked) { await mappaContorniGemini(); }
     const r = st.segRes, stato = { sketch: !!st.sketch, K: $("segK").value, Kd: $("segKd").value, min: $("segMinPct").value, smooth: $("segSmooth").value, segui: $("segSegui").value, w: r.w, h: r.h, pezzi: r.nReg, colori: r.kFine };
@@ -808,15 +810,15 @@ async function perfezionaConGemini() {
     const metti = (id, v, a, b) => { if (v == null || isNaN(v)) return; v = Math.round(Math.max(a, Math.min(b, Number(v)))); $(id).value = v; $(id + "Out").textContent = v; salva(id, v); };
     // limiti che mantengono il risultato fedele all'originale
     metti("segK", j.colors, 24, 300); metti("segKd", j.detail, 20, 110); metti("segSmooth", j.smoothing, 0, 2); metti("segSegui", j.follow_sketch, 20, 95);
-    $("statoPerf").textContent = "✓ " + (j.reason || "impostazioni aggiornate"); log(`Gemini consiglia: colori ${$("segK").value}, dettaglio ${$("segKd").value}, morbidezza ${$("segSmooth").value}, segui sketch ${$("segSegui").value}. ${j.reason || ""}`, "ok");
+    T("statoPerf", "ix.st.okReason", { r: j.reason || KK("ix.st.updated") }); log("ix.l.advises", "ok", { K: $("segK").value, Kd: $("segKd").value, sm: $("segSmooth").value, f: $("segSegui").value, r: j.reason || "" });
     await segmentaLocale();
-  } catch (e) { $("statoPerf").innerHTML = '<span class="err">✕ Gemini non ha risposto: ' + e.message.replace(/</g, "&lt;").slice(0, 220) + "</span>"; log("Perfeziona con Gemini — errore: " + e.message, "err"); }
+  } catch (e) { $("statoPerf").innerHTML = '<span class="err">✕ ' + tt("ix.st.gNoReply") + " " + e.message.replace(/</g, "&lt;").slice(0, 220) + "</span>"; log("ix.l.adviceErr", "err", { m: e.message }); }
   finally { btn.disabled = false; }
 }
 // mappa delle forme disegnata da Gemini: ne uso SOLO i confini (allineati all'originale) come linee guida per i pezzi
 const PROMPT_MAPPA = `Transform image 1 into a clean region map for a paint-by-numbers kit: divide it into flat-color regions that follow the natural shapes (face planes, eyes, lips, hair locks, clothing folds, sky and landscape areas), with thin continuous black outlines around every region. Keep everything else exactly the same: identical framing, scale and position of every element, so the map overlays the original precisely. Flat colors, no gradients, no text, no border.`;
 async function mappaContorniGemini() {
-  $("statoPerf").textContent = "Gemini disegna la mappa dei contorni…";
+  T("statoPerf", "ix.st.drawingMap");
   const url = await chiamaGemini(PROMPT_MAPPA, [aJpegB64(st.base)]); const im = await caricaImg(url);
   // confini = linee scure + salti di colore
   const W = Math.min(1600, im.width), H = Math.round(im.height * W / im.width), d = canvasDa(im, W, H).getContext("2d").getImageData(0, 0, W, H).data;
@@ -830,19 +832,19 @@ async function mappaContorniGemini() {
   const al = await new Promise((fine) => { const sk = canvasDa(c, W, H).getContext("2d").getImageData(0, 0, W, H).data, orig = canvasDa(st.base, W, H).getContext("2d").getImageData(0, 0, W, H).data, wk = new Worker("colora-worker.js");
     wk.onmessage = (e) => { if (e.data.tipo === "progresso") return; wk.terminate(); fine(e.data.tipo === "allineato" ? e.data.res : null); }; wk.postMessage({ azione: "allinea", sk, orig, W, H }, [sk.buffer, orig.buffer]); });
   st.mappaGemini = { img: c, sc: al && al.qualita > al.qualitaIniziale + 0.005 ? al.scala : 1, dx: al && al.qualita > al.qualitaIniziale + 0.005 ? al.dx : 0, dy: al && al.qualita > al.qualitaIniziale + 0.005 ? al.dy : 0 };
-  log("Mappa dei contorni di Gemini pronta: i suoi confini guidano i pezzi (colori sempre dall'originale).", "ok");
+  log("ix.l.mapReady", "ok");
 }
 $("btnPerfeziona").onclick = perfezionaConGemini;
-$("btnTogliMappa").onclick = () => { st.mappaGemini = null; log("Contorni di Gemini rimossi."); segmentaLocale(); };
+$("btnTogliMappa").onclick = () => { st.mappaGemini = null; log("ix.l.mapRemoved"); segmentaLocale(); };
 
 $("btnColGemini").onclick = async () => {
-  if (await passoGemini("telaCol", "colGemini", $("p3").value, [aJpegB64(canvasDa(st.sketch)), aJpegB64(st.base)], "Colorazione Gemini")) { st.cvCol = $("telaCol").querySelector("canvas"); aggiorna(); }
+  if (await passoGemini("telaCol", "colGemini", $("p3").value, [aJpegB64(canvasDa(st.sketch)), aJpegB64(st.base)], "ix.lbl.col")) { st.cvCol = $("telaCol").querySelector("canvas"); aggiorna(); }
 };
 
 // caricamento manuale di sketch / segmentata (es. fatti nell'app Gemini)
 function caricaManuale(inputId, chiave, telaId) {
   $(inputId).onchange = (e) => { const f = e.target.files[0]; if (!f) return; const fr = new FileReader();
-    fr.onload = async () => { st[chiave] = await caricaImg(fr.result); mostra(telaId, canvasDa(st[chiave])); if (chiave === "sketch") { st.variantiSketch = null; mostraVarianti(); st.res = null; disegnaOverlay(); allineaAuto().then(() => segmentaLocale()); } log(`Caricato ${f.name} come ${chiave}.`, "ok"); aggiorna(); };
+    fr.onload = async () => { st[chiave] = await caricaImg(fr.result); mostra(telaId, canvasDa(st[chiave])); if (chiave === "sketch") { st.variantiSketch = null; mostraVarianti(); st.res = null; disegnaOverlay(); allineaAuto().then(() => segmentaLocale()); } log("ix.l.uploadedAs", "ok", { name: f.name, as: KK(chiave === "sketch" ? "ix.as.sketch" : "ix.as.seg") }); aggiorna(); };
     fr.readAsDataURL(f); e.target.value = ""; };
 }
 caricaManuale("fileSketch", "sketch", "telaSketch"); caricaManuale("fileSeg", "seg", "telaSeg");
@@ -883,12 +885,12 @@ function rilevaColori() { return new Promise((fine) => {
   lavoro("telaCol", true);
   const wk = new Worker("colora-worker.js"); st.worker = wk;
   wk.onmessage = (e) => { const m = e.data;
-    if (m.tipo === "progresso") $("caricaCol").textContent = m.msg;
+    if (m.tipo === "progresso") T("caricaCol", "=w", { m: m.msg });
     else { wk.terminate(); st.worker = null; lavoro("telaCol", false);
-      if (m.tipo === "errore") { log("Colori — errore: " + m.msg, "err"); return fine(false); }
+      if (m.tipo === "errore") { log("ix.l.colorsErr", "err", { m: m.msg }); return fine(false); }
       st.res = m.res; st.res.matite = st.matiteUsate; st.colGemini = null; disegnaRisultati();
-      $("statoColori").textContent = `✓ ${m.res.palette.length} colori rilevati in ${m.res.R} zone dello sketch — vai al passo 4.`; aggiornaColora();
-      log(`Colori rilevati: ${m.res.R} zone, ${m.res.palette.length} colori${m.res.nPonti ? `, ${m.res.nPonti} linee aperte collegate` : ""} (${(m.res.ms / 1000).toFixed(1)} s).`, "ok"); fine(true); } };
+      T("statoColori", "ix.st.detected", { n: m.res.palette.length, R: m.res.R }); aggiornaColora();
+      log("ix.l.detected", "ok", { R: m.res.R, n: m.res.palette.length, bridges: m.res.nPonti ? KK("ix.l.bridges", { n: m.res.nPonti }) : "", s: (m.res.ms / 1000).toFixed(1) }); fine(true); } };
   wk.postMessage({ sk, src, W, H, soglia: Number($("soglia").value), chiusura: Number($("chiusura").value), minArea: Number($("minArea").value), K: Number($("kNum").value), toni: Number($("toni").value), gap: Number($("gap").value), matite: (st.matiteUsate = matiteAttive()) ? st.matiteUsate.map((c) => hexRgb(c.hex)) : null }, [sk.buffer, src.buffer]);
 }); }
 function disegnaColorata() {
@@ -922,8 +924,8 @@ function disegnaNumerata() {
 function nomeMatita(i) { const r = st.res; return r && r.matite && r.matitaIdx && r.matitaIdx.length ? r.matite[r.matitaIdx[i]] : null; }
 function disegnaLegenda() {
   const r = st.res, box = $("colori"), tot = r.counts.reduce((a, b) => a + b, 0); box.innerHTML = "";
-  r.palette.forEach((c, i) => { const el = document.createElement("div"); el.className = "col"; el.title = (100 * r.counts[i] / tot).toFixed(1) + "% dell'immagine"; const mt = nomeMatita(i); el.innerHTML = `<b>${i + 1}</b><i style="background:${hex(c)}"></i><span>${mt ? `${mt.cod}<small>${mt.nome}</small>` : hex(c)}</span>`; box.appendChild(el); });
-  $("infoLeg").textContent = `— ${r.palette.length} colori, ${r.R} zone`;
+  r.palette.forEach((c, i) => { const el = document.createElement("div"); el.className = "col"; el.title = tt("ix.leg.pct", { p: (100 * r.counts[i] / tot).toFixed(1) }); const mt = nomeMatita(i); el.innerHTML = `<b>${i + 1}</b><i style="background:${hex(c)}"></i><span>${mt ? `${mt.cod}<small>${mt.nome}</small>` : hex(c)}</span>`; box.appendChild(el); });
+  T("infoLeg", "ix.leg.info", { n: r.palette.length, R: r.R });
 }
 function disegnaRisultati() { if (!st.res) return; st.cvCol = disegnaColorata(); mostra("telaCol", st.cvCol); st.cvNum = disegnaNumerata(); mostra("telaNum", st.cvNum); disegnaLegenda(); aggiorna(); }
 $("btnColori").onclick = rilevaColori;
@@ -939,7 +941,7 @@ function etichette() { ["soglia", "chiusura", "minArea", "toni", "gap"].forEach(
 
 // ---------- download / stampa ----------
 function scarica(cv, nome) { cv.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, "image/png"); }
-function stampa(html, orient) { const w = window.open("", "_blank"); if (!w) return log("Il browser ha bloccato la finestra di stampa: consenti i popup.", "err");
+function stampa(html, orient) { const w = window.open("", "_blank"); if (!w) return log("ix.l.popup", "err");
   w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${st.nome}</title><style>@page{size:A4 ${orient};margin:8mm}html,body{margin:0}body{font-family:system-ui,sans-serif}
   .pag{height:100vh;display:flex;align-items:center;justify-content:center}.pag img{max-width:100%;max-height:100vh;object-fit:contain}
   .leg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px 10px;font-size:10px}.leg div{display:flex;align-items:center;gap:5px}.leg b{min-width:22px;text-align:right}
@@ -951,21 +953,21 @@ $("dlSeg").onclick = () => scarica(canvasDa(st.seg), st.nome + "_segmentata.png"
 $("dlCol").onclick = () => scarica(st.cvCol, st.nome + "_colorata.png");
 $("dlNum").onclick = () => scarica(st.cvNum, st.nome + "_da_colorare.png");
 $("prCol").onclick = () => stampaImg(st.cvCol); $("prNum").onclick = () => stampaImg(st.cvNum);
-$("prLeg").onclick = () => { const r = st.res; stampa(`<h3>${st.nome} — legenda colori (${r.palette.length})</h3><div class="leg">${r.palette.map((c, i) => { const m = nomeMatita(i); return `<div><b>${i + 1}</b><i style="background:${hex(c)}"></i>${m ? m.cod + " " + m.nome : hex(c)}</div>`; }).join("")}</div>`, "portrait"); };
+$("prLeg").onclick = () => { const r = st.res; stampa(`<h3>${st.nome} — ${tt("ix.leg.printTitle", { n: r.palette.length })}</h3><div class="leg">${r.palette.map((c, i) => { const m = nomeMatita(i); return `<div><b>${i + 1}</b><i style="background:${hex(c)}"></i>${m ? m.cod + " " + m.nome : hex(c)}</div>`; }).join("")}</div>`, "portrait"); };
 
 // ---------- allineamento automatico ----------
 function allineaAuto() { return new Promise((fine) => {
   if (!st.base || !st.sketch) return fine(false);
   const { W, H } = dimLavoro(); const sk = canvasDa(st.sketch, W, H).getContext("2d").getImageData(0, 0, W, H).data;
   const src = $("fonte").value === "seg" && st.seg ? st.seg : st.base; const orig = canvasDa(src, W, H).getContext("2d").getImageData(0, 0, W, H).data;
-  $("statoAllinea").textContent = "allineamento in corso…";
+  T("statoAllinea", "ix.st.aligning");
   const wk = new Worker("colora-worker.js");
   wk.onmessage = (e) => { const m = e.data; if (m.tipo === "progresso") return; wk.terminate();
-    if (m.tipo !== "allineato") { $("statoAllinea").textContent = ""; log("Allineamento non riuscito: " + (m.msg || ""), "err"); return fine(false); }
-    const a = m.res; if (a.qualita <= a.qualitaIniziale + 0.005) { $("dx").value = 0; $("dy").value = 0; $("sc").value = 100; disegnaOverlay(); $("statoAllinea").textContent = "già allineato ✓"; return fine(true); }
+    if (m.tipo !== "allineato") { T("statoAllinea"); log("ix.l.alignFail", "err", { m: m.msg || "" }); return fine(false); }
+    const a = m.res; if (a.qualita <= a.qualitaIniziale + 0.005) { $("dx").value = 0; $("dy").value = 0; $("sc").value = 100; disegnaOverlay(); T("statoAllinea", "ix.st.alreadyAligned"); return fine(true); }
     $("sc").value = Math.max(90, Math.min(110, Math.round(a.scala * 200) / 2)); $("dx").value = Math.max(-60, Math.min(60, Math.round(a.dx * 1000))); $("dy").value = Math.max(-60, Math.min(60, Math.round(a.dy * 1000)));
     disegnaOverlay(); const gu = Math.round(100 * (a.qualita - a.qualitaIniziale) / Math.max(0.01, Math.abs(a.qualitaIniziale)));
-    $("statoAllinea").textContent = `corretto ✓ (corrispondenza +${gu}%)`; log(`Allineamento automatico: scala ${(a.scala * 100).toFixed(1)}%, spostamento ${(a.dx * 100).toFixed(1)}% / ${(a.dy * 100).toFixed(1)}%.`, "ok"); fine(true); };
+    T("statoAllinea", "ix.st.aligned", { gu }); log("ix.l.aligned", "ok", { sc: (a.scala * 100).toFixed(1), dx: (a.dx * 100).toFixed(1), dy: (a.dy * 100).toFixed(1) }); fine(true); };
   wk.postMessage({ azione: "allinea", sk, orig, W, H }, [sk.buffer, orig.buffer]);
 }); }
 $("btnAllinea").onclick = async () => { await allineaAuto(); segmentaLocale(); };
@@ -974,9 +976,9 @@ $("btnAllinea").onclick = async () => { await allineaAuto(); segmentaLocale(); }
 function disegnaMia() {
   const m = leggiJSON("mia", { marca: "faber120", sel: [] }); $("miaMarca").value = m.marca; const cat = MATITE[m.marca];
   $("miaLista").innerHTML = cat.colori.map((c) => `<label><input type="checkbox" value="${c.cod}" ${m.sel.includes(c.cod) ? "checked" : ""}><i style="background:#${c.hex}"></i>${c.cod} ${c.nome}</label>`).join("");
-  $("miaConta").textContent = `${m.sel.length} matite scelte`;
+  T("miaConta", "ix.box.count", { n: m.sel.length });
 }
-function salvaMia() { const sel = [...$("miaLista").querySelectorAll("input:checked")].map((x) => x.value); salvaJSON("mia", { marca: $("miaMarca").value, sel }); $("miaConta").textContent = `${sel.length} matite scelte`; if ($("tavolozza").value === "mia") ricalcola(); }
+function salvaMia() { const sel = [...$("miaLista").querySelectorAll("input:checked")].map((x) => x.value); salvaJSON("mia", { marca: $("miaMarca").value, sel }); T("miaConta", "ix.box.count", { n: sel.length }); if ($("tavolozza").value === "mia") ricalcola(); }
 $("miaLista").addEventListener("change", salvaMia);
 $("miaMarca").onchange = () => { salvaJSON("mia", { marca: $("miaMarca").value, sel: [] }); disegnaMia(); };
 $("miaTutte").onclick = () => { $("miaLista").querySelectorAll("input").forEach((x) => (x.checked = true)); salvaMia(); };
@@ -1022,13 +1024,13 @@ function creaSVG(tipo) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">\n<title>${st.nome} — ${tipo === "colorata" ? "colorata" : "da colorare"}</title>\n<rect width="${W}" height="${H}" fill="#fff"/>\n<g id="zone">\n${parti.join("\n")}\n</g>\n<path id="linee" fill="#111" d="${dLinee}"/>\n<g id="numeri" fill="#777" font-family="Arial, sans-serif" text-anchor="middle" dominant-baseline="central">${testi.join("")}</g>\n</svg>`;
 }
 function scaricaBlob(blob, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
-$("dlSvg").onclick = () => { log("Creo l'SVG…"); setTimeout(() => { const t = creaSVG("da_colorare"); scaricaBlob(new Blob([t], { type: "image/svg+xml" }), st.nome + "_da_colorare.svg"); log(`SVG creato (${(t.length / 1048576).toFixed(1)} MB).`, "ok"); }, 30); };
+$("dlSvg").onclick = () => { log("ix.l.svgMaking"); setTimeout(() => { const t = creaSVG("da_colorare"); scaricaBlob(new Blob([t], { type: "image/svg+xml" }), st.nome + "_da_colorare.svg"); log("ix.l.svgDone", "ok", { mb: (t.length / 1048576).toFixed(1) }); }, 30); };
 
 // ---------- PDF A4 (pagina da colorare, legenda, riferimento a colori) ----------
 function canvasLegenda() {
   const r = st.res, W = 1240, H = 1754, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
-  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.fillStyle = "#111"; g.font = "bold 34px Georgia, serif"; g.fillText(st.nome + " — legenda colori", 70, 100);
-  g.font = "18px Arial, sans-serif"; g.fillStyle = "#666"; g.fillText(`${r.palette.length} colori · ${r.R} zone${r.matite ? " · " + $("tavolozza").selectedOptions[0].text : ""}`, 70, 132);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.fillStyle = "#111"; g.font = "bold 34px Georgia, serif"; g.fillText(st.nome + " — " + tt("ix.leg.pdfTitle"), 70, 100);
+  g.font = "18px Arial, sans-serif"; g.fillStyle = "#666"; g.fillText(tt("ix.leg.pdfInfo", { n: r.palette.length, R: r.R }) + (r.matite ? " · " + $("tavolozza").selectedOptions[0].text : ""), 70, 132);
   const col = r.palette.length > 60 ? 3 : 2, cw = (W - 140) / col, rh = Math.min(48, (H - 200) / Math.ceil(r.palette.length / col));
   r.palette.forEach((p, i) => { const x = 70 + (i % col) * cw, y = 170 + Math.floor(i / col) * rh, m = nomeMatita(i);
     g.fillStyle = hex(p); g.fillRect(x + 50, y, rh * 0.8, rh * 0.8); g.strokeStyle = "#999"; g.strokeRect(x + 50, y, rh * 0.8, rh * 0.8);
@@ -1057,7 +1059,7 @@ async function creaPDF(pagine) { // ogni canvas diventa una pagina A4 (immagine 
   return new Blob(parti, { type: "application/pdf" });
 }
 async function pdfOpera() { return creaPDF([st.cvNum || disegnaNumerata(), canvasLegenda(), st.cvCol || disegnaColorata()]); }
-$("dlPdf").onclick = async () => { log("Creo il PDF…"); const b = await pdfOpera(); scaricaBlob(b, st.nome + ".pdf"); log(`PDF creato: 3 pagine A4 (${(b.size / 1048576).toFixed(1)} MB).`, "ok"); };
+$("dlPdf").onclick = async () => { log("ix.l.pdfMaking"); const b = await pdfOpera(); scaricaBlob(b, st.nome + ".pdf"); log("ix.l.pdfDone", "ok", { mb: (b.size / 1048576).toFixed(1) }); };
 
 // ---------- galleria (IndexedDB) ----------
 function db() { return new Promise((ok, ko) => { const r = indexedDB.open("arte-da-colorare", 2); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains("opere")) d.createObjectStore("opere", { keyPath: "id" }); if (!d.objectStoreNames.contains("app")) d.createObjectStore("app", { keyPath: "id" }); }; r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); }
@@ -1071,14 +1073,14 @@ async function salvaGalleria(silenzioso) {
   const rec = { id: st.idOpera, nome: st.nome, data: Date.now(), ratio: st.ratio, mini: th.toDataURL("image/jpeg", 0.8),
     base: await blobDi(st.base, "image/jpeg", 0.93), sketch: st.sketch ? await blobDi(canvasDa(st.sketch)) : null, seg: st.seg ? await blobDi(canvasDa(st.seg)) : null,
     impostazioni: Object.fromEntries(IMPOST.map((id) => [id, $(id).value])), prompt: { p1: $("p1").value, p2: $("p2").value, p3: $("p3").value } };
-  try { await dbOp("readwrite", (s) => s.put(rec)); if (!silenzioso) log(`"${st.nome}" salvata in galleria.`, "ok"); disegnaGalleria(); } catch (e) { log("Salvataggio in galleria non riuscito: " + e.message, "err"); }
+  try { await dbOp("readwrite", (s) => s.put(rec)); if (!silenzioso) log("ix.l.galSaved", "ok", { name: st.nome }); disegnaGalleria(); } catch (e) { log("ix.l.galSaveErr", "err", { m: e.message }); }
 }
 async function disegnaGalleria() {
   let lista = []; try { lista = (await dbOp("readonly", (s) => s.getAll())) || []; } catch (e) {}
   lista.sort((a, b) => b.data - a.data);
-  $("galleria").innerHTML = lista.length ? "" : '<div class="nota">Nessuna opera salvata.</div>';
+  $("galleria").innerHTML = lista.length ? "" : '<div class="nota" data-i18n="ix.gal.none">' + tt("ix.gal.none") + "</div>";
   for (const o of lista) { const f = document.createElement("figure");
-    f.innerHTML = `<img src="${o.mini}" title="Apri"><div><b></b><br>${new Date(o.data).toLocaleString("it")}${o.sketch ? "" : " · senza sketch"}</div><div class="azioni"><button class="sec" data-a="apri">Apri</button><button class="sec" data-a="del">Elimina</button></div>`;
+    f.innerHTML = `<img src="${o.mini}" title="${tt("ix.gal.open")}"><div><b></b><br>${new Date(o.data).toLocaleString(I18N.locale)}${o.sketch ? "" : " · " + tt("ix.gal.noSketch")}</div><div class="azioni"><button class="sec" data-a="apri">${tt("ix.gal.open")}</button><button class="sec" data-a="del">${tt("ix.gal.delete")}</button></div>`;
     f.querySelector("b").textContent = o.nome;
     f.querySelector("img").onclick = () => apriDaGalleria(o.id); f.querySelector("[data-a=apri]").onclick = () => apriDaGalleria(o.id);
     f.querySelector("[data-a=del]").onclick = async () => { await dbOp("readwrite", (s) => s.delete(o.id)); disegnaGalleria(); };
@@ -1092,7 +1094,7 @@ async function apriDaGalleria(id) {
   st.sketch = await imgDaBlob(o.sketch); st.seg = await imgDaBlob(o.seg);
   if (st.sketch) mostra("telaSketch", canvasDa(st.sketch)); if (st.seg) mostra("telaSeg", canvasDa(st.seg));
   for (const [k, v] of Object.entries(o.impostazioni || {})) if ($(k)) $(k).value = v; $("kRange").value = $("kNum").value; etichette(); disegnaOverlay();
-  log(`Aperta "${o.nome}" dalla galleria.`, "ok"); await segmentaLocale(); window.scrollTo({ top: 0, behavior: "smooth" });
+  log("ix.l.galOpened", "ok", { name: o.nome }); await segmentaLocale(); window.scrollTo({ top: 0, behavior: "smooth" });
 }
 $("btnSalvaGal").onclick = () => salvaGalleria(false);
 
@@ -1104,13 +1106,13 @@ $("fileSerie").onchange = async (e) => {
   const files = [...e.target.files]; e.target.value = ""; if (!files.length) return;
   const nv = $("nVarianti").value; $("nVarianti").value = "1"; let fatte = 0;
   for (let i = 0; i < files.length; i++) {
-    $("statoSerie").textContent = `opera ${i + 1} di ${files.length}: ${files[i].name}`; log(`Serie ${i + 1}/${files.length}: ${files[i].name}`);
-    if (!(await caricaFileOriginale(files[i]))) { log("Formato non leggibile, salto.", "err"); continue; }
-    if (!(await generaSketch())) { log("Sketch non riuscito, salto.", "err"); continue; }
+    T("statoSerie", "ix.st.series", { i: i + 1, n: files.length, name: files[i].name }); log("ix.l.series", null, { i: i + 1, n: files.length, name: files[i].name });
+    if (!(await caricaFileOriginale(files[i]))) { log("ix.l.skipFormat", "err"); continue; }
+    if (!(await generaSketch())) { log("ix.l.skipSketch", "err"); continue; }
     if (!(await rilevaColori())) continue;
     await salvaGalleria(true); if ($("serieZip").checked) await scaricaPacchetto(); fatte++;
   }
-  $("nVarianti").value = nv; $("statoSerie").textContent = `serie completata: ${fatte} di ${files.length} opere`; log(`Serie completata: ${fatte}/${files.length}.`, "ok");
+  $("nVarianti").value = nv; T("statoSerie", "ix.st.seriesDone", { f: fatte, n: files.length }); log("ix.l.seriesDone", "ok", { f: fatte, n: files.length });
 };
 
 // ---------- preset dei prompt ----------
@@ -1118,28 +1120,29 @@ function leggiJSON(k, def) { try { const v = localStorage.getItem("lab_" + k); r
 function salvaJSON(k, v) { try { localStorage.setItem("lab_" + k, JSON.stringify(v)); } catch (e) {} }
 let mieiPreset = leggiJSON("presets", { p1: [], p2: [], p3: [] });
 let predefiniti = leggiJSON("default", {});
+const nomeP = (pid, x) => (x.base ? tt("ix.pre." + pid + "." + x.id) : x.nome);
 const tuttiPreset = (pid) => [...PRESET_BASE[pid].map((x) => ({ ...x, base: true })), ...(mieiPreset[pid] || [])];
 const presetDefault = (pid) => tuttiPreset(pid).find((x) => x.id === predefiniti[pid]) || tuttiPreset(pid)[0];
 function creaGestore(pid) {
   const ta = $(pid), box = document.createElement("div"); box.className = "preset";
-  box.innerHTML = `<select title="Prompt salvati"></select><button class="sec" data-a="def" title="Usa questo prompt all'avvio">★ Predefinito</button>
-    <input placeholder="nome del nuovo prompt"><button class="sec" data-a="nuovo">Salva come nuovo</button>
-    <button class="sec" data-a="agg">Aggiorna</button><button class="sec" data-a="del">Elimina</button>`;
-  ta.after(box);
+  box.innerHTML = `<select data-i18n-title="ix.pm.saved"></select><button class="sec" data-a="def" data-i18n="ix.pm.default" data-i18n-title="ix.pm.defaultT"></button>
+    <input data-i18n-placeholder="ix.pm.newName"><button class="sec" data-a="nuovo" data-i18n="ix.pm.saveNew"></button>
+    <button class="sec" data-a="agg" data-i18n="ix.pm.update"></button><button class="sec" data-a="del" data-i18n="ix.pm.delete"></button>`;
+  ta.after(box); I18N.apply(box);
   const sel = box.querySelector("select"), nome = box.querySelector("input");
-  const riempi = (selId) => { sel.innerHTML = tuttiPreset(pid).map((x) => `<option value="${x.id}">${x.id === predefiniti[pid] || (!predefiniti[pid] && x === tuttiPreset(pid)[0]) ? "★ " : ""}${x.base ? "" : "• "}${x.nome}</option>`).join(""); if (selId) sel.value = selId; };
+  const riempi = (selId) => { sel.innerHTML = tuttiPreset(pid).map((x) => `<option value="${x.id}">${x.id === predefiniti[pid] || (!predefiniti[pid] && x === tuttiPreset(pid)[0]) ? "★ " : ""}${x.base ? "" : "• "}${nomeP(pid, x)}</option>`).join(""); if (selId) sel.value = selId; };
   riempi(leggi(pid + "_sel") || presetDefault(pid).id);
-  sel.onchange = () => { const x = tuttiPreset(pid).find((y) => y.id === sel.value); if (x) { ta.value = x.testo; salva(pid, x.testo); salva(pid + "_sel", x.id); log(`Prompt ${pid.slice(1)}: "${x.nome}"`); } };
+  sel.onchange = () => { const x = tuttiPreset(pid).find((y) => y.id === sel.value); if (x) { ta.value = x.testo; salva(pid, x.testo); salva(pid + "_sel", x.id); log("ix.l.promptSel", null, { n: pid.slice(1), name: nomeP(pid, x) }); } };
   box.addEventListener("click", (e) => {
     const a = e.target.dataset.a; if (!a) return; const x = tuttiPreset(pid).find((y) => y.id === sel.value);
-    if (a === "nuovo") { const n = nome.value.trim(); if (!n) { nome.focus(); return log("Scrivi un nome per il nuovo prompt.", "err"); }
-      const id = "u" + Date.now().toString(36); (mieiPreset[pid] = mieiPreset[pid] || []).push({ id, nome: n, testo: ta.value }); salvaJSON("presets", mieiPreset); nome.value = ""; riempi(id); salva(pid + "_sel", id); log(`Prompt salvato: "${n}"`, "ok"); }
-    if (a === "agg") { if (!x || x.base) return log("I prompt inclusi non si modificano: usa \"Salva come nuovo\".", "err"); x.testo = ta.value; salvaJSON("presets", mieiPreset); log(`Prompt aggiornato: "${x.nome}"`, "ok"); }
-    if (a === "del") { if (!x || x.base) return log("I prompt inclusi non si possono eliminare.", "err"); mieiPreset[pid] = mieiPreset[pid].filter((y) => y.id !== x.id); if (predefiniti[pid] === x.id) delete predefiniti[pid]; salvaJSON("presets", mieiPreset); salvaJSON("default", predefiniti); riempi(presetDefault(pid).id); sel.onchange(); log(`Prompt eliminato: "${x.nome}"`); }
-    if (a === "def") { if (!x) return; predefiniti[pid] = x.id; salvaJSON("default", predefiniti); riempi(x.id); log(`"${x.nome}" è ora il prompt predefinito.`, "ok"); }
+    if (a === "nuovo") { const n = nome.value.trim(); if (!n) { nome.focus(); return log("ix.l.needName", "err"); }
+      const id = "u" + Date.now().toString(36); (mieiPreset[pid] = mieiPreset[pid] || []).push({ id, nome: n, testo: ta.value }); salvaJSON("presets", mieiPreset); nome.value = ""; riempi(id); salva(pid + "_sel", id); log("ix.l.promptSaved", "ok", { name: n }); }
+    if (a === "agg") { if (!x || x.base) return log("ix.l.builtinNoEdit", "err"); x.testo = ta.value; salvaJSON("presets", mieiPreset); log("ix.l.promptUpdated", "ok", { name: x.nome }); }
+    if (a === "del") { if (!x || x.base) return log("ix.l.builtinNoDelete", "err"); mieiPreset[pid] = mieiPreset[pid].filter((y) => y.id !== x.id); if (predefiniti[pid] === x.id) delete predefiniti[pid]; salvaJSON("presets", mieiPreset); salvaJSON("default", predefiniti); riempi(presetDefault(pid).id); sel.onchange(); log("ix.l.promptDeleted", null, { name: x.nome }); }
+    if (a === "def") { if (!x) return; predefiniti[pid] = x.id; salvaJSON("default", predefiniti); riempi(x.id); log("ix.l.promptDefault", "ok", { name: nomeP(pid, x) }); }
   });
   ta.value = leggi(pid) || presetDefault(pid).testo; ta.oninput = () => salva(pid, ta.value);
-  return { riempi };
+  return { riempi, refresh: () => riempi(sel.value) };
 }
 if (leggi("ver") !== "3") { ["p1", "p2", "p3"].forEach((k) => { try { localStorage.removeItem("lab_" + k); } catch (e) {} }); salva("ver", "3"); }
 const gestori = {}; ["p1", "p2", "p3"].forEach((pid) => (gestori[pid] = creaGestore(pid)));
@@ -1148,10 +1151,10 @@ $("btnEsportaPreset").onclick = () => { const blob = new Blob([JSON.stringify({ 
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "prompt_arte_da_colorare.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); };
 $("btnImportaPreset").onclick = () => $("fileImporta").click();
 $("fileImporta").onchange = async (e) => { const f = e.target.files[0]; if (!f) return;
-  try { const j = JSON.parse(await f.text()); if (!j.presets) throw new Error("file non valido"); let n = 0;
+  try { const j = JSON.parse(await f.text()); if (!j.presets) throw new Error(tt("ix.err.badFile")); let n = 0;
     ["p1", "p2", "p3"].forEach((pid) => (j.presets[pid] || []).forEach((x) => { mieiPreset[pid] = mieiPreset[pid] || []; if (!mieiPreset[pid].some((y) => y.id === x.id)) { mieiPreset[pid].push({ id: x.id, nome: x.nome, testo: x.testo }); n++; } }));
     if (j.default) predefiniti = { ...predefiniti, ...j.default }; salvaJSON("presets", mieiPreset); salvaJSON("default", predefiniti);
-    ["p1", "p2", "p3"].forEach((pid) => gestori[pid].riempi()); log(`Importati ${n} prompt.`, "ok"); } catch (err) { log("Importazione non riuscita: " + err.message, "err"); }
+    ["p1", "p2", "p3"].forEach((pid) => gestori[pid].riempi()); log("ix.l.imported", "ok", { n }); } catch (err) { log("ix.l.importErr", "err", { m: err.message }); }
   e.target.value = ""; };
 
 // ---------- pacchetto ZIP per l'app ----------
@@ -1211,10 +1214,10 @@ async function filePacchetto(completo = true) {
   return files;
 }
 async function scaricaPacchetto() {
-  if (!st.res) return; log("Preparo il pacchetto…");
+  if (!st.res) return; log("ix.l.packMaking");
   const files = await filePacchetto(true);
   const blob = creaZip(files), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = st.nome + "_pacchetto.zip"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  log(`Pacchetto creato: ${files.length} file, ${(blob.size / 1048576).toFixed(1)} MB.`, "ok");
+  log("ix.l.packDone", "ok", { f: files.length, mb: (blob.size / 1048576).toFixed(1) });
 }
 $("btnPacchetto").onclick = scaricaPacchetto;
 
@@ -1237,7 +1240,7 @@ async function apriInApp(opz = {}) {
     mappa: await blobDi(mz), linee: await blobDi(lin), svg, colorata: await blobDi(col), originale: await blobDi(origAllineata(r.W, r.H), "image/jpeg", 0.93), progresso: new Uint16Array(r.R), mini: th.toDataURL("image/jpeg", 0.8) };
   const d = await db(); await new Promise((ok, ko) => { const t = d.transaction("app", "readwrite"); t.objectStore("app").put(rec); t.oncomplete = ok; t.onerror = () => ko(t.error); });
   if (opz.incorporato) return rec.id;
-  window.open("app.html?id=" + rec.id, "_blank"); log(`"${st.nome}" inviata all'app di colorazione.`, "ok");
+  window.open("app.html?id=" + rec.id, "_blank"); log("ix.l.sentToApp", "ok", { name: st.nome });
 }
 $("btnApp").onclick = () => apriInApp();
 // passo 4 con i pezzi della segmentazione: ogni pezzo è una zona cliccabile, i contorni del passo 3 sono le linee
@@ -1297,7 +1300,7 @@ async function lineeNere(blob) { // linee grigie/nere su bianco → nere pure (l
 // stesso zip per "Invia all'admin" e "Salva zip" (blocco 4)
 async function zipPassoQuattro() {
   const d = await db(), rec = await new Promise((ok, ko) => { const t = d.transaction("app", "readonly"), r = t.objectStore("app").get(st.idApp); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
-  if (!rec) throw new Error("disegno del passo 4 non trovato: premi \"Ricrea dal passo 3\"");
+  if (!rec) throw new Error(tt("ix.err.step4Missing"));
   const enc = new TextEncoder(), byt = async (b) => new Uint8Array(await b.arrayBuffer());
   const dati = { formato: "arte-da-colorare", versione: 1, origine: "studio-passo-4", creato: new Date().toISOString(), zone_da: $("zone4").value,
     nome: rec.dati.nome, larghezza: rec.dati.larghezza, altezza: rec.dati.altezza, palette: rec.dati.palette, zone: rec.dati.zone,
@@ -1317,29 +1320,29 @@ async function zipPassoQuattro() {
   return { blob, nome, titolo: rec.nome };
 }
 $("btnAdmin").onclick = async () => {
-  if (!window.team || !window.team.utente) return log("Per inviare all'admin entra prima con l'account del team (in alto).", "err");
+  if (!window.team || !window.team.utente) return log("ix.l.needTeam", "err");
   const btn = $("btnAdmin"); btn.disabled = true;
   try {
-    log("Preparo il pacchetto per l'admin…");
+    log("ix.l.adminPrep");
     const { blob, nome, titolo } = await zipPassoQuattro();
     const percorso = `inbox/${new Date().toISOString().replace(/[:.]/g, "-")}_${nome}.zip`;
-    log(`Invio all'admin (${(blob.size / 1048576).toFixed(1)} MB)…`);
+    log("ix.l.adminSend", null, { mb: (blob.size / 1048576).toFixed(1) });
     const { error } = await window.team.client.storage.from("coloring").upload(percorso, blob, { contentType: "application/zip" });
     if (error) throw new Error(error.message);
-    log(`"${titolo}" inviato: lo trovi nell'Admin, in "Arrivati dallo Studio".`, "ok");
+    log("ix.l.adminSent", "ok", { name: titolo });
     if (window.team.sito) $("vaiAdmin").style.display = "";
-  } catch (e) { log("Invio all'admin non riuscito: " + e.message, "err"); }
+  } catch (e) { log("ix.l.adminErr", "err", { m: e.message }); }
   btn.disabled = false;
 };
 $("btnZip4").onclick = async () => {
   const btn = $("btnZip4"); btn.disabled = true;
   try {
-    log("Preparo lo zip…");
+    log("ix.l.zipPrep");
     const { blob, nome } = await zipPassoQuattro(), a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `${nome}_pacchetto.zip`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    log(`Zip salvato (${(blob.size / 1048576).toFixed(1)} MB): è lo stesso che si invia all'admin, si può importare dall'Admin con "Importa pacchetti dallo Studio".`, "ok");
-  } catch (e) { log("Zip non creato: " + e.message, "err"); }
+    log("ix.l.zipSaved", "ok", { mb: (blob.size / 1048576).toFixed(1) });
+  } catch (e) { log("ix.l.zipErr", "err", { m: e.message }); }
   btn.disabled = false;
 };
 $("btnRigenera4").onclick = aggiornaColora;
@@ -1355,15 +1358,17 @@ const to = $("telaOrig");
 to.addEventListener("drop", (e) => { if (e.dataTransfer.files[0]) apriOrig(e.dataTransfer.files[0]); });
 $("btnCheck").onclick = async () => { salva("pw", $("pw").value);
   try { const r = await fetch("/api/check", { headers: { "x-app-password": $("pw").value } }); const j = await r.json();
-    $("statoPw").innerHTML = !r.ok ? '<span class="err">✕ password errata</span>' : j.chiave ? '<span class="ok">✓ collegato</span>' : '<span class="err">chiave Gemini mancante</span>'; }
-  catch (e) { $("statoPw").innerHTML = '<span class="err">server non raggiungibile</span>'; } };
+    I18N.setSpan($("statoPw"), !r.ok || !j.chiave ? "err" : "ok", !r.ok ? "common.pwWrong" : j.chiave ? "common.connected" : "ix.noKey"); }
+  catch (e) { I18N.setSpan($("statoPw"), "err", "common.noServer"); } };
 ["modello", "risoluzione", "soglia", "chiusura", "minArea", "toni", "vista", "stilePagina", "lineeToni", "gap", "tavolozza", "nVarianti"].forEach((id) => { const v = leggi(id); if (v) $(id).value = v; if (id === "modello" || id === "risoluzione") $(id).onchange = () => salva(id, $(id).value); });
 { const k = leggi("k"); if (k) { $("kNum").value = k; $("kRange").value = k; } }
 $("pw").value = leggi("pw") || leggi("pwAI") || "";
 sincronizzaNumeri();
 try { if (!$("pw").value) $("pw").value = localStorage.getItem("pw") || ""; } catch (e) {}
 etichette(); disegnaOverlay(); disegnaMia(); disegnaGalleria();
-log("Pronto. 1) carica l'opera  2) genera o carica lo sketch  3) Rileva colori.");
+log("ix.l.ready");
+// cambio lingua: ridisegna le parti costruite da JS
+I18N.onChange(() => { disegnaGalleria(); disegnaMia(); mostraVarianti(); if (st.res) disegnaLegenda(); ["p1", "p2", "p3"].forEach((pid) => gestori[pid].refresh()); });
 </script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CatalogItem, Puzzle } from '../engine/types';
 import { loadPuzzle } from '../data/catalog';
@@ -21,6 +22,7 @@ export function Play(props: PlayProps) {
 }
 
 function DemoPlay({ item, isDaily, onBack, onComplete, onChallenges }: PlayProps) {
+  const { t } = useT();
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -31,15 +33,16 @@ function DemoPlay({ item, isDaily, onBack, onComplete, onChallenges }: PlayProps
 
   if (error) return (
     <div className="center-msg">
-      <p>Impossibile aprire il disegno.</p><small>{error}</small>
-      <button className="btn btn-primary" onClick={onBack}>Torna indietro</button>
+      <p>{t('play.openFail')}</p><small>{error}</small>
+      <button className="btn btn-primary" onClick={onBack}>{t('play.goBack')}</button>
     </div>
   );
-  if (!puzzle) return <div className="center-msg"><div className="spinner" /><p>Preparo il disegno…</p></div>;
+  if (!puzzle) return <div className="center-msg"><div className="spinner" /><p>{t('play.preparing')}</p></div>;
   return <PlayBoard key={puzzle.id} item={item} isDaily={isDaily} puzzle={puzzle} onBack={onBack} onComplete={onComplete} onChallenges={onChallenges} />;
 }
 
 function PlayBoard({ item, isDaily, puzzle, onBack, onComplete, onChallenges }: PlayProps & { puzzle: Puzzle }) {
+  const { t } = useT();
   const settings = useSettings();
   const player = usePlayer();
   const hintsUsed = useRef(getProgress(item.id)?.hintsUsed ?? 0);
@@ -159,7 +162,7 @@ function PlayBoard({ item, isDaily, puzzle, onBack, onComplete, onChallenges }: 
       events.color();
       canvasRef.current?.celebrateColor(c);
       setPop(c);
-      floatText(`Colore ${puzzle.palette[c].number} completato · +2 🪙`);
+      floatText(t('play.colorDone', { n: puzzle.palette[c].number }));
       if (getSettings().autoNextColor) {
         const n = rem.length;
         for (let k = 1; k <= n; k++) { const nc = (c + k) % n; if (rem[nc] > 0) { select(nc); break; } }
@@ -191,14 +194,14 @@ function PlayBoard({ item, isDaily, puzzle, onBack, onComplete, onChallenges }: 
   return (
     <div className="play">
       <div className="play-top">
-        <button className="icon-btn" onClick={onBack} aria-label="Indietro"><IconBack /></button>
+        <button className="icon-btn" onClick={onBack} aria-label={t('common.back')}><IconBack /></button>
         <div className="play-title">
           <span>{item.title}</span>
           <div className="play-progress"><div style={{ width: `${pct}%` }} /></div>
         </div>
         <span className="pct">{pct}%</span>
-        <button className="icon-btn" onClick={() => canvasRef.current?.fit()} aria-label="Adatta"><IconExpand size={20} /></button>
-        <button className="icon-btn hint" onClick={hint} aria-label="Suggerimento"><IconBulb size={22} /><span className="hint-count">{player.hints}</span></button>
+        <button className="icon-btn" onClick={() => canvasRef.current?.fit()} aria-label={t('play.fit')}><IconExpand size={20} /></button>
+        <button className="icon-btn hint" onClick={hint} aria-label={t('play.hint')}><IconBulb size={22} /><span className="hint-count">{player.hints}</span></button>
       </div>
 
       <div className="play-stage">
@@ -207,13 +210,13 @@ function PlayBoard({ item, isDaily, puzzle, onBack, onComplete, onChallenges }: 
         {!settings.coachDone && (
           <div className="coach" onClick={() => updateSettings({ coachDone: true })}>
             <div className="coach-card">
-              <b>Come si gioca</b>
+              <b>{t('play.howTo')}</b>
               <ol>
-                <li>Scegli un colore in basso</li>
-                <li>Tocca le zone con lo stesso numero</li>
-                <li>Allarga con due dita per vedere i numeri piccoli</li>
+                <li>{t('play.how1')}</li>
+                <li>{t('play.how2')}</li>
+                <li>{t('play.how3')}</li>
               </ol>
-              <span className="btn btn-primary">Ho capito</span>
+              <span className="btn btn-primary">{t('play.gotIt')}</span>
             </div>
           </div>
         )}
@@ -233,7 +236,7 @@ function PlayBoard({ item, isDaily, puzzle, onBack, onComplete, onChallenges }: 
               className={`swatch ${col.id === selected ? 'sel' : ''} ${done ? 'done' : ''} ${col.id === selected && shake ? `shake${shake % 2}` : ''} ${pop === col.id ? 'pop' : ''}`}
               style={{ ['--c' as any]: col.hex, ['--t' as any]: textOn(col.rgb), ['--p' as any]: `${frac * 360}deg` }}
               onClick={() => !done && select(col.id)}
-              aria-label={`Colore ${col.number}${done ? ' completato' : ''}`}
+              aria-label={done ? t('play.colorAriaDone', { n: col.number }) : t('play.colorAria', { n: col.number })}
             >
               <span className="swatch-ring" />
               <span className="swatch-dot">{done ? <IconCheck size={18} /> : col.number}</span>
@@ -244,10 +247,10 @@ function PlayBoard({ item, isDaily, puzzle, onBack, onComplete, onChallenges }: 
 
       {noHints && (
         <Modal
-          title="Suggerimenti finiti"
-          text={player.coins >= SHOP[0].price ? `Puoi comprarne uno per ${SHOP[0].price} monete (ne hai ${player.coins}) oppure guadagnarli con le sfide.` : `Ti servono ${SHOP[0].price} monete (ne hai ${player.coins}). Completa le sfide per guadagnare suggerimenti e monete.`}
-          confirmLabel={player.coins >= SHOP[0].price ? `Compra · ${SHOP[0].price} 🪙` : 'Vai alle sfide'}
-          cancelLabel="Chiudi"
+          title={t('play.noHints')}
+          text={t(player.coins >= SHOP[0].price ? 'play.noHintsCanBuy' : 'play.noHintsCannotBuy', { price: SHOP[0].price, coins: player.coins })}
+          confirmLabel={player.coins >= SHOP[0].price ? t('play.buy', { price: SHOP[0].price }) : t('play.toChallenges')}
+          cancelLabel={t('common.close')}
           onConfirm={() => { setNoHints(false); if (player.coins >= SHOP[0].price) { buy(SHOP[0]); } else onChallenges(); }}
           onCancel={() => setNoHints(false)}
         />
@@ -261,6 +264,7 @@ function PlayBoard({ item, isDaily, puzzle, onBack, onComplete, onChallenges }: 
  * stesse linee, stesso menu ⋯, "Rivela l'originale", numeri, zoom. L'app gestisce premi, suggerimenti e progressi.
  */
 function StudioPlay({ item, isDaily, onBack, onComplete, onChallenges }: PlayProps) {
+  const { t, lang } = useT();
   const player = usePlayer();
   const frame = useRef<HTMLIFrameElement>(null);
   const [noHints, setNoHints] = useState(false);
@@ -272,11 +276,12 @@ function StudioPlay({ item, isDaily, onBack, onComplete, onChallenges }: PlayPro
     setTimeout(() => setFloats((f) => f.filter((x) => x.id !== id)), 1400);
   };
   const st = useRef({ order: getProgress(item.id)?.order ?? [], total: getProgress(item.id)?.total ?? 0, hints: getProgress(item.id)?.hintsUsed ?? 0, rewarded: new Set<number>(getProgress(item.id)?.order ?? []), done: false });
-  const src = useMemo(() => `./gioco/app.html?gioco=1&id=${encodeURIComponent(item.id)}&pkg=${encodeURIComponent(item.baseUrl!)}&titolo=${encodeURIComponent(item.title)}`, [item]);
+  const src = useMemo(() => `./gioco/app.html?gioco=1&id=${encodeURIComponent(item.id)}&pkg=${encodeURIComponent(item.baseUrl!)}&titolo=${encodeURIComponent(item.title)}&lang=${lang}`, [item]); // eslint-disable-line react-hooks/exhaustive-deps
   const send = (m: object) => frame.current?.contentWindow?.postMessage({ cg: 1, ...m }, '*');
   const persist = (completed: boolean) => saveProgress(item.id, { order: st.current.order, total: st.current.total, completed, updatedAt: Date.now(), hintsUsed: st.current.hints });
 
   useEffect(() => { send({ tipo: 'aiuti', n: player.hints }); }, [player.hints]);
+  useEffect(() => { send({ tipo: 'lang', lang }); }, [lang]);
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => {
@@ -292,7 +297,7 @@ function StudioPlay({ item, isDaily, onBack, onComplete, onChallenges }: PlayPro
           feedback.fill(); persist(false); break;
         case 'annulla': s.order = s.order.filter((z) => z !== m.z); persist(false); break;
         case 'azzera': s.order = []; persist(false); break;
-        case 'colore': feedback.colorDone(); events.color(); floatText(`Colore ${m.n} completato · +2 🪙`); break;
+        case 'colore': feedback.colorDone(); events.color(); floatText(t('play.colorDone', { n: m.n })); break;
         case 'fine':
           if (s.done) break;
           s.done = true; persist(true); feedback.complete();
@@ -313,8 +318,8 @@ function StudioPlay({ item, isDaily, onBack, onComplete, onChallenges }: PlayPro
 
   if (error) return (
     <div className="center-msg">
-      <p>Impossibile aprire il disegno.</p><small>{error}</small>
-      <button className="btn btn-primary" onClick={onBack}>Torna indietro</button>
+      <p>{t('play.openFail')}</p><small>{error}</small>
+      <button className="btn btn-primary" onClick={onBack}>{t('play.goBack')}</button>
     </div>
   );
   return (
@@ -323,10 +328,10 @@ function StudioPlay({ item, isDaily, onBack, onComplete, onChallenges }: PlayPro
       <iframe ref={frame} className="studio-frame" src={src} title={item.title} allow="vibrate" />
       {noHints && (
         <Modal
-          title="Suggerimenti finiti"
-          text={player.coins >= SHOP[0].price ? `Puoi comprarne uno per ${SHOP[0].price} monete (ne hai ${player.coins}) oppure guadagnarli con le sfide.` : `Ti servono ${SHOP[0].price} monete (ne hai ${player.coins}). Completa le sfide per guadagnare suggerimenti e monete.`}
-          confirmLabel={player.coins >= SHOP[0].price ? `Compra · ${SHOP[0].price} 🪙` : 'Vai alle sfide'}
-          cancelLabel="Chiudi"
+          title={t('play.noHints')}
+          text={t(player.coins >= SHOP[0].price ? 'play.noHintsCanBuy' : 'play.noHintsCannotBuy', { price: SHOP[0].price, coins: player.coins })}
+          confirmLabel={player.coins >= SHOP[0].price ? t('play.buy', { price: SHOP[0].price }) : t('play.toChallenges')}
+          cancelLabel={t('common.close')}
           onConfirm={() => { setNoHints(false); if (player.coins >= SHOP[0].price) { buy(SHOP[0]); } else onChallenges(); }}
           onCancel={() => setNoHints(false)}
         />

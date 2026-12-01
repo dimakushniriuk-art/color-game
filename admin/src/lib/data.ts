@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { removeFolder, supabase } from './supabase';
+import { tr } from '../i18n/core';
 import type { Artwork, Publication } from './types';
 
 export async function fetchArtworks(): Promise<Artwork[]> {
@@ -49,7 +50,7 @@ export async function deleteArtwork(id: string) {
 }
 
 export function confirmDelete(title: string, pubs: number) {
-  return confirm(`Eliminare definitivamente "${title}"${pubs ? ` e le sue ${pubs} pubblicazioni in calendario` : ''}?\n\nVerranno cancellati scheda, foto e pacchetto da colorare, e l'opera sparirà dall'app. Non si può annullare.`);
+  return confirm(tr(pubs ? 'confirm.deleteArtworkPubs' : 'confirm.deleteArtwork', { title, count: pubs }));
 }
 
 /** Pubblica subito nell'app (pubblicazione con l'ora di adesso). Archiviata → torna "pronta". */

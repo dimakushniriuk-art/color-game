@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { tr } from '../i18n/core';
 
 // La chiave "publishable" è pubblica per definizione: i dati sono protetti dalle regole RLS
 // (solo le email in team_members possono leggere/scrivere opere e calendario).
@@ -22,7 +23,7 @@ export function publicUrl(path: string | null | undefined): string | null {
 
 export async function upload(path: string, data: Blob | Uint8Array, contentType: string) {
   const { error } = await supabase.storage.from(BUCKET).upload(path, data, { contentType, upsert: true, cacheControl: '31536000' });
-  if (error) throw new Error(`Caricamento di ${path.split('/').pop()} non riuscito: ${error.message}`);
+  if (error) throw new Error(tr('err.uploadFailed', { name: path.split('/').pop() ?? path, msg: error.message }));
 }
 
 /** Cancella tutti i file sotto una cartella del bucket, sottocartelle comprese (es. opere/<id>/pacchetto/<versione>/…). */
@@ -38,6 +39,6 @@ export async function removeFolder(prefix: string, bucket = BUCKET) {
   await walk(prefix);
   for (let i = 0; i < files.length; i += 100) {
     const { error } = await supabase.storage.from(bucket).remove(files.slice(i, i + 100));
-    if (error) throw new Error(`File non cancellati: ${error.message}`);
+    if (error) throw new Error(tr('err.deleteFailed', { msg: error.message }));
   }
 }
