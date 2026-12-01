@@ -41,7 +41,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       // Offline or blocked (web demo): fall back to the picture bundled with the app.
       if (mounted) {
         setState(() {
-          _catalog = Catalog(items: [demoArtwork], dailyId: demoArtwork.id);
+          _catalog = Catalog(items: demoArtworks, dailyId: demoArtworks.first.id);
           _demo = true;
         });
       }
@@ -71,7 +71,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                      child: Text('Versione demo: catalogo online non raggiungibile, mostro un disegno di prova.', style: AppText.bodyXS.copyWith(color: AppColors.textSecondary)),
+                      child: Text('Versione demo: catalogo online non raggiungibile, mostro una copia delle opere pubblicate.', style: AppText.bodyXS.copyWith(color: AppColors.textSecondary)),
                     ),
                   ),
                 if (c == null && _error == null)

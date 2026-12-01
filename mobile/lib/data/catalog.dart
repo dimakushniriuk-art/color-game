@@ -106,21 +106,38 @@ class Catalog {
 /// can't be reached, e.g. in the web demo. Package exported by the Studio.
 const demoPrefix = 'asset:';
 
-final demoArtwork = Artwork(
-  id: 'demo-pintores-del-renacimiento-2',
-  title: 'Autoritratto',
-  category: 'Ritratti',
-  difficulty: 'medio',
-  artist: 'Raffaello',
-  year: null,
-  description: null,
-  packageUrl: '${demoPrefix}assets/demo/',
-  thumbUrl: '${demoPrefix}assets/demo/thumb.jpg',
-  publishedAt: DateTime(2026, 12, 1),
-  // Values entered in the admin panel for this picture.
-  heightCm: 112,
-  widthCm: 33,
-);
+/// Copies of the pictures published in the admin panel (same ids and details), used when the
+/// online catalogue can't be reached, e.g. in the web demo. Packages exported by the Studio.
+final demoArtworks = [
+  Artwork(
+    id: 'a315bd12-f09a-457b-bd8e-bf41d05bc130',
+    title: 'Madame Roulin Rocking the Cradle',
+    category: 'Arte',
+    difficulty: 'medio',
+    artist: 'Vincent van Gogh',
+    year: '1889',
+    description: null,
+    packageUrl: '${demoPrefix}assets/demo/roulin/',
+    thumbUrl: '${demoPrefix}assets/demo/roulin/thumb.jpg',
+    publishedAt: DateTime.utc(2026, 12, 1, 11, 2),
+    heightCm: 93,
+    widthCm: 73,
+  ),
+  Artwork(
+    id: '2f7eb0c0-3411-41a9-95bd-c6c601a8cda1',
+    title: 'Portrait of a man',
+    category: 'Ritratti',
+    difficulty: 'medio',
+    artist: 'J Smith',
+    year: '1500',
+    description: null,
+    packageUrl: '${demoPrefix}assets/demo/',
+    thumbUrl: '${demoPrefix}assets/demo/thumb.jpg',
+    publishedAt: DateTime.utc(2026, 11, 22, 1, 55),
+    heightCm: 112,
+    widthCm: 33,
+  ),
+];
 
 String storageUrl(String path) =>
     '$supabaseUrl/storage/v1/object/public/artworks/${path.split('/').map(Uri.encodeComponent).join('/')}';
