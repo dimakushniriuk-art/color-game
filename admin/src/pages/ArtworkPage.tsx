@@ -5,12 +5,10 @@ import { dayKey, fmtDateTime, fmtRelative, toIso } from '../lib/dates';
 import { renderMarkdown } from '../lib/markdown';
 import { parseStudioZip, uploadPackage } from '../lib/studioPackage';
 import { publicUrl, removeFolder, supabase, upload } from '../lib/supabase';
-import { DIFF_LABEL, STATUS_LABEL, type ArtImage, type Artwork, type Publication } from '../lib/types';
+import { CATEGORIES, DIFF_LABEL, STATUS_LABEL, type ArtImage, type Artwork, type Publication } from '../lib/types';
 
-const FIELDS: [keyof Artwork, string, string?][] = [
-  ['artist', 'Pittore'], ['year', 'Anno', 'es. 1503–1519'], ['technique', 'Tecnica', 'es. olio su tela'],
-  ['dimensions', 'Dimensioni', 'es. 77 × 53 cm'], ['location', 'Ubicazione', 'museo, città'], ['movement', 'Corrente'],
-];
+const cm = (v: number | null) => (v == null ? null : `${String(v).replace('.', ',')} cm`);
+const num = (t: string) => { const n = parseFloat(t.replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : null; };
 
 async function loadArtwork(id: string) {
   const [a, p] = await Promise.all([
@@ -50,7 +48,7 @@ export function ArtworkPage({ id }: { id: string }) {
     if (!draft) return;
     const { id: _i, created_at: _c, updated_at: _u, images: _im, package_path: _p, thumb_path: _t, ...fields } = draft;
     await run('Salvo…', async () => {
-      const a = await updateArtwork(id, { ...fields, title: fields.title.trim() || 'Senza titolo' });
+      const a = await updateArtwork(id, { ...fields, title: fields.title.trim() || 'Senza titolo', category: fields.category.trim() || 'Arte' });
       setData((d) => (d ? { ...d, art: a } : d)); setEditing(false); setDraft(null);
       history.replaceState(null, '', `#/opere/${id}`); setMsg({ ok: true, text: 'Scheda salvata.' });
     });
@@ -112,8 +110,7 @@ export function ArtworkPage({ id }: { id: string }) {
     <div className="page wiki">
       <div className="crumbs"><a href="#/opere">Archivio opere</a> › {data.art.title}</div>
       <div className="wiki-head">
-        {editing ? <input className="title-input" value={art.title} onChange={(e) => set({ title: e.target.value })} placeholder="Titolo dell'opera" />
-          : <h1>{art.title}</h1>}
+        <h1>{art.title || 'Senza titolo'}</h1>
         <div className="actions">
           {editing ? (<>
             <button className="ghost" onClick={() => { setEditing(false); setDraft(null); history.replaceState(null, '', `#/opere/${id}`); }}>Annulla</button>
@@ -124,7 +121,7 @@ export function ArtworkPage({ id }: { id: string }) {
           </>)}
         </div>
       </div>
-      <div className="subtitle muted">{[art.artist, art.year].filter(Boolean).join(' · ') || 'Pittore e anno non ancora inseriti'}</div>
+      <div className="subtitle muted">{[art.artist, art.year].filter(Boolean).join(' · ') || 'Autore e anno non ancora inseriti'}</div>
 
       {busy && <div className="notice">{busy}</div>}
       {msg && <div className={`notice ${msg.ok ? 'ok' : 'err'}`}>{msg.text}</div>}
@@ -179,22 +176,21 @@ export function ArtworkPage({ id }: { id: string }) {
           {cover ? <img src={cover} alt="" /> : <div className="ib-noimg">Nessuna immagine</div>}
           {art.images[0]?.caption && <div className="ib-caption">{art.images[0].caption}</div>}
           <table><tbody>
-            {FIELDS.map(([k, label, ph]) => (
-              <tr key={k}><th>{label}</th><td>{editing
-                ? <input value={(art[k] as string) ?? ''} placeholder={ph} onChange={(e) => set({ [k]: e.target.value || null } as Partial<Artwork>)} />
-                : (art[k] as string) || <span className="muted">—</span>}</td></tr>
-            ))}
-            <tr><th>Wikipedia</th><td>{editing
-              ? <input value={art.wiki_url ?? ''} placeholder="https://it.wikipedia.org/…" onChange={(e) => set({ wiki_url: e.target.value || null })} />
-              : art.wiki_url ? <a href={art.wiki_url} target="_blank" rel="noopener noreferrer">Apri la voce ↗</a> : <span className="muted">—</span>}</td></tr>
-            <tr><th>Tag</th><td>{editing
-              ? <input value={art.tags.join(', ')} placeholder="ritratto, rinascimento" onChange={(e) => set({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} />
-              : art.tags.length ? art.tags.join(', ') : <span className="muted">—</span>}</td></tr>
+            <tr><th>Titolo</th><td>{editing ? <input value={art.title} onChange={(e) => set({ title: e.target.value })} placeholder="Titolo del dipinto" /> : art.title}</td></tr>
+            <tr><th>Autore</th><td>{editing ? <input value={art.artist ?? ''} onChange={(e) => set({ artist: e.target.value || null })} placeholder="es. Raffaello Sanzio" /> : art.artist || <span className="muted">—</span>}</td></tr>
+            <tr><th>Anno</th><td>{editing ? <input value={art.year ?? ''} onChange={(e) => set({ year: e.target.value || null })} placeholder="es. 1506" /> : art.year || <span className="muted">—</span>}</td></tr>
+            <tr><th>Altezza</th><td>{editing ? <span className="with-unit"><input inputMode="decimal" defaultValue={art.height_cm ?? ''} onChange={(e) => set({ height_cm: num(e.target.value) })} placeholder="es. 47,5" /> cm</span> : cm(art.height_cm) ?? <span className="muted">—</span>}</td></tr>
+            <tr><th>Larghezza</th><td>{editing ? <span className="with-unit"><input inputMode="decimal" defaultValue={art.width_cm ?? ''} onChange={(e) => set({ width_cm: num(e.target.value) })} placeholder="es. 33" /> cm</span> : cm(art.width_cm) ?? <span className="muted">—</span>}</td></tr>
+            <tr><th>Link all'immagine</th><td>{editing
+              ? <input type="url" value={art.wiki_url ?? ''} placeholder="https://…" onChange={(e) => set({ wiki_url: e.target.value || null })} />
+              : art.wiki_url ? <a href={art.wiki_url} target="_blank" rel="noopener noreferrer">Apri il link ↗</a> : <span className="muted">—</span>}</td></tr>
           </tbody></table>
 
           <div className="ib-section">Nell'app</div>
           <table><tbody>
-            <tr><th>Categoria</th><td>{editing ? <input value={art.category} onChange={(e) => set({ category: e.target.value })} /> : art.category}</td></tr>
+            <tr><th>Categoria</th><td>{editing
+              ? <><input list="categorie" value={art.category} onChange={(e) => set({ category: e.target.value })} placeholder="scegli o scrivi" /><datalist id="categorie">{CATEGORIES.map((c) => <option key={c} value={c} />)}</datalist></>
+              : art.category}</td></tr>
             <tr><th>Difficoltà</th><td>{editing
               ? <select value={art.difficulty} onChange={(e) => set({ difficulty: e.target.value as Artwork['difficulty'] })}>{Object.entries(DIFF_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               : DIFF_LABEL[art.difficulty]}</td></tr>
