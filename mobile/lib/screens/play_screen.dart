@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/painting.dart' show MatrixUtils;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -29,6 +29,8 @@ class _PlayScreenState extends State<PlayScreen> {
   Uint8List? _rgba;
   Uint8List? _filled;
   ui.Image? _image;
+  /// Sketch lines as a vector path (picture px): drawn on top, sharp at any zoom.
+  ui.Path? _lines;
   /// Checker overlay on the unfilled zones of the selected colour.
   ui.Image? _highlight;
   int _highlightToken = 0;
@@ -72,8 +74,10 @@ class _PlayScreenState extends State<PlayScreen> {
           }
         }
       }
-      final rgba = composeRgba(p, filled);
+      // With vector lines the picture is drawn without the pixel outline: the path goes on top.
+      final rgba = composeRgba(p, filled, showOutline: !p.hasVectorLines);
       final img = await decodeRgba(rgba, p.width, p.height);
+      final lines = p.hasVectorLines ? buildPath(p.sketchOps!) : null;
       // The numbers are laid out once and cached, so the font must be ready first.
       await GoogleFonts.pendingFonts([GoogleFonts.outfit(fontWeight: FontWeight.w500)]);
       if (!mounted) return;
@@ -82,6 +86,7 @@ class _PlayScreenState extends State<PlayScreen> {
         _filled = filled;
         _rgba = rgba;
         _image = img;
+        _lines = lines;
         _remaining = _countRemaining(p, filled);
         _selected = _firstAvailable(0);
       });
@@ -306,17 +311,29 @@ class _PlayScreenState extends State<PlayScreen> {
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
                                 onTapUp: (d) => _onTap(d.localPosition, childW),
-                                child: CustomPaint(
-                                  size: Size(childW, childH),
-                                  painter: _PicturePainter(
-                                    zoom: _zoom,
-                                    image: _image,
-                                    highlight: _highlight,
-                                    puzzle: p,
-                                    filled: _filled!,
-                                    selected: _selected,
-                                    hintRegion: _hintRegion,
-                                  ),
+                                child: Stack(
+                                  children: [
+                                    // Picture + checker + vector lines: repaints only after a fill or a colour change.
+                                    RepaintBoundary(
+                                      child: CustomPaint(
+                                        size: Size(childW, childH),
+                                        painter: _PicturePainter(image: _image, highlight: _highlight, lines: _lines, puzzle: p),
+                                      ),
+                                    ),
+                                    // Numbers: laid out again at every zoom step.
+                                    CustomPaint(
+                                      size: Size(childW, childH),
+                                      painter: _LabelPainter(
+                                        zoom: _zoom,
+                                        viewport: c.biggest,
+                                        puzzle: p,
+                                        filled: _filled!,
+                                        selected: _selected,
+                                        hintRegion: _hintRegion,
+                                        filledVersion: _order.length,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -457,32 +474,67 @@ class _ColorChip extends StatelessWidget {
   Color _readableOn(Color c) => c.computeLuminance() > 0.5 ? AppColors.textInverse : AppColors.textPrimary;
 }
 
-/// Draws the picture, then the number of every unfilled region that is big enough on
-/// screen at the current zoom; small regions show their number as the user zooms in.
-/// Numbers of the selected colour are dark, the others grey.
+/// Draws the picture, the checker overlay of the selected colour and the sketch lines.
+/// The lines are a vector path, so they stay continuous and sharp at any zoom.
 class _PicturePainter extends CustomPainter {
-  _PicturePainter({
+  _PicturePainter({required this.image, required this.highlight, required this.lines, required this.puzzle});
+  final ui.Image? image;
+  final ui.Image? highlight;
+  final ui.Path? lines;
+  final Puzzle puzzle;
+
+  static final _ink = Paint()
+    ..color = const Color(0xFF1C1C1C)
+    ..isAntiAlias = true;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (image == null) return;
+    final s = size.width / puzzle.width;
+    canvas.save();
+    canvas.scale(s);
+    canvas.drawImage(image!, Offset.zero, Paint()..filterQuality = FilterQuality.medium);
+    if (highlight != null) {
+      // Nearest-neighbour keeps the checker squares crisp when zoomed in.
+      canvas.drawImage(highlight!, Offset.zero, Paint()..filterQuality = FilterQuality.none);
+    }
+    if (lines != null) canvas.drawPath(lines!, _ink);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _PicturePainter old) =>
+      old.image != image || old.highlight != highlight || old.lines != lines;
+}
+
+/// Numbers of the unfilled regions, recomputed at every zoom step: a number shows when its
+/// region is big enough on screen, grows with the zoom up to a readable maximum, and small
+/// regions reveal their numbers as the user zooms in. Only the visible part is drawn.
+/// Numbers of the selected colour are dark, the others grey.
+class _LabelPainter extends CustomPainter {
+  _LabelPainter({
     required this.zoom,
-    required this.image,
-    required this.highlight,
+    required this.viewport,
     required this.puzzle,
     required this.filled,
     required this.selected,
     required this.hintRegion,
+    required this.filledVersion,
   }) : super(repaint: zoom);
   final TransformationController zoom;
-  final ui.Image? image;
-  final ui.Image? highlight;
+  final Size viewport;
   final Puzzle puzzle;
   final Uint8List filled;
   final int? selected;
   final int? hintRegion;
+  /// Changes after every fill, so the painter knows the filled flags changed.
+  final int filledVersion;
 
-  /// Smallest number height on screen, in logical px.
-  static const _minScreenFont = 8.0;
-  /// Largest number height, in picture px and on screen.
-  static const _maxFont = 40.0;
-  static const _maxScreenFont = 30.0;
+  /// A region shows its number when the largest circle inside it is at least this big on screen (radius, px).
+  static const _minScreenRadius = 7.0;
+  /// Number height on screen: about the region's inner radius, between these limits (logical px).
+  static const _minScreenFont = 9.0;
+  static const _maxScreenFont = 22.0;
   static const _base = 100.0;
   static final _cache = <(int, bool), TextPainter>{};
 
@@ -502,25 +554,27 @@ class _PicturePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (image == null) return;
     final s = size.width / puzzle.width;
-    final k = s * zoom.value.getMaxScaleOnAxis(); // screen px per picture px
+    final m = zoom.value;
+    final k = s * m.getMaxScaleOnAxis(); // screen px per picture px
+    // Visible part of the picture, in picture px (with a margin for half-visible numbers).
+    final visible = MatrixUtils.inverseTransformRect(m, Offset.zero & viewport);
+    final vx0 = visible.left / s - 20, vy0 = visible.top / s - 20, vx1 = visible.right / s + 20, vy1 = visible.bottom / s + 20;
     canvas.save();
     canvas.scale(s);
-    canvas.drawImage(image!, Offset.zero, Paint()..filterQuality = FilterQuality.medium);
-    if (highlight != null) {
-      // Nearest-neighbour keeps the checker squares crisp when zoomed in.
-      canvas.drawImage(highlight!, Offset.zero, Paint()..filterQuality = FilterQuality.none);
-    }
     for (var r = 0; r < puzzle.regionCount; r++) {
       if (filled[r] == 1) continue;
-      final font = math.min(math.min(puzzle.labelSize[r] * 1.1, _maxFont), _maxScreenFont / k);
-      if (font * k < _minScreenFont) continue;
+      final x = puzzle.labelX[r], y = puzzle.labelY[r];
+      if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue;
+      final radius = puzzle.labelSize[r] * k; // on screen
+      if (radius < _minScreenRadius) continue;
+      final fontScreen = (radius * 1.1).clamp(_minScreenFont, _maxScreenFont);
+      final font = fontScreen / k; // picture px
       final c = puzzle.regionColor[r];
       final tp = _label(puzzle.palette[c].number, c == selected);
       final f = font / _base;
       canvas.save();
-      canvas.translate(puzzle.labelX[r] - tp.width * f / 2, puzzle.labelY[r] - tp.height * f / 2);
+      canvas.translate(x - tp.width * f / 2, y - tp.height * f / 2);
       canvas.scale(f);
       tp.paint(canvas, Offset.zero);
       canvas.restore();
@@ -533,15 +587,15 @@ class _PicturePainter extends CustomPainter {
         Paint()
           ..color = AppColors.accent
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3 / s,
+          ..strokeWidth = 3 / k,
       );
     }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _PicturePainter old) =>
-      old.image != image || old.highlight != highlight || old.selected != selected || old.hintRegion != hintRegion;
+  bool shouldRepaint(covariant _LabelPainter old) =>
+      old.selected != selected || old.hintRegion != hintRegion || old.filledVersion != filledVersion || old.viewport != viewport;
 }
 
 /// Panel-coloured wave bump behind the selected circle. Drawn in the circle's own
