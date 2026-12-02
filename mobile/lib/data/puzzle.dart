@@ -15,13 +15,15 @@ class PaletteEntry {
 
 /// Raw bytes of a downloaded package, sent to a background isolate for parsing.
 class RawPackage {
-  RawPackage({required this.paletteJson, required this.regionsJson, required this.idmapPng, this.outlinePng, this.originalJpg});
+  RawPackage({required this.paletteJson, required this.regionsJson, required this.idmapPng, this.outlinePng, this.originalJpg, this.linesSvg});
   final String paletteJson;
   final String regionsJson;
   final Uint8List idmapPng;
   final Uint8List? outlinePng;
   /// originale.jpg: the real painting. A coloured zone shows these pixels.
   final Uint8List? originalJpg;
+  /// linee.svg: the sketch as vector shapes (sharp at any zoom). Optional.
+  final String? linesSvg;
 }
 
 /// A colouring picture ready to play. Region index r is a position in [regionColor].
@@ -38,6 +40,7 @@ class Puzzle {
     required this.labelSize,
     required this.area,
     required this.fill,
+    this.sketchOps,
   });
 
   final int width, height;
@@ -55,6 +58,9 @@ class Puzzle {
   /// RGB per pixel (3 bytes) shown when the pixel's zone is coloured: the original
   /// painting when the package has one, else the zone's palette colour.
   final Uint8List fill;
+  /// Sketch lines as vector path commands in picture px (see [buildPath]); null = raster outline only.
+  final Float32List? sketchOps;
+  bool get hasVectorLines => sketchOps != null && sketchOps!.isNotEmpty;
 
   int get regionCount => regionColor.length;
 
@@ -206,7 +212,17 @@ Puzzle parsePackage(RawPackage raw) {
     }
   }
 
+  Float32List? sketchOps;
+  if (raw.linesSvg != null) {
+    try {
+      sketchOps = parseSvgSketch(raw.linesSvg!, w, h);
+    } catch (_) {
+      sketchOps = null; // keep the raster outline
+    }
+  }
+
   return Puzzle(
+    sketchOps: sketchOps,
     fill: fill,
     width: w,
     height: h,
@@ -302,4 +318,126 @@ Future<ui.Image> decodeRgba(Uint8List rgba, int width, int height) async {
   final codec = await desc.instantiateCodec();
   final frame = await codec.getNextFrame();
   return frame.image;
+}
+
+// ---------- vector lines (linee.svg from the Studio) ----------
+// Path commands: 0 = moveTo(x, y), 1 = lineTo(x, y), 2 = quadTo(x1, y1, x, y), 3 = cubicTo(6), 4 = close.
+
+/// Reads the `#sketch` path of linee.svg (filled black shapes) and returns its commands
+/// scaled to the picture size [w] x [h]. Returns null when there is no sketch path.
+Float32List? parseSvgSketch(String svg, int w, int h) {
+  final vb = RegExp(r'viewBox="\s*([-\d.]+)[\s,]+([-\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)').firstMatch(svg);
+  final vbW = vb != null ? double.parse(vb.group(3)!) : w.toDouble();
+  final vbH = vb != null ? double.parse(vb.group(4)!) : h.toDouble();
+  final sx = w / vbW, sy = h / vbH;
+  String? d;
+  for (final m in RegExp(r'<path\b[^>]*>').allMatches(svg)) {
+    final tag = m.group(0)!;
+    if (!RegExp(r'\bid="sketch"').hasMatch(tag)) continue;
+    d = RegExp(r'\sd="([^"]*)"').firstMatch(tag)?.group(1);
+    break;
+  }
+  if (d == null || d.isEmpty) return null;
+  return _pathOps(d, sx, sy);
+}
+
+Float32List _pathOps(String d, double sx, double sy) {
+  final tokens = RegExp(r'[MLQCZHVmlqczhv]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?').allMatches(d).map((m) => m.group(0)!).toList();
+  final out = <double>[];
+  var i = 0;
+  var cmd = 'M';
+  double cx = 0, cy = 0, startX = 0, startY = 0;
+  double nx() => double.parse(tokens[i++]);
+  bool isCmd(String t) {
+    final c = t.codeUnitAt(0);
+    return t.length == 1 && ((c >= 65 && c <= 90) || (c >= 97 && c <= 122));
+  }
+  while (i < tokens.length) {
+    if (isCmd(tokens[i])) cmd = tokens[i++];
+    final rel = cmd == cmd.toLowerCase();
+    switch (cmd.toUpperCase()) {
+      case 'M': {
+        var x = nx(), y = nx();
+        if (rel) { x += cx; y += cy; }
+        out..add(0)..add(x * sx)..add(y * sy);
+        cx = startX = x; cy = startY = y;
+        cmd = rel ? 'l' : 'L'; // following pairs are lineTo
+        break;
+      }
+      case 'L': {
+        var x = nx(), y = nx();
+        if (rel) { x += cx; y += cy; }
+        out..add(1)..add(x * sx)..add(y * sy);
+        cx = x; cy = y;
+        break;
+      }
+      case 'H': {
+        var x = nx();
+        if (rel) x += cx;
+        out..add(1)..add(x * sx)..add(cy * sy);
+        cx = x;
+        break;
+      }
+      case 'V': {
+        var y = nx();
+        if (rel) y += cy;
+        out..add(1)..add(cx * sx)..add(y * sy);
+        cy = y;
+        break;
+      }
+      case 'Q': {
+        var x1 = nx(), y1 = nx(), x = nx(), y = nx();
+        if (rel) { x1 += cx; y1 += cy; x += cx; y += cy; }
+        out..add(2)..add(x1 * sx)..add(y1 * sy)..add(x * sx)..add(y * sy);
+        cx = x; cy = y;
+        break;
+      }
+      case 'C': {
+        var x1 = nx(), y1 = nx(), x2 = nx(), y2 = nx(), x = nx(), y = nx();
+        if (rel) { x1 += cx; y1 += cy; x2 += cx; y2 += cy; x += cx; y += cy; }
+        out..add(3)..add(x1 * sx)..add(y1 * sy)..add(x2 * sx)..add(y2 * sy)..add(x * sx)..add(y * sy);
+        cx = x; cy = y;
+        break;
+      }
+      case 'Z': {
+        out.add(4);
+        cx = startX; cy = startY;
+        if (i < tokens.length && !isCmd(tokens[i])) cmd = 'L';
+        break;
+      }
+      default:
+        i++; // unknown command: skip a token
+    }
+  }
+  return Float32List.fromList(out);
+}
+
+/// Builds the drawable path (main isolate only: ui.Path cannot cross isolates).
+ui.Path buildPath(Float32List ops) {
+  final p = ui.Path()..fillType = ui.PathFillType.nonZero;
+  var i = 0;
+  while (i < ops.length) {
+    switch (ops[i].toInt()) {
+      case 0:
+        p.moveTo(ops[i + 1], ops[i + 2]);
+        i += 3;
+        break;
+      case 1:
+        p.lineTo(ops[i + 1], ops[i + 2]);
+        i += 3;
+        break;
+      case 2:
+        p.quadraticBezierTo(ops[i + 1], ops[i + 2], ops[i + 3], ops[i + 4]);
+        i += 5;
+        break;
+      case 3:
+        p.cubicTo(ops[i + 1], ops[i + 2], ops[i + 3], ops[i + 4], ops[i + 5], ops[i + 6]);
+        i += 7;
+        break;
+      default:
+        p.close();
+        i += 1;
+    }
+  }
+  return p;
 }

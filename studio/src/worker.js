@@ -86,7 +86,7 @@ export default {
           "content-type": "application/json",
           "x-goog-api-key": env.GEMINI_API_KEY,
         },
-        body: req.body,
+        body: await req.arrayBuffer(), // corpo letto per intero: lo stream richiede "duplex" e fa cadere la funzione su Vercel
       });
       return new Response(r.body, {
         status: r.status,

@@ -31,5 +31,10 @@
       "source": "/api/:path*",
       "destination": "/api/proxy?__path=:path*"
     }
-  ]
+  ],
+  "functions": {
+    "api/proxy.js": {
+      "maxDuration": 60
+    }
+  }
 }
