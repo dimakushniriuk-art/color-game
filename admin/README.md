@@ -1,19 +1,13 @@
-# Admin — archivio opere e calendario
+# Color Game Admin
 
-Pannello per il team: archivio delle opere (scheda tipo Wikipedia, foto vere, pacchetto da colorare) e calendario delle uscite nell'app.
+Admin del team, copiato dal design Figma "Admin panel" (solo inglese, font Outfit).
 
-- **Nel sito unico:** `/admin/` (vedi README principale). **In locale:** `avvia_admin.bat` oppure `cd admin && npm install && npm run dev` → http://localhost:5180/admin/
-- **Login:** account Supabase Auth del progetto `color-game`; entrano solo le email in `team_members`.
-- **Supabase → Authentication → URL Configuration:** aggiungi l'indirizzo dell'admin ai Redirect URLs per il "link per email".
+- **Login**: email e password Supabase; entrano solo le email in `team_members`.
+- **Catalogue**: lista con filtri (All / Not scheduled / Unpublished / Published), ricerca, paginazione, menu ⋯ (Details, Edit, Publish now / Unpublish, Delete).
+  Stato calcolato dalla data di uscita: nessuna data = *Not scheduled*, data futura = *Unpublished*, data passata = *Published*.
+- **Details / Edit**: Preview (originale) e Outlined (sketch) dal pacchetto; campi Name, Author, Year, Category, Height/Width (cm), Publishing date, Source (Link, License, Reference Number, IIIF Manifest). "Fill details automatically" compila i campi da un link artic.edu.
+- **Studio**: lista condivisa dei lavori (`studio_pictures`), Upload nel catalogo, Edit apre l'editor `/studio/?id=…`, New picture apre l'editor vuoto.
 
-## Flusso
-1. Nello Studio prepari l'opera e premi **📤 Invia all'admin** (oppure scarichi lo zip).
-2. Nell'admin: **Arrivati dallo Studio → Importa** (oppure **Importa pacchetti dallo Studio** per gli zip). L'admin converte il pacchetto nel formato dell'app (`palette.json`, `regions.json`, `regions_idmap.png`, `outline.png`, `thumb.jpg`) e lo carica nel bucket pubblico `artworks`.
-3. Completi la scheda (pittore, anno, tecnica, museo, descrizione, foto vere).
-4. Nel **Calendario** scegli giorno e ora esatta. L'app chiama `get_catalog()` e vede solo le opere già uscite; ricarica da sola all'ora della prossima uscita.
+Avvio in locale: `npm install && npm run dev` (oppure `avvia_admin.bat`) → http://localhost:5180/admin/
 
-## Database (`supabase/migrations/20261122_admin_opere_calendario.sql`)
-- `artworks`: scheda, foto (`images` jsonb), percorso del pacchetto, stato (bozza/pronta/archiviata).
-- `publications`: `artwork_id`, `publish_at` (timestamptz), `featured` = disegno del giorno.
-- `get_catalog()`: funzione pubblica con le sole uscite passate + `next_at` + `daily_id`.
-- Bucket `artworks` pubblico in lettura (per URL), scrittura solo team.
+Database: `supabase/migrations/` (in particolare `20261202_figma_admin_studio.sql` per i campi Source e la tabella `studio_pictures`).

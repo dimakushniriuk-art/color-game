@@ -8,19 +8,20 @@ Trasforma un'opera d'arte in una pagina da colorare con i numeri, con colori pre
 
 | Pagina | A cosa serve |
 |---|---|
-| `/` **Laboratorio** | Il flusso completo (sotto) |
-| `/app.html` **App Colora** | Colorare toccando le zone, su PC o telefono, anche offline |
-| `/puzzle.html` | Segmentazione automatica senza AI (fino a 500 colori) |
-| `/ai.html` | Versione AI semplice |
+| `/` **New picture** | Editor dello Studio (design Figma, 7 passi), aperto dalla scheda Studio dell'admin; `?id=<lavoro>` riapre un lavoro salvato |
+| `/app.html` **App Colora** | Il gioco del passo 7 (in modalità `studio=1` la barra sta nella pagina dell'editor) |
 
-## Flusso del Laboratorio (4 passi)
+## Passi (design Figma)
 
-1. **Carica la foto** — togli la cornice col rettangolo, se c'è.
-2. **Sketch con Gemini** — 1–4 varianti, scegli con un clic (o carica uno sketch tuo). Si allinea da solo all'originale.
-3. **Segmentazione e colori** (calcolo locale) — l'originale viene diviso in pezzi col colore prevalente dei pixel reali (nessun colore inventato); poi ogni zona dello sketch riceve il suo colore. Parte da solo.
-4. **Colora** — direttamente nella pagina: tocca una zona col colore giusto e **appare il pezzo vero dell'immagine originale**. Menu ⋯: rivela l'originale / colore piatto, solo colore giusto, numeri.
+1. **Browse picture** — carica l'opera.
+2. **Sketch** — Gemini disegna lo sketch (Auto-generate, oppure modello/risoluzione/varianti + Apply). Prompt 1 con preset.
+3. **Segmentation and colors** (calcolo locale) — pezzi col colore prevalente dei pixel reali; viso; vista; contorni di Gemini; Prompt 2 alternativo.
+4. **Sketch + real overlay** — allineamento (Auto-align, Shift, Scale).
+5. **Dominant colors** — Detect color, tavolozza, zone minime, sfumature; Prompt 3 alternativo.
+6. **Color with numbers** — stile pagina, numeri.
+7. **Demo** — si colora come nell'app; **Upload to catalogue**, **Save** (lista condivisa dello Studio), **Save ZIP**.
 
-Sotto, in **Opzioni avanzate**: allineamento manuale, linee aperte, sfumature, matite reali (Faber-Castell, Prismacolor, la mia scatola), numeri, PDF A4, SVG, pacchetto ZIP. Più in basso: legenda, galleria, elaborazione in serie, gestione prompt.
+Il login è quello dell'admin: senza sessione l'editor rimanda a `/admin/`.
 
 ## App Colora
 Tocca una zona per colorarla col colore scelto in basso. Due dita / rotella per lo zoom, trascina per spostarti, ↶ annulla, 👁 tieni premuto per vedere l'originale. Opzione "solo il colore giusto". I progressi si salvano da soli.
