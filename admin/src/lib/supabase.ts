@@ -1,19 +1,21 @@
 import { createClient } from '@supabase/supabase-js';
-import { tr } from '../i18n/core';
 
-// La chiave "publishable" è pubblica per definizione: i dati sono protetti dalle regole RLS
-// (solo le email in team_members possono leggere/scrivere opere e calendario).
+// The "publishable" key is public by design: data is protected by RLS
+// (only emails in team_members can read/write artworks and the studio).
 const env = import.meta.env;
 export const SUPABASE_URL: string = env.VITE_SUPABASE_URL || 'https://vcvboeioopplfqhqpqvf.supabase.co';
 const SUPABASE_KEY: string = env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_dcPyb3gwCap83RYt-mcWig__ypgYX5S';
-export const STUDIO_URL: string = env.VITE_STUDIO_URL || '/studio/';
-export const APP_URL: string = env.VITE_APP_URL || '/';
-export const DEMO_URL: string = env.VITE_DEMO_URL || '/demo/';
+/** Studio editor (static page, same login). */
+export const STUDIO_EDITOR_URL: string = env.VITE_STUDIO_URL || '/studio/';
+/** Demo = the Flutter app, now the main site. */
+export const DEMO_URL: string = env.VITE_DEMO_URL || '/';
 
+/** Public bucket: packages and photos read by the app. */
 export const BUCKET = 'artworks';
-/** Bucket privato del team: lo Studio mette qui (inbox/) i pacchetti inviati all'admin. */
-export const INBOX_BUCKET = 'coloring';
-export const INBOX_DIR = 'inbox';
+/** Private team bucket: studio work lives in studio/<id>/. */
+export const STUDIO_BUCKET = 'coloring';
+export const studioDir = (id: string) => `studio/${id}`;
+
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 export function publicUrl(path: string | null | undefined): string | null {
@@ -23,10 +25,10 @@ export function publicUrl(path: string | null | undefined): string | null {
 
 export async function upload(path: string, data: Blob | Uint8Array, contentType: string) {
   const { error } = await supabase.storage.from(BUCKET).upload(path, data, { contentType, upsert: true, cacheControl: '31536000' });
-  if (error) throw new Error(tr('err.uploadFailed', { name: path.split('/').pop() ?? path, msg: error.message }));
+  if (error) throw new Error(`Upload of ${path.split('/').pop()} failed: ${error.message}`);
 }
 
-/** Cancella tutti i file sotto una cartella del bucket, sottocartelle comprese (es. opere/<id>/pacchetto/<versione>/…). */
+/** Deletes every file under a folder (subfolders included). */
 export async function removeFolder(prefix: string, bucket = BUCKET) {
   const files: string[] = [];
   const walk = async (dir: string) => {
@@ -39,6 +41,15 @@ export async function removeFolder(prefix: string, bucket = BUCKET) {
   await walk(prefix);
   for (let i = 0; i < files.length; i += 100) {
     const { error } = await supabase.storage.from(bucket).remove(files.slice(i, i + 100));
-    if (error) throw new Error(tr('err.deleteFailed', { msg: error.message }));
+    if (error) throw new Error(`Delete failed: ${error.message}`);
   }
+}
+
+/** Signed URLs for private studio files (thumbnails in the Studio list). */
+export async function signedUrls(paths: string[], seconds = 3600): Promise<Record<string, string>> {
+  if (!paths.length) return {};
+  const { data } = await supabase.storage.from(STUDIO_BUCKET).createSignedUrls(paths, seconds);
+  const out: Record<string, string> = {};
+  for (const d of data ?? []) if (d.signedUrl && d.path) out[d.path] = d.signedUrl;
+  return out;
 }

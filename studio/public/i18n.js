@@ -260,7 +260,7 @@
     "ix.pm.saveNew": ["Save as new", "Salva come nuovo", "Сохранить как новый"],
     "ix.pm.update": ["Update", "Aggiorna", "Обновить"],
     "ix.pm.delete": ["Delete", "Elimina", "Удалить"],
-    "ix.pre.p1.fedele": ["Faithful — tracing of the original", "Fedele — ricalco dell'originale", "Точный — обводка оригинала"],
+    "ix.pre.p1.fedele": ["Faithful tracing of the original", "Fedele — ricalco dell'originale", "Точный — обводка оригинала"],
     "ix.pre.p1.ombre": ["Faithful with shadow zones (for shading)", "Fedele con zone d'ombra (per sfumare)", "Точный с зонами теней (для растушёвки)"],
     "ix.pre.p1.decorativo": ["Decorative for adults (swirling clouds, flowers)", "Decorativo per adulti (nuvole a spirale, fiori)", "Декоративный для взрослых (завитки облаков, цветы)"],
     "ix.pre.p1.bambini": ["Simple for children (thick lines)", "Semplice per bambini (linee spesse)", "Простой для детей (толстые линии)"],
@@ -578,6 +578,7 @@
   var floating = null;           // the fixed top-right switcher (null inside iframes)
 
   function detect() {
+    return "en"; // Admin and Studio are English only (Figma design, 02/12/2026)
     try { var s = localStorage.getItem("cg_lang"); if (LANGS.indexOf(s) >= 0) return s; } catch (e) {}
     var list = [];
     try { list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""]; } catch (e) {}
@@ -729,6 +730,7 @@
   }
   function inFrame() { try { return window.self !== window.top; } catch (e) { return true; } }
   function mountSwitchers() {
+    return; // no language switcher: English only
     if (inFrame() || !document.body) return;     // embedded pages follow the parent page ("storage" event)
     if (!document.getElementById("cg-lang-css")) {
       var st = document.createElement("style"); st.id = "cg-lang-css"; st.textContent = CSS; document.head.appendChild(st);

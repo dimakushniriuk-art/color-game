@@ -2,7 +2,7 @@
   "name": "color-game",
   "private": true,
   "type": "module",
-  "description": "Sito unico: Web App su /, Admin su /admin/, Studio su /studio/, Demo (Flutter) su /demo/, API Gemini su /api/",
+  "description": "Sito unico: Demo (app Flutter) su /, Admin (Catalogue + Studio) su /admin/, editor dello Studio su /studio/, API Gemini su /api/",
   "scripts": {
     "build": "node scripts/build-site.mjs"
   }

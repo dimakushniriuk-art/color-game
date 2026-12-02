@@ -1,329 +1,244 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#b4462f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="CG Studio">
-<link rel="manifest" href="studio.webmanifest">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="studio-icon.svg" type="image/svg+xml">
 <link rel="icon" href="studio-favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="studio-apple-touch-icon.png">
-<title data-i18n="ix.pageTitle">Arte da colorare — Laboratorio</title>
-<style>
-  :root{--carta:#f6f1e7;--inchiostro:#1d1b18;--tenue:#6d665b;--linea:#d9cfbd;--accento:#b4462f;--accento2:#2f5d62;--card:#fffdf8;--ok:#2f6b3a;--err:#a12a1c}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--carta);color:var(--inchiostro);font:15px/1.45 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
-  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--linea)}
-  h1{margin:0;font-size:26px;font-weight:600} h1 span{color:var(--accento);font-style:italic}
-  nav a{font-family:system-ui,sans-serif;font-size:13px;color:var(--accento2);margin-left:10px}
-  .pw{display:flex;gap:8px;align-items:center;font-family:system-ui,sans-serif;font-size:13px}
-  input,select,textarea,button{font-family:system-ui,sans-serif;font-size:14px}
-  input[type=password],select,textarea,input[type=number]{border:1px solid var(--linea);background:#fff;border-radius:6px;padding:6px 8px}
-  button{border:1px solid var(--inchiostro);background:var(--inchiostro);color:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
-  button.sec{background:transparent;color:var(--inchiostro)}
-  button.principale{background:var(--accento);border-color:var(--accento)}
-  button:disabled{opacity:.4;cursor:not-allowed}
-  main{max-width:1600px;margin:0 auto;padding:16px 24px 60px}
-  .barra-imp{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:14px;font-family:system-ui,sans-serif}
-  .campo{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--tenue);text-transform:uppercase;letter-spacing:.6px;font-family:system-ui,sans-serif}
-  .campo .riga{display:flex;gap:8px;align-items:center}
-  .campo input[type=range]{flex:1;min-width:110px}
-  .campo output{min-width:44px;text-align:right;color:var(--inchiostro);text-transform:none;font-variant-numeric:tabular-nums}
-  .check{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--inchiostro);font-family:system-ui,sans-serif}
-  .griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  @media(max-width:1100px){.griglia{grid-template-columns:1fr 1fr}} @media(max-width:700px){.griglia{grid-template-columns:1fr}}
-  .card{background:var(--card);border:1px solid var(--linea);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:9px}
-  .card h2{margin:0;font-size:17px;font-weight:600;display:flex;gap:8px;align-items:baseline}
-  .card h2 small{font-family:system-ui,sans-serif;font-size:11px;color:var(--tenue);font-weight:400;letter-spacing:.6px;text-transform:uppercase}
-  .card h2 em{margin-left:auto;font-family:system-ui,sans-serif;font-style:normal;font-size:10px;padding:2px 6px;border-radius:10px;background:#efe6d6;color:var(--tenue)}
-  .tela{position:relative;aspect-ratio:3/4;border:1px dashed var(--linea);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;
-    background:repeating-linear-gradient(45deg,#fbf8f1,#fbf8f1 10px,#f7f2e8 10px,#f7f2e8 20px)}
-  .tela canvas,.tela img{max-width:100%;max-height:100%;object-fit:contain;display:block;background:#fff;touch-action:none}
-  .tela .vuoto{color:var(--tenue);font-family:system-ui,sans-serif;font-size:13px;text-align:center;padding:16px}
-  .tela .carica{position:absolute;inset:0;background:rgba(246,241,231,.86);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-family:system-ui,sans-serif;font-size:13px}
-  .tela.lavoro .carica{display:flex}
-  .tela.drop{border-color:var(--accento);border-style:solid}
-  .spin{width:28px;height:28px;border:3px solid var(--linea);border-top-color:var(--accento);border-radius:50%;animation:g 1s linear infinite} @keyframes g{to{transform:rotate(360deg)}}
-  #selezione{position:absolute;border:2px dashed var(--accento);background:rgba(180,70,47,.12);display:none;pointer-events:none}
-  .azioni{display:flex;flex-wrap:wrap;gap:6px}
-  details.prompt{font-family:system-ui,sans-serif;font-size:12px}
-  details.prompt textarea{width:100%;min-height:110px;margin-top:6px;font-size:12px}
-  .nota{font-family:system-ui,sans-serif;font-size:12px;color:var(--tenue)}
-  .preset{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
-  .preset select{flex:1;min-width:150px} .preset input{flex:1;min-width:120px;border:1px solid var(--linea);border-radius:6px;padding:5px 7px}
-  .preset button{padding:5px 9px;font-size:12px}
-  .card.largo{grid-column:1/-1}
-  .cornice-app{position:relative;height:min(82vh,900px);border:1px solid var(--linea);border-radius:10px;overflow:hidden;background:#e9e3d6}
-  .cornice-app iframe{width:100%;height:100%;border:0;display:block} .cornice-app .vuoto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--tenue);font-family:system-ui,sans-serif;font-size:14px;text-align:center;padding:20px}
-  details.avanzate{margin-top:16px;font-family:system-ui,sans-serif} details.avanzate>summary{cursor:pointer;font-size:15px;padding:10px 12px;background:var(--card);border:1px solid var(--linea);border-radius:10px}
-  details.avanzate .griglia{margin-top:12px}
-  .varianti{display:flex;gap:6px;flex-wrap:wrap} .varianti img{width:64px;height:84px;object-fit:contain;background:#fff;border:2px solid var(--linea);border-radius:6px;cursor:pointer}
-  .varianti img.sel{border-color:var(--accento)}
-  .lista-matite{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:3px 10px;max-height:260px;overflow:auto;margin-top:6px}
-  .lista-matite label{display:flex;gap:5px;align-items:center;font-size:12px} .lista-matite i{width:14px;height:14px;border:1px solid #0003;border-radius:3px;flex:none}
-  .galleria{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
-  .galleria figure{margin:0;background:#fff;border:1px solid var(--linea);border-radius:8px;padding:6px;font-family:system-ui,sans-serif;font-size:11px}
-  .galleria img{width:100%;height:130px;object-fit:contain;background:#faf7f0;cursor:pointer} .galleria .azioni button{padding:3px 7px;font-size:11px}
-  .col small{color:var(--tenue);font-size:10px;display:block;line-height:1.1}
-  .regola{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
-  .segbar{display:flex;flex-wrap:wrap;gap:6px}
-  .segbar #btnAutoSeg{flex:1 1 220px;font-weight:600}
-  .seginfo{font-family:system-ui,sans-serif;font-size:12px;color:var(--tenue);background:#faf6ee;border:1px solid var(--linea);border-radius:7px;padding:5px 9px;font-variant-numeric:tabular-nums}
-  .pannelli{display:flex;flex-direction:column;gap:8px}
-  .pannello{border:1px solid var(--linea);border-radius:9px;padding:6px 10px 9px;margin:0;display:flex;flex-direction:column;gap:5px}
-  .pannello legend{font-family:system-ui,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--inchiostro);padding:0 4px}
-  .pannello legend small{text-transform:none;letter-spacing:0;color:var(--tenue);margin-left:4px}
-  .cursore{display:grid;grid-template-columns:132px 1fr 64px 14px;align-items:center;gap:8px;font-family:system-ui,sans-serif;font-size:12.5px}
-  .cursore label{color:var(--inchiostro)}
-  .cursore select{grid-column:2 / span 3;min-width:0;width:100%}
-  .cursore input[type=range]{width:100%;accent-color:var(--accento)}
-  .cursore .num{width:64px;padding:3px 5px;border:1px solid var(--linea);border-radius:6px;font:inherit;font-variant-numeric:tabular-nums;text-align:right;background:#fff}
-  .cursore .num:focus{outline:2px solid var(--accento2);outline-offset:0}
-  .cursore .unita{color:var(--tenue);font-size:11px}
-  .azioni.piccole button{padding:3px 9px;font-size:12px}
-  #log{margin-top:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;white-space:pre-wrap;color:var(--tenue);max-height:170px;overflow:auto;border-top:1px solid var(--linea);padding-top:8px}
-  .ok{color:var(--ok)} .err{color:var(--err)}
-  .legenda{margin-top:16px;background:var(--card);border:1px solid var(--linea);border-radius:10px;padding:12px}
-  .legenda h3{margin:0 0 8px;font-size:17px;font-weight:600}
-  #colori{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;font-family:system-ui,sans-serif;font-size:12px}
-  .col{display:flex;align-items:center;gap:6px} .col b{min-width:26px;text-align:right} .col i{width:22px;height:22px;border-radius:4px;border:1px solid rgba(0,0,0,.2);flex:none}
-  .col span{color:var(--tenue);font-family:ui-monospace,Menlo,monospace;font-size:11px}
-</style>
+<link rel="stylesheet" href="fonts/outfit.css">
+<link rel="stylesheet" href="editor.css">
+<title>New picture — Color Game Admin</title>
 </head>
-<body>
-<header>
-  <h1><span data-i18n-html="common.brand">Arte <span>da colorare</span></span> <small class="nota" data-i18n="ix.lab">laboratorio</small></h1>
-  <div class="pw">
-    <label for="pw" data-i18n="common.password">Password</label><input type="password" id="pw" placeholder="password app" data-i18n-placeholder="common.appPassword">
-    <button class="sec" id="btnCheck" data-i18n="common.verify">Verifica</button><span id="statoPw"></span>
-    <nav><a href="app.html" data-i18n="ix.navApp">🎨 App Colora</a><a href="puzzle.html" data-i18n="ix.navPuzzle">Puzzle senza AI</a><a href="ai.html" data-i18n="ix.navAi">AI semplice</a></nav>
+<body class="senza-foto">
+<header class="topbar">
+  <a class="brand" href="/admin/#/catalogue">Color Game Admin</a>
+  <nav class="segmented"><a href="/admin/#/catalogue">Catalogue</a><a class="on" href="/admin/#/studio">Studio</a></nav>
+  <div class="who">
+    <a class="btn dark" href="/" target="_blank" rel="noopener">Demo</a>
+    <span id="chi"></span>
+    <button class="btn outline" id="btnEsci" type="button">Exit</button>
   </div>
 </header>
+<div class="toast" id="toast" hidden></div>
 
-<main>
-  <div class="griglia">
-    <!-- 0. ORIGINALE -->
-    <section class="card">
-      <h2>1 <small data-i18n="ix.s1.title">Carica la foto</small></h2>
-      <div class="tela" id="telaOrig"><div class="vuoto" data-i18n-html="ix.s1.empty">Trascina qui l'opera<br>oppure usa il pulsante</div><div id="selezione"></div></div>
-      <div class="segbar">
-        <input type="file" id="fileOrig" accept="image/*" hidden>
-        <button class="principale" id="btnFile" data-i18n="ix.s1.pick">📂 Scegli immagine…</button>
-        <button class="sec" id="btnAutoCornice" disabled data-i18n="ix.s1.autoFrame" data-i18n-title="ix.s1.autoFrameT" title="Trova da sola la cornice o il bordo uniforme attorno al quadro e lo toglie">⚡ Togli la cornice (auto)</button>
-      </div>
-      <div class="seginfo" id="infoFoto" data-i18n="ix.s1.noImage">Nessuna immagine</div>
-      <div class="pannelli">
-        <fieldset class="pannello"><legend data-i18n-html="ix.crop.legend">Ritaglio <small>trascina sul quadro o scrivi i valori</small></legend>
-          <div class="cursore" data-i18n-title="ix.crop.leftT" title="Bordo sinistro del ritaglio"><label for="ritX" data-i18n="ix.crop.left">Da sinistra</label><input type="range" id="ritX" min="0" max="95" step="0.5" value="0"><input type="number" class="num" data-per="ritX" min="0" max="95" step="0.5" value="0"><span class="unita">%</span><output id="ritXOut" hidden></output></div>
-          <div class="cursore" data-i18n-title="ix.crop.topT" title="Bordo alto del ritaglio"><label for="ritY" data-i18n="ix.crop.top">Dall'alto</label><input type="range" id="ritY" min="0" max="95" step="0.5" value="0"><input type="number" class="num" data-per="ritY" min="0" max="95" step="0.5" value="0"><span class="unita">%</span><output id="ritYOut" hidden></output></div>
-          <div class="cursore" data-i18n-title="ix.crop.widthT" title="Larghezza del ritaglio"><label for="ritW" data-i18n="ix.crop.width">Larghezza</label><input type="range" id="ritW" min="5" max="100" step="0.5" value="100"><input type="number" class="num" data-per="ritW" min="5" max="100" step="0.5" value="100"><span class="unita">%</span><output id="ritWOut" hidden></output></div>
-          <div class="cursore" data-i18n-title="ix.crop.heightT" title="Altezza del ritaglio"><label for="ritH" data-i18n="ix.crop.height">Altezza</label><input type="range" id="ritH" min="5" max="100" step="0.5" value="100"><input type="number" class="num" data-per="ritH" min="5" max="100" step="0.5" value="100"><span class="unita">%</span><output id="ritHOut" hidden></output></div>
-          <div class="azioni">
-            <button class="principale" id="btnRitaglia" disabled data-i18n="ix.crop.apply">✂ Applica ritaglio</button>
-            <button class="sec" id="btnAnnullaRit" disabled data-i18n="ix.crop.reset">↺ Immagine intera</button>
-          </div>
-        </fieldset>
-        <fieldset class="pannello"><legend data-i18n-html="ix.fmt.legend">Formato <small>lo sketch di Gemini esce in questo formato</small></legend>
-          <div class="cursore"><label for="formato" data-i18n="ix.fmt.label">Formato</label><select id="formato"><option value="auto" data-i18n="ix.fmt.auto">Automatico (il più vicino)</option><option value="1:1">1:1</option><option value="2:3">2:3</option><option value="3:2">3:2</option><option value="3:4">3:4</option><option value="4:3">4:3</option><option value="4:5">4:5</option><option value="5:4">5:4</option><option value="9:16">9:16</option><option value="16:9">16:9</option><option value="21:9">21:9</option></select></div>
-        </fieldset>
-      </div>
-      <div class="nota" data-i18n="ix.s1.note">Il ritaglio si vede subito sul quadro; con "Applica" riparte lo sketch (richiesta a Gemini).</div>
-    </section>
+<main class="content">
+  <div class="title-row"><h1 class="title" id="titolo">New picture</h1></div>
 
-    <!-- 1. SKETCH -->
-    <section class="card">
-      <h2>2 <small data-i18n="ix.s2.title">Sketch con Gemini</small><em>Gemini</em></h2>
-      <div class="tela" id="telaSketch"><div class="vuoto" data-i18n="ix.s2.empty">Qui comparirà lo sketch in bianco e nero</div><div class="carica"><div class="spin"></div><span id="caricaSketch" data-i18n="ix.s2.drawing">Gemini sta disegnando… (20–60 s)</span></div></div>
-      <div class="segbar">
-        <button class="principale" id="btnAutoSketch" disabled data-i18n="ix.s2.auto" data-i18n-title="ix.s2.autoT" title="Genera più varianti e sceglie la migliore (Gemini le confronta con l'originale)">⚡ Sketch migliore (auto)</button>
-        <button class="sec" id="btnSketch" disabled data-i18n="ix.s2.gen">✎ Genera sketch</button>
+  <!-- STEP 1 -->
+  <section class="step" id="step1">
+    <h2 class="step-head"><i>1</i>Step 1: Browse picture</h2>
+    <div class="step-body solo">
+      <div class="tela" id="telaOrig">
+        <div class="vuoto drop">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9c9c9c" stroke-width="1.3" stroke-linecap="round"><rect x="3.5" y="9" width="11.5" height="11.5" rx="1.5"/><path d="M9 3.5h1.5M13.5 3.5H15M18 3.5a2.5 2.5 0 0 1 2.5 2.5M20.5 9v1.5M20.5 13.5V15M9 6V3.5"/></svg>
+          <span>Browse or drag and drop</span>
+          <button class="btn outline" id="btnFile" type="button">Browse</button>
+        </div>
+        <div id="selezione"></div>
       </div>
-      <div class="seginfo" id="infoSketch">—</div>
-      <div id="varianti" class="varianti"></div>
-      <div class="pannelli">
-        <fieldset class="pannello"><legend data-i18n-html="ix.gem.legend">Gemini <small>vale per tutte le richieste a Gemini</small></legend>
-          <div class="cursore"><label for="modello" data-i18n="ix.gem.model">Modello</label><select id="modello">
-        <option value="gemini-nano-banana-2.1" data-i18n="ix.gem.m1">Nano Banana 2.1 (consigliato)</option>
-        <option value="gemini-3-pro-image" data-i18n="ix.gem.m2">Nano Banana Pro (più preciso, costa di più)</option>
-        <option value="gemini-3.1-flash-image">Nano Banana 2</option>
-        <option value="gemini-3.1-flash-lite-image" data-i18n="ix.gem.m4">Nano Banana 2 Lite (economico)</option>
-      </select></div>
-          <div class="cursore"><label for="risoluzione" data-i18n="ix.gem.res">Risoluzione</label><select id="risoluzione"><option value="1K" data-i18n="ix.gem.r1">1K (economica)</option><option value="2K" selected data-i18n="ix.gem.r2">2K (stampa A4)</option><option value="4K" data-i18n="ix.gem.r4">4K (costosa)</option></select></div>
-          <div class="cursore" data-i18n-title="ix.gem.variantsT" title="Quante varianti generare insieme con 'Genera sketch' (l'auto ne fa almeno 3)"><label for="nVarianti" data-i18n="ix.gem.variants">Varianti</label><input type="range" id="nVarianti" min="1" max="4" step="1" value="1"><input type="number" class="num" data-per="nVarianti" min="1" max="4" step="1" value="1"><span class="unita"></span><output id="nVariantiOut" hidden></output></div>
-          <label class="check" data-i18n-title="ix.gem.autoStartT" title="Appena carichi la foto parte lo sketch, poi la segmentazione"><input type="checkbox" id="autoSketch" checked> <span data-i18n="ix.gem.autoStart">Parti da solo dopo la foto</span></label>
-        </fieldset>
-      </div>
-      <div class="azioni piccole">
-        <input type="file" id="fileSketch" accept="image/*" hidden>
-        <button class="sec" id="btnCaricaSketch" data-i18n="ix.s2.upload">Carica il mio sketch…</button>
-        <button class="sec" id="dlSketch" disabled data-i18n="common.download">Scarica</button>
-      </div>
-      <details class="prompt"><summary data-i18n="ix.s2.prompt">Prompt 1 — sketch (stile del disegno)</summary><textarea id="p1"></textarea></details>
-    </section>
-
-    <!-- 2. SEGMENTATA -->
-    <section class="card">
-      <h2>3 <small data-i18n="ix.s3.title">Segmentazione e colori</small><em data-i18n="ix.s3.local">calcolo locale</em></h2>
-      <div class="tela" id="telaSeg"><div class="vuoto" id="vuotoSeg" data-i18n="ix.s3.empty">Si calcola dopo lo sketch (passo 2): l'originale diviso in pezzi col colore prevalente, con lo sketch sopra</div><div class="carica"><div class="spin"></div><span id="caricaSeg" data-i18n="ix.s3.working">Segmentazione…</span></div></div>
-      <div class="segbar">
-        <button class="principale" id="btnAutoSeg" data-i18n="ix.s3.auto" data-i18n-title="ix.s3.autoT" title="Prova molte combinazioni sull'immagine e sceglie le impostazioni più fedeli (con la password, Gemini sceglie tra le 3 migliori)">⚡ Impostazioni migliori (auto)</button>
-        <button class="sec" id="btnPerfeziona" data-i18n="ix.s3.advice" data-i18n-title="ix.s3.adviceT" title="Gemini guarda il risultato e suggerisce correzioni (i colori restano quelli reali)">✨ Consiglio di Gemini</button>
-        <button class="sec" id="btnConsigliati" data-i18n="ix.s3.defaults" data-i18n-title="ix.s3.defaultsT" title="Riporta i cursori a valori equilibrati e fedeli">↺ Valori consigliati</button>
-      </div>
-      <div class="seginfo" id="segInfo">—</div>
-      <div class="pannelli">
-        <fieldset class="pannello"><legend data-i18n-html="ix.pieces.legend">Pezzi <small>si aggiorna mentre muovi</small></legend>
-          <div class="cursore" data-i18n-title="ix.pieces.colorsT" title="Quanti colori reali può usare il disegno"><label for="segK" data-i18n="ix.pieces.colors">Colori</label><input type="range" id="segK" min="2" max="500" step="1" value="120"><input type="number" class="num" data-per="segK" min="2" max="500" step="1" value="120"><span class="unita"></span><output id="segKOut" hidden></output></div>
-          <div class="cursore" data-i18n-title="ix.pieces.detailT" title="Più alto = forme più articolate"><label for="segKd" data-i18n="ix.pieces.detail">Dettaglio delle forme</label><input type="range" id="segKd" min="2" max="120" step="1" value="60"><input type="number" class="num" data-per="segKd" min="2" max="120" step="1" value="60"><span class="unita"></span><output id="segKdOut" hidden></output></div>
-          <div class="cursore" data-i18n-title="ix.pieces.minT" title="Nessun pezzo più piccolo di questa % dell'immagine"><label for="segMinPct" data-i18n="ix.pieces.min">Pezzo minimo</label><input type="range" id="segMinPct" min="0.02" max="0.5" step="0.01" value="0.07"><input type="number" class="num" data-per="segMinPct" min="0.02" max="0.5" step="0.01" value="0.07"><span class="unita">%</span><output id="segMinPctOut" hidden></output></div>
-          <div class="cursore" data-i18n-title="ix.pieces.smoothT" title="Ammorbidisce le sfumature prima di dividere"><label for="segSmooth" data-i18n="ix.pieces.smooth">Morbidezza</label><input type="range" id="segSmooth" min="0" max="4" step="1" value="1"><input type="number" class="num" data-per="segSmooth" min="0" max="4" step="1" value="1"><span class="unita"></span><output id="segSmoothOut" hidden></output></div>
-          <div class="cursore" data-i18n-title="ix.pieces.followT" title="Quante linee dello sketch diventano confini (anche le più corte con valori alti)"><label for="segSegui" data-i18n="ix.pieces.follow">Segui lo sketch</label><input type="range" id="segSegui" min="0" max="100" step="1" value="60"><input type="number" class="num" data-per="segSegui" min="0" max="100" step="1" value="60"><span class="unita"></span><output id="segSeguiOut" hidden></output></div>
-          <label class="check"><input type="checkbox" id="segSpessore" checked> <span data-i18n="ix.pieces.thin">Niente strisce sottili (spessore minimo)</span></label>
-        </fieldset>
-        <fieldset class="pannello"><legend data-i18n-html="ix.face.legend">Viso <small>pezzi più piccoli ammessi</small></legend>
-          <div class="cursore" data-i18n-title="ix.face.minT" title="Nelle zone viso i pezzi possono scendere fino a questa %"><label for="segMinViso" data-i18n="ix.face.min">Pezzo minimo nel viso</label><input type="range" id="segMinViso" min="0.005" max="0.07" step="0.005" value="0.02"><input type="number" class="num" data-per="segMinViso" min="0.005" max="0.07" step="0.005" value="0.02"><span class="unita">%</span><output id="segMinVisoOut" hidden></output></div>
-          <div class="azioni">
-            <button class="sec" id="btnTrovaViso" data-i18n="ix.face.find" data-i18n-title="ix.face.findT" title="Gemini trova i visi nell'opera">🔍 Trova il viso (Gemini)</button>
-            <button class="sec" id="btnSegnaViso" data-i18n="ix.face.mark" data-i18n-title="ix.face.markT" title="Trascina un rettangolo sul viso nel riquadro qui sopra">▭ Segna a mano</button>
-            <button class="sec" id="btnTogliViso" data-i18n="ix.face.clear">✕ Togli</button>
-          </div>
-        </fieldset>
-        <fieldset class="pannello"><legend data-i18n-html="ix.view.legend">Vista <small>solo come si vede, istantaneo</small></legend>
-          <div class="cursore"><label for="segVista" data-i18n="ix.view.show">Mostra</label><select id="segVista"><option value="pezzi" data-i18n="ix.view.pieces">Pezzi col colore prevalente</option><option value="fine" data-i18n="ix.view.fine">Pixel col colore prevalente (più fine)</option></select></div>
-          <div class="cursore" data-i18n-title="ix.view.realT" title="Solo anteprima: mostra la luce dell'originale dentro i pezzi"><label for="segReal" data-i18n="ix.view.real">Realismo (luci e ombre)</label><input type="range" id="segReal" min="0" max="100" step="1" value="65"><input type="number" class="num" data-per="segReal" min="0" max="100" step="1" value="65"><span class="unita">%</span><output id="segRealOut" hidden></output></div>
-          <div class="azioni"><label class="check"><input type="checkbox" id="segSketchSopra" checked> <span data-i18n="ix.view.sketch">Sketch</span></label><label class="check"><input type="checkbox" id="segBordi"> <span data-i18n="ix.view.borders">Contorni dei pezzi</span></label></div>
-        </fieldset>
-      </div>
-      <div class="azioni piccole">
-        <button class="sec" id="btnSegLoc" disabled data-i18n="ix.s3.recalc">Ricalcola</button>
-        <input type="file" id="fileSeg" accept="image/*" hidden>
-        <button class="sec" id="btnCaricaSeg" data-i18n="ix.s3.load">Carica…</button>
-        <button class="sec" id="dlSeg" disabled data-i18n="common.download">Scarica</button>
-      </div>
-      <div class="nota" data-i18n="ix.s3.note">Nessun colore inventato: tutti i colori vengono dai pixel dell'originale e vengono assegnati alle zone dello sketch.</div>
-      <div class="azioni"><label class="check"><input type="checkbox" id="perfContorni"> <span data-i18n="ix.s3.gemOutlines">anche i contorni disegnati da Gemini (solo i confini, non i colori)</span></label><button class="sec" id="btnTogliMappa" style="padding:3px 8px;font-size:12px" data-i18n="ix.s3.gemOutlinesOff">togli contorni Gemini</button></div>
-      <div class="nota" id="statoPerf"></div>
-      <div class="nota" id="statoColori"></div>
-      <details class="prompt"><summary data-i18n="ix.alt.summary">Alternativa con Gemini (ridisegna l'immagine: non fedele)</summary>
-        <label class="check" style="margin-top:6px"><input type="checkbox" id="segConSketch" checked> <span data-i18n="ix.alt.useSketch">Usa lo sketch del passo 1 come guida</span></label>
-        <div class="azioni" style="margin-top:6px"><button class="sec" id="btnSeg" disabled data-i18n="ix.alt.gen">Genera con Gemini</button></div>
-        <textarea id="p2"></textarea></details>
-    </section>
-
-    <!-- 4. COLORA -->
-    <section class="card largo">
-      <h2>4 <small data-i18n="ix.s4.title">Colora — tocca una zona col colore giusto: appare il pezzo dell'originale</small></h2>
-      <div class="cornice-app"><iframe id="frameApp" data-i18n-title="ix.s4.frameTitle" title="Colora" src="about:blank"></iframe><div class="vuoto" id="vuotoApp" data-i18n="ix.s4.empty">Qui comparirà il disegno da colorare quando sketch e segmentazione sono pronti.</div></div>
-      <div class="azioni">
-        <select id="zone4" data-i18n-title="ix.s4.zonesT" title="Quali zone si colorano"><option value="seg" data-i18n="ix.s4.zSeg">Zone = pezzi della segmentazione (passo 3)</option><option value="sketch" data-i18n="ix.s4.zSketch">Zone = aree dello sketch (passo 2)</option></select>
-        <label class="check"><input type="checkbox" id="linee4" checked> <span data-i18n="ix.s4.lines">Sovrapponi le linee dello sketch</span></label>
-        <button class="principale" id="btnSchermo" disabled data-i18n="ix.s4.full">Apri a schermo intero</button>
-        <button class="principale" id="btnAdmin" disabled style="background:var(--ok);border-color:var(--ok)" data-i18n="ix.s4.send">📤 Invia all'admin</button>
-        <button class="sec" id="btnZip4" disabled data-i18n="ix.s4.zip" data-i18n-title="ix.s4.zipT" title="Scarica sul computer lo stesso pacchetto che si invia all'admin">⬇ Salva zip</button>
-        <a id="vaiAdmin" href="/admin/#/opere" style="display:none;font-family:system-ui;font-size:13px;align-self:center" data-i18n="ix.s4.openAdmin">Apri l'admin →</a>
-        <button class="sec" id="btnRigenera4" disabled data-i18n="ix.s4.regen">Ricrea dal passo 3</button>
-        <span class="nota" data-i18n="ix.s4.menuNote">Nel menu ⋯ dell'app: "Rivela l'originale" oppure colore piatto, "solo il colore giusto", numeri.</span>
-      </div>
-    </section>
-  </div>
-
-  <details class="avanzate"><summary data-i18n="ix.adv.summary">Opzioni avanzate: allineamento, zone e colori, numeri, stampa e pacchetti</summary>
-  <div class="griglia">
-    <!-- 3a. SOVRAPPOSIZIONE -->
-    <section class="card">
-      <h2>3 <small data-i18n="ix.ov.title">Sovrapposizione sketch + reale</small></h2>
-      <div class="tela" id="telaOver"><div class="vuoto" data-i18n="ix.ov.empty">Serve lo sketch (passo 1)</div></div>
-      <div class="regola">
-        <label class="campo"><span data-i18n="ix.ov.opacity">Trasparenza sketch</span><span class="riga"><input type="range" id="opac" min="0" max="100" value="70"><output id="opacOut"></output></span></label>
-        <label class="campo"><span data-i18n="ix.ov.source">Fonte dei colori</span>
-          <select id="fonte"><option value="seg" data-i18n="ix.ov.srcSeg">Segmentata (passo 3)</option><option value="orig" data-i18n="ix.ov.srcOrig">Immagine reale</option></select></label>
-        <label class="campo"><span data-i18n="ix.ov.dx">Sposta X</span><span class="riga"><input type="range" id="dx" min="-60" max="60" value="0"><output id="dxOut"></output></span></label>
-        <label class="campo"><span data-i18n="ix.ov.dy">Sposta Y</span><span class="riga"><input type="range" id="dy" min="-60" max="60" value="0"><output id="dyOut"></output></span></label>
-        <label class="campo"><span data-i18n="ix.ov.scale">Scala</span><span class="riga"><input type="range" id="sc" min="90" max="110" value="100" step="0.5"><output id="scOut"></output></span></label>
-        <div class="campo"><button class="sec" id="btnAzzera" data-i18n="ix.ov.reset">Azzera allineamento</button></div>
-      </div>
-      <div class="azioni"><button class="principale" id="btnAllinea" disabled data-i18n="ix.ov.auto">Allinea automaticamente</button><span class="nota" id="statoAllinea"></span></div>
-      <div class="nota" data-i18n="ix.ov.note">Se le linee non coincidono con il quadro, correggi con Sposta/Scala guardando questa anteprima.</div>
-    </section>
-
-    <!-- 3b. COLORATA A SEGMENTI -->
-    <section class="card">
-      <h2>3 <small data-i18n="ix.dom.title">Colori prevalenti</small><em data-i18n="ix.s3.local">calcolo locale</em></h2>
-      <div class="tela" id="telaCol"><div class="vuoto" data-i18n="ix.dom.empty">Qui ogni zona dello sketch prende il colore che prevale nell'immagine reale</div><div class="carica"><div class="spin"></div><span id="caricaCol" data-i18n="ix.dom.working">Calcolo…</span></div></div>
-      <div class="regola">
-        <label class="campo"><span data-i18n="ix.dom.maxColors">Massimo colori</span><span class="riga"><input type="range" id="kRange" min="2" max="500" value="60"><input type="number" id="kNum" min="2" max="500" value="60" style="width:64px"></span></label>
-        <label class="campo"><span data-i18n="ix.dom.threshold">Soglia linee</span><span class="riga"><input type="range" id="soglia" min="60" max="230" value="150"><output id="sogliaOut"></output></span></label>
-        <label class="campo"><span data-i18n="ix.dom.close">Chiudi buchi linee</span><span class="riga"><input type="range" id="chiusura" min="0" max="3" value="1"><output id="chiusuraOut"></output></span></label>
-        <label class="campo"><span data-i18n="ix.dom.gap">Collega linee aperte (px)</span><span class="riga"><input type="range" id="gap" min="0" max="30" value="10"><output id="gapOut"></output></span></label>
-        <label class="campo"><span data-i18n="ix.dom.palette">Tavolozza</span>
-          <select id="tavolozza"><option value="libera" data-i18n="ix.dom.palFree">Colori liberi (dall'immagine)</option><option value="faber120">Faber-Castell Polychromos 120</option><option value="prisma150">Prismacolor Premier 150</option><option value="prisma24">Prismacolor Premier 24</option><option value="mia" data-i18n="ix.dom.palMine">La mia scatola…</option></select></label>
-        <label class="campo"><span data-i18n="ix.dom.minArea">Zona minima (px)</span><span class="riga"><input type="range" id="minArea" min="5" max="400" value="30"><output id="minAreaOut"></output></span></label>
-        <label class="campo"><span data-i18n="ix.dom.tones">Sfumature (toni per zona)</span><span class="riga"><input type="range" id="toni" min="1" max="5" value="3"><output id="toniOut"></output></span></label>
-        <label class="campo"><span data-i18n="ix.dom.view">Vista colorata</span>
-          <select id="vista"><option value="piatta" data-i18n="ix.dom.viewFlat">Piatta (un colore per zona)</option><option value="morbida" data-i18n="ix.dom.viewSoft">Morbida (sfumature reali)</option></select></label>
-      </div>
-      <details class="prompt" id="boxMia"><summary data-i18n="ix.box.summary">La mia scatola di matite (scegli quelle che hai)</summary>
-        <div class="azioni" style="margin-top:6px"><select id="miaMarca"><option value="faber120">Faber-Castell Polychromos</option><option value="prisma150">Prismacolor Premier</option></select>
-          <button class="sec" id="miaTutte" data-i18n="ix.box.all">Tutte</button><button class="sec" id="miaNessuna" data-i18n="ix.box.none">Nessuna</button><span class="nota" id="miaConta"></span></div>
-        <div id="miaLista" class="lista-matite"></div>
-      </details>
-      <label class="check"><input type="checkbox" id="lineeSopra" checked> <span data-i18n="ix.dom.linesOn">Mostra le linee sopra i colori</span></label>
-      <div class="azioni">
-        <button class="principale" id="btnColori" disabled data-i18n="ix.dom.detect">Rileva colori</button>
-        <button class="sec" id="btnColGemini" disabled data-i18n="ix.dom.gemColor" data-i18n-title="ix.dom.gemColorT" title="Alternativa: fa colorare lo sketch a Gemini">Colora con Gemini</button>
-        <button class="sec" id="dlCol" disabled data-i18n="common.download">Scarica</button>
-        <button class="sec" id="prCol" disabled data-i18n="common.printA4">Stampa A4</button>
-      </div>
-      <details class="prompt"><summary data-i18n="ix.dom.prompt3">Prompt 3 — colorazione con Gemini (alternativa)</summary><textarea id="p3"></textarea></details>
-    </section>
-
-    <!-- 3c. DA COLORARE NUMERATA -->
-    <section class="card">
-      <h2>4 <small data-i18n="ix.num.title">Da colorare con numeri</small></h2>
-      <div class="tela" id="telaNum"><div class="vuoto" data-i18n="ix.num.empty">Qui comparirà lo sketch con il numero del colore in ogni zona</div></div>
-      <div class="regola">
-        <label class="campo"><span data-i18n="ix.num.style">Stile pagina</span>
-          <select id="stilePagina"><option value="linee" data-i18n="ix.num.styleLines">Linee + numeri</option><option value="grigi" data-i18n="ix.num.styleGray">Scala di grigi (guida delle ombre)</option></select></label>
-        <label class="campo"><span data-i18n="ix.num.toneLines">Linee delle sfumature</span>
-          <select id="lineeToni"><option value="tratteggio" data-i18n="ix.num.dashed">Tratteggiate</option><option value="grigio" data-i18n="ix.num.lightGray">Grigio chiaro</option><option value="nessuna" data-i18n="ix.num.hidden">Nascoste</option></select></label>
-        <label class="check"><input type="checkbox" id="numeri" checked> <span data-i18n="ix.num.numbers">Numeri nelle zone</span></label>
-        <label class="campo"><span data-i18n="ix.num.size">Grandezza numeri</span><span class="riga"><input type="range" id="fsMax" min="8" max="40" value="22"><output id="fsMaxOut"></output></span></label>
-      </div>
-      <div class="azioni">
-        <button class="sec" id="dlNum" disabled data-i18n="common.download">Scarica</button>
-        <button class="sec" id="prNum" disabled data-i18n="common.printA4">Stampa A4</button>
-        <button class="sec" id="prLeg" disabled data-i18n="ix.num.printLegend">Stampa legenda</button>
-      </div>
-      <div class="azioni"><button class="sec" id="dlSvg" disabled data-i18n="ix.num.svg">Scarica SVG (vettoriale)</button><button class="sec" id="dlPdf" disabled data-i18n="ix.num.pdf">Scarica PDF A4</button></div>
-      <button class="principale" id="btnPacchetto" disabled data-i18n="ix.num.pack">⬇ Scarica pacchetto per app (.zip)</button>
-      <button class="principale" id="btnApp" disabled style="background:var(--accento2);border-color:var(--accento2)" data-i18n="ix.num.app">🎨 Colora nell'app</button>
-      <div class="nota" data-i18n="ix.num.note">Il pacchetto contiene tutte le immagini, la mappa delle zone, la tavolozza e un file dati (JSON) pronto per un'app di colorazione.</div>
-    </section>
-  </div>
-  </details>
-
-  <section class="legenda"><h3><span data-i18n="ix.leg.title">Legenda colori</span> <small class="nota" id="infoLeg"></small></h3><div id="colori" class="nota" data-i18n="ix.leg.empty">Dopo "Rileva colori" qui trovi i colori numerati (1 = il più usato).</div></section>
-  <section class="legenda"><h3><span data-i18n="ix.gal.title">Galleria</span> <small class="nota" data-i18n="ix.gal.sub">opere salvate in questo browser (riaprirle non costa nulla)</small></h3>
-    <div class="azioni"><button class="sec" id="btnSalvaGal" disabled data-i18n="ix.gal.save">Salva l'opera attuale</button>
-      <label class="check"><input type="checkbox" id="autoSalva" checked> <span data-i18n="ix.gal.auto">Salva da sola dopo ogni sketch Gemini</span></label>
-      <input type="file" id="fileSerie" accept="image/*" multiple hidden><button class="principale" id="btnSerie" data-i18n="ix.gal.batch">Elabora in serie…</button>
-      <label class="check"><input type="checkbox" id="serieZip" checked> <span data-i18n="ix.gal.batchZip">scarica il pacchetto di ogni opera</span></label><span class="nota" id="statoSerie"></span></div>
-    <div id="galleria" class="galleria"></div>
-  </section>
-  <details class="prompt" style="margin-top:12px"><summary data-i18n="ix.pm.summary">Gestione prompt: esporta, importa, ripristina</summary>
-    <div class="azioni" style="margin-top:6px">
-      <button class="sec" id="btnEsportaPreset" data-i18n="ix.pm.export">Esporta i miei prompt (.json)</button>
-      <input type="file" id="fileImporta" accept=".json,application/json" hidden>
-      <button class="sec" id="btnImportaPreset" data-i18n="ix.pm.import">Importa prompt…</button>
-      <button class="sec" id="btnResetPrompt" data-i18n="ix.pm.reset">Ricarica i prompt predefiniti nei 3 riquadri</button>
+      <input type="file" id="fileOrig" accept="image/*" hidden>
     </div>
-    <div class="nota" data-i18n="ix.pm.note">I prompt salvati restano in questo browser. Esportali per non perderli o per usarli su un altro PC.</div>
-  </details>
-  <div id="log"></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step dopo-foto" id="step2">
+    <h2 class="step-head"><i>2</i>Step 2: Sketch</h2>
+    <div class="step-body">
+      <div class="tela" id="telaSketch"><div class="vuoto">The black-and-white sketch will appear here</div><div class="carica"><div class="spin"></div><span id="caricaSketch">Gemini is drawing… (20–60 s)</span></div></div>
+      <div class="controls pannelli w424">
+        <div class="bar"><button class="btn accent" id="btnAutoSketch" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/></svg>Auto-generate</button></div>
+        <div class="group">
+          <h3>Manual settings</h3>
+          <div class="row sel"><label for="modello">Model</label><span class="select"><select id="modello">
+            <option value="gemini-nano-banana-2.1">Nano Banana 2.1 (recommended)</option>
+            <option value="gemini-3-pro-image">Nano Banana Pro (more precise, costs more)</option>
+            <option value="gemini-3.1-flash-image">Nano Banana 2</option>
+            <option value="gemini-3.1-flash-lite-image">Nano Banana 2 Lite (cheap)</option>
+          </select></span></div>
+          <div class="row sel"><label for="risoluzione">Resolution</label><span class="select"><select id="risoluzione"><option value="1K">1K (cheap)</option><option value="2K" selected>2K (A4 print)</option><option value="4K">4K (expensive)</option></select></span></div>
+          <div class="row sel short"><label for="nVarianti">Variants</label><span class="select"><select id="nVarianti"><option>1</option><option>2</option><option>3</option><option>4</option></select></span></div>
+          <div><button class="btn light" id="btnSketch" type="button" disabled>Apply</button></div>
+        </div>
+        <div class="group prompt" data-prompt="p1">
+          <button class="fold" type="button">Prompt 1<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="fold-body"><textarea id="p1" class="input"></textarea></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step dopo-foto" id="step3">
+    <h2 class="step-head"><i>3</i>Step 3: Segmentation and colors</h2>
+    <div class="step-body">
+      <div class="tela" id="telaSeg"><div class="vuoto" id="vuotoSeg">Calculated after the sketch (step 2)</div><div class="carica"><div class="spin"></div><span id="caricaSeg">Segmentation…</span></div></div>
+      <div class="controls pannelli w448">
+        <div class="bar">
+          <button class="btn accent" id="btnAutoSeg" type="button"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/></svg>Auto-generate</button>
+          <button class="btn light" id="btnConsigliati" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>Reset</button>
+        </div>
+        <div class="group">
+          <h3>Pieces</h3>
+          <div class="row"><label for="segK">Colours</label><input type="range" id="segK" min="2" max="500" step="1" value="120"><span class="numbox"><input type="number" class="num" data-per="segK" min="2" max="500" step="1" value="120"></span><output id="segKOut" hidden></output></div>
+          <div class="row"><label for="segKd">Shape detail</label><input type="range" id="segKd" min="2" max="120" step="1" value="60"><span class="numbox"><input type="number" class="num" data-per="segKd" min="2" max="120" step="1" value="60"></span><output id="segKdOut" hidden></output></div>
+          <div class="row"><label for="segMinPct">Minimum segment size</label><input type="range" id="segMinPct" min="0.02" max="0.5" step="0.01" value="0.07"><span class="numbox"><input type="number" class="num" data-per="segMinPct" min="0.02" max="0.5" step="0.01" value="0.07"><em>%</em></span><output id="segMinPctOut" hidden></output></div>
+          <div class="row"><label for="segSmooth">Smoothness</label><input type="range" id="segSmooth" min="0" max="4" step="1" value="1"><span class="numbox"><input type="number" class="num" data-per="segSmooth" min="0" max="4" step="1" value="1"></span><output id="segSmoothOut" hidden></output></div>
+          <div class="row"><label for="segSegui">Follow sketch</label><input type="range" id="segSegui" min="0" max="100" step="1" value="60"><span class="numbox"><input type="number" class="num" data-per="segSegui" min="0" max="100" step="1" value="60"></span><output id="segSeguiOut" hidden></output></div>
+          <label class="check"><input type="checkbox" id="segSpessore" checked><span>No thin strips (minimum thickness)</span></label>
+        </div>
+        <div class="group">
+          <h3>Face</h3>
+          <div class="row"><label for="segMinViso">Minimum segment size</label><input type="range" id="segMinViso" min="0.005" max="0.07" step="0.005" value="0.02"><span class="numbox"><input type="number" class="num" data-per="segMinViso" min="0.005" max="0.07" step="0.005" value="0.02"><em>%</em></span><output id="segMinVisoOut" hidden></output></div>
+          <div class="btns"><button class="btn outline" id="btnTrovaViso" type="button">Find the face (Gemini)</button><button class="btn outline" id="btnSegnaViso" type="button">Mark by hand</button><button class="btn outline" id="btnTogliViso" type="button">Remove</button></div>
+        </div>
+        <div class="group">
+          <h3>View</h3>
+          <div class="row sel"><label for="segVista">Show</label><span class="select"><select id="segVista"><option value="pezzi">Pieces with the dominant color</option><option value="fine">Pixels with the dominant color</option></select></span></div>
+          <div class="row"><label for="segReal">Realism</label><input type="range" id="segReal" min="0" max="100" step="1" value="65"><span class="numbox"><input type="number" class="num" data-per="segReal" min="0" max="100" step="1" value="65"><em>%</em></span><output id="segRealOut" hidden></output></div>
+          <div class="checks"><label class="check"><input type="checkbox" id="segSketchSopra" checked><span>Sketch</span></label><label class="check"><input type="checkbox" id="segBordi"><span>Piece outlines</span></label></div>
+        </div>
+        <div class="group"><label class="check"><input type="checkbox" id="perfContorni"><span>The outlines drawn by Gemini (boundaries only, not colors)</span></label></div>
+        <div class="group prompt" data-prompt="p2">
+          <button class="fold muted" type="button">Prompt 2: Alternative with Gemini (redraws the image: not faithful)<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="fold-body">
+            <label class="check"><input type="checkbox" id="segConSketch" checked><span>Use the sketch from step 2 as a guide</span></label>
+            <textarea id="p2" class="input"></textarea>
+            <div class="btns"><button class="btn light" id="btnSeg" type="button" disabled>Generate with Gemini</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="step dopo-foto chiudibile chiuso" id="step4">
+    <h2 class="step-head"><button type="button" class="arrow" aria-label="Open or close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></button><i>4</i>Step 4: Sketch + real overlay</h2>
+    <div class="step-body">
+      <div class="tela" id="telaOver"><div class="vuoto">Needs the sketch (step 2)</div></div>
+      <div class="controls pannelli w424">
+        <div class="bar">
+          <button class="btn accent" id="btnAllinea" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/></svg>Auto-align</button>
+          <button class="btn light" id="btnAzzera" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>Reset</button>
+        </div>
+        <div class="group">
+          <div class="row"><label for="opac">Sketch transparency</label><input type="range" id="opac" min="0" max="100" value="70"><span class="numbox"><input type="number" class="num" data-per="opac" min="0" max="100" value="70"><em>%</em></span><output id="opacOut" hidden></output></div>
+          <div class="row"><label for="dx">Shift X</label><input type="range" id="dx" min="-60" max="60" value="0"><span class="numbox"><input type="number" class="num" data-per="dx" data-scala="0.1" min="-6" max="6" step="0.1" value="0"><em>%</em></span><output id="dxOut" hidden></output></div>
+          <div class="row"><label for="dy">Shift Y</label><input type="range" id="dy" min="-60" max="60" value="0"><span class="numbox"><input type="number" class="num" data-per="dy" data-scala="0.1" min="-6" max="6" step="0.1" value="0"><em>%</em></span><output id="dyOut" hidden></output></div>
+          <div class="row"><label for="sc">Scale</label><input type="range" id="sc" min="90" max="110" value="100" step="0.5"><span class="numbox"><input type="number" class="num" data-per="sc" min="90" max="110" step="0.5" value="100"><em>%</em></span><output id="scOut" hidden></output></div>
+          <div class="row sel"><label for="fonte">Color source</label><span class="select"><select id="fonte"><option value="seg">Segment (step 3)</option><option value="orig">Real image</option></select></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="step dopo-foto chiudibile chiuso" id="step5">
+    <h2 class="step-head"><button type="button" class="arrow" aria-label="Open or close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></button><i>5</i>Step 5: Dominant colors</h2>
+    <div class="step-body">
+      <div class="tela" id="telaCol"><div class="vuoto">Each sketch zone takes the color that prevails in the real image</div><div class="carica"><div class="spin"></div><span id="caricaCol">Calculating…</span></div></div>
+      <div class="controls pannelli w424">
+        <div class="bar">
+          <button class="btn accent" id="btnColori" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/></svg>Detect color</button>
+          <button class="btn light" id="btnResetCol" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>Reset</button>
+        </div>
+        <div class="group">
+          <div class="row"><label for="kRange">Maximum color</label><input type="range" id="kRange" min="2" max="500" value="60"><span class="numbox"><input type="number" class="num" id="kNum" min="2" max="500" value="60"></span></div>
+          <div class="row"><label for="soglia">Line threshold</label><input type="range" id="soglia" min="60" max="230" value="150"><span class="numbox"><input type="number" class="num" data-per="soglia" min="60" max="230" value="150"></span><output id="sogliaOut" hidden></output></div>
+          <div class="row"><label for="chiusura">Close line gaps</label><input type="range" id="chiusura" min="0" max="3" value="1"><span class="numbox"><input type="number" class="num" data-per="chiusura" min="0" max="3" value="1"></span><output id="chiusuraOut" hidden></output></div>
+          <div class="row"><label for="gap">Join open lines (px)</label><input type="range" id="gap" min="0" max="30" value="10"><span class="numbox"><input type="number" class="num" data-per="gap" min="0" max="30" value="10"></span><output id="gapOut" hidden></output></div>
+          <div class="row sel"><label for="tavolozza">Palette</label><span class="select"><select id="tavolozza"><option value="libera">Free colors (from the image)</option><option value="faber120">Faber-Castell Polychromos 120</option><option value="prisma150">Prismacolor Premier 150</option><option value="prisma24">Prismacolor Premier 24</option></select></span></div>
+          <div class="row"><label for="minArea">Minimum zone (px)</label><input type="range" id="minArea" min="5" max="400" value="30"><span class="numbox"><input type="number" class="num" data-per="minArea" min="5" max="400" value="30"></span><output id="minAreaOut" hidden></output></div>
+          <div class="row"><label for="toni">Shades (tones per zone)</label><input type="range" id="toni" min="1" max="5" value="3"><span class="numbox"><input type="number" class="num" data-per="toni" min="1" max="5" value="3"></span><output id="toniOut" hidden></output></div>
+          <div class="row sel"><label for="vista">Colored view</label><span class="select"><select id="vista"><option value="piatta">Flat (one color per zone)</option><option value="morbida">Soft (real shading)</option></select></span></div>
+          <label class="check"><input type="checkbox" id="lineeSopra" checked><span>Show the lines above the colors</span></label>
+        </div>
+        <div class="group prompt" data-prompt="p3">
+          <button class="fold muted" type="button">Prompt 3 — coloring with Gemini (alternative)<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="fold-body">
+            <textarea id="p3" class="input"></textarea>
+            <div class="btns"><button class="btn light" id="btnColGemini" type="button" disabled>Color with Gemini</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section class="step dopo-foto chiudibile chiuso" id="step6">
+    <h2 class="step-head"><button type="button" class="arrow" aria-label="Open or close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg></button><i>6</i>Step 6: Color with numbers</h2>
+    <div class="step-body">
+      <div class="tela" id="telaNum"><div class="vuoto">The sketch with the color number in every zone will appear here</div></div>
+      <div class="controls pannelli w424">
+        <div class="group">
+          <div class="row sel"><label for="stilePagina">Page style</label><span class="select"><select id="stilePagina"><option value="linee">Lines and numbers</option><option value="grigi">Grayscale (shadow guide)</option></select></span></div>
+          <div class="row sel"><label for="lineeToni">Shade lines</label><span class="select"><select id="lineeToni"><option value="tratteggio">Dashed</option><option value="grigio">Light gray</option><option value="nessuna">Hidden</option></select></span></div>
+          <div class="row"><label for="fsMax">Number size</label><input type="range" id="fsMax" min="8" max="40" value="22"><span class="numbox"><input type="number" class="num" data-per="fsMax" min="8" max="40" value="22"></span><output id="fsMaxOut" hidden></output></div>
+          <label class="check"><input type="checkbox" id="numeri" checked><span>Show numbers in the zones</span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 7 -->
+  <section class="step dopo-foto" id="step7">
+    <h2 class="step-head"><i>7</i>Step 7: Demo</h2>
+    <div class="demo">
+      <div class="demo-bar">
+        <span class="select demo-zone"><select id="zone4"><option value="seg">Zones - segmentation pieces (step 3)</option><option value="sketch">Zones - sketch areas (step 2)</option></select></span>
+        <label class="check"><input type="checkbox" id="linee4" checked><span>Overlay the sketch lines</span></label>
+        <span class="spacer"></span>
+        <label class="switch"><input type="checkbox" id="tbOrig"><i></i><span>Show original</span></label>
+        <button class="btn dark" id="tbRestart" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>Restart</button>
+        <div class="dd" id="ddFit">
+          <button class="btn outline" type="button">Fit to screen<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="dd-menu"><button type="button" data-zoom="fit">Fit to screen</button><button type="button" data-zoom="in">Zoom in</button><button type="button" data-zoom="out">Zoom out</button></div>
+        </div>
+        <div class="dd" id="ddMore">
+          <button class="btn outline" type="button">More<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="dd-menu checks-menu">
+            <label class="check"><input type="checkbox" data-opt="optRivela" checked><span>Reveal the original (instead of the flat color)</span></label>
+            <label class="check"><input type="checkbox" data-opt="optGuidato" checked><span>Only the right color</span></label>
+            <label class="check"><input type="checkbox" data-opt="optEvidenzia" checked><span>Highlight the zones of the chosen color</span></label>
+            <label class="check"><input type="checkbox" data-opt="optNumeri" checked><span>Show the numbers</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="demo-frame"><iframe id="frameApp" title="Demo" src="about:blank"></iframe><div class="vuoto" id="vuotoApp">The picture to color appears here when the sketch and the segmentation are ready.</div></div>
+    </div>
+    <div class="finali">
+      <button class="btn dark" id="btnAdmin" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 4 10.5 9.5 16"/><path d="M4 10.5h9.5a6.5 6.5 0 0 1 6.5 6.5v2"/></svg>Upload to catalogue</button>
+      <button class="btn light" id="btnSalva" type="button" disabled>Save</button>
+      <button class="btn light" id="btnZip4" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5"/><path d="M4 19.5h16"/></svg>Save ZIP</button>
+    </div>
+  </section>
 </main>
+
+<!-- Engine controls not shown in the design: kept hidden so the engine keeps working with its defaults. -->
+<div hidden id="nascosti">
+  <button id="btnAutoCornice"></button><div id="infoFoto"></div>
+  <input type="range" id="ritX" min="0" max="95" step="0.5" value="0"><output id="ritXOut"></output>
+  <input type="range" id="ritY" min="0" max="95" step="0.5" value="0"><output id="ritYOut"></output>
+  <input type="range" id="ritW" min="5" max="100" step="0.5" value="100"><output id="ritWOut"></output>
+  <input type="range" id="ritH" min="5" max="100" step="0.5" value="100"><output id="ritHOut"></output>
+  <button id="btnRitaglia"></button><button id="btnAnnullaRit"></button>
+  <select id="formato"><option value="auto">auto</option><option value="1:1">1:1</option><option value="2:3">2:3</option><option value="3:2">3:2</option><option value="3:4">3:4</option><option value="4:3">4:3</option><option value="4:5">4:5</option><option value="5:4">5:4</option><option value="9:16">9:16</option><option value="16:9">16:9</option><option value="21:9">21:9</option></select>
+  <div id="infoSketch"></div><div id="varianti"></div><input type="checkbox" id="autoSketch" checked><output id="nVariantiOut"></output>
+  <input type="file" id="fileSketch" accept="image/*"><button id="btnCaricaSketch"></button><button id="dlSketch"></button>
+  <button id="btnPerfeziona"></button><div id="segInfo"></div><button id="btnSegLoc"></button><input type="file" id="fileSeg" accept="image/*"><button id="btnCaricaSeg"></button><button id="dlSeg"></button>
+  <button id="btnTogliMappa"></button><div id="statoPerf"></div><div id="statoColori"></div><div id="statoAllinea"></div>
+  <select id="miaMarca"><option value="faber120">Faber-Castell</option><option value="prisma150">Prismacolor</option></select><button id="miaTutte"></button><button id="miaNessuna"></button><span id="miaConta"></span><div id="miaLista"></div>
+  <button id="dlCol"></button><button id="prCol"></button>
+  <button id="dlNum"></button><button id="prNum"></button><button id="prLeg"></button><button id="dlSvg"></button><button id="dlPdf"></button><button id="btnPacchetto"></button><button id="btnApp"></button>
+  <button id="btnSchermo"></button><a id="vaiAdmin" href="/admin/#/studio"></a><button id="btnRigenera4"></button>
+  <div id="colori"></div><span id="infoLeg"></span>
+  <button id="btnSalvaGal"></button><input type="checkbox" id="autoSalva" checked><input type="file" id="fileSerie" multiple><button id="btnSerie"></button><input type="checkbox" id="serieZip"><span id="statoSerie"></span><div id="galleria"></div>
+  <button id="btnEsportaPreset"></button><input type="file" id="fileImporta"><button id="btnImportaPreset"></button><button id="btnResetPrompt"></button>
+  <input id="pw"><button id="btnCheck"></button><span id="statoPw"></span>
+  <div id="log"></div>
+</div>
 
 <script src="i18n.js"></script>
 <script src="vendor/supabase-2.119.2.js"></script>
@@ -357,7 +272,8 @@ const st = { visi: [], img: null, crop: null, sel: null, base: null, ratio: "3:4
 
 // ---------- utilità ----------
 const tt = (k, p) => I18N.t(k, p), KK = I18N.K, T = (id, k, p) => I18N.set($(id), k, p);
-function log(key, cls, params) { const d = document.createElement("div"), ts = Date.now(); if (cls) d.className = cls; I18N.reg(d, () => new Date(ts).toLocaleTimeString(I18N.locale) + "  " + tt(key, params)); $("log").prepend(d); }
+function log(key, cls, params) { const d = document.createElement("div"), ts = Date.now(); if (cls) d.className = cls; I18N.reg(d, () => new Date(ts).toLocaleTimeString(I18N.locale) + "  " + tt(key, params)); $("log").prepend(d); if (cls === "err") avvisa(tt(key, params)); }
+let tAvviso = null; function avvisa(testo, tipo = "err") { const t = $("toast"); t.textContent = testo; t.className = "toast " + tipo; t.hidden = false; clearTimeout(tAvviso); tAvviso = setTimeout(() => (t.hidden = true), tipo === "err" ? 8000 : 3000); }
 function salva(k, v) { try { localStorage.setItem("lab_" + k, v); } catch (e) {} }
 function leggi(k) { try { return localStorage.getItem("lab_" + k); } catch (e) { return null; } }
 function caricaImg(src) { return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; }); }
@@ -377,6 +293,7 @@ function aggiorna() {
   ["dlCol", "prCol", "dlNum", "prNum", "prLeg"].forEach((id) => ($(id).disabled = !st.res && !(id === "dlCol" && st.colGemini)));
   $("btnPacchetto").disabled = $("btnApp").disabled = $("dlSvg").disabled = $("dlPdf").disabled = !st.res;
   $("btnAllinea").disabled = !st.base || !st.sketch; $("btnAutoSketch").disabled = !st.base || occ; $("btnAutoCornice").disabled = !st.img || occ; $("btnSalvaGal").disabled = !st.base;
+  $("btnSalva").disabled = !st.base || !!st.salvando; $("btnAdmin").disabled = !st.pronto7 || !!st.salvando; document.body.classList.toggle("senza-foto", !st.base);
 }
 
 // ---------- originale, ritaglio e formato Gemini ----------
@@ -388,7 +305,7 @@ function avviaDopoFoto() {
 }
 function apriOrig(f) {
   if (!f || !f.type.startsWith("image/")) return log("ix.l.notImage", "err");
-  st.nome = f.name.replace(/\.[^.]+$/, "");
+  st.nome = f.name.replace(/\.[^.]+$/, ""); st.cloudId = st.idOpera = null; st.pronto7 = false; history.replaceState(null, "", location.pathname);
   const fr = new FileReader();
   fr.onload = async () => {
     try { st.img = await caricaImg(fr.result); } catch (e) { return log("ix.l.badFormat", "err"); }
@@ -414,7 +331,7 @@ function preparaBase() {
 (() => { // selezione col mouse/dito
   const tela = $("telaOrig"); let start = null;
   const punto = (e) => { const cv = $("cvOrig"), r = cv.getBoundingClientRect(); return { x: Math.min(Math.max(e.clientX - r.left, 0), r.width), y: Math.min(Math.max(e.clientY - r.top, 0), r.height), r }; };
-  tela.addEventListener("pointerdown", (e) => { if (!$("cvOrig")) return; start = punto(e); tela.setPointerCapture(e.pointerId); e.preventDefault(); });
+  tela.addEventListener("pointerdown", (e) => { if (!$("cvOrig") || !st.ritaglioAttivo) return; start = punto(e); tela.setPointerCapture(e.pointerId); e.preventDefault(); });
   tela.addEventListener("pointermove", (e) => { if (!start) return; const p = punto(e), tr = tela.getBoundingClientRect();
     const x = Math.min(start.x, p.x), y = Math.min(start.y, p.y), w = Math.abs(p.x - start.x), h = Math.abs(p.y - start.y), s = $("selezione");
     s.style.display = "block"; s.style.left = (p.r.left - tr.left + x) + "px"; s.style.top = (p.r.top - tr.top + y) + "px"; s.style.width = w + "px"; s.style.height = h + "px";
@@ -726,13 +643,14 @@ $("btnTrovaViso").onclick = async () => {
   finally { btn.disabled = false; }
 };
 // ---------- cursori + caselle numeriche: si può trascinare o scrivere il valore ----------
-function sincronizzaNumeri() { document.querySelectorAll(".num[data-per]").forEach((n) => { const r = $(n.dataset.per); if (r && document.activeElement !== n) n.value = r.value; }); }
+const scalaDi = (n) => Number(n.dataset.scala || 1), mostraNum = (n, r) => { const k = scalaDi(n); n.value = k === 1 ? r.value : Math.round(Number(r.value) * k * 100) / 100; };
+function sincronizzaNumeri() { document.querySelectorAll(".num[data-per]").forEach((n) => { const r = $(n.dataset.per); if (r && document.activeElement !== n) mostraNum(n, r); }); }
 document.querySelectorAll(".num[data-per]").forEach((n) => {
   const r = $(n.dataset.per);
-  r.addEventListener("input", () => { if (document.activeElement !== n) n.value = r.value; });
-  const applica = () => { if (n.value === "") return; let v = Number(n.value); if (isNaN(v)) return; v = Math.min(Number(r.max), Math.max(Number(r.min), v)); if (String(v) === r.value) return; r.value = v; r.dispatchEvent(new Event("input")); };
+  r.addEventListener("input", () => { if (document.activeElement !== n) mostraNum(n, r); });
+  const applica = () => { if (n.value === "") return; let v = Number(n.value) / scalaDi(n); if (isNaN(v)) return; v = Math.min(Number(r.max), Math.max(Number(r.min), v)); if (String(v) === r.value) return; r.value = v; r.dispatchEvent(new Event("input")); };
   n.addEventListener("input", applica);
-  n.addEventListener("change", () => { applica(); n.value = r.value; });
+  n.addEventListener("change", () => { applica(); mostraNum(n, r); });
   n.addEventListener("keydown", (e) => { if (e.key === "Enter") n.blur(); });
 });
 // i valori cambiati dal programma (consigliati, auto, Gemini) aggiornano anche le caselle
@@ -1066,35 +984,88 @@ function db() { return new Promise((ok, ko) => { const r = indexedDB.open("arte-
 async function dbOp(modo, fn) { const d = await db(); return new Promise((ok, ko) => { const t = d.transaction("opere", modo), s = t.objectStore("opere"), r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); }); }
 const blobDi = (cv, tipo = "image/png", q) => new Promise((ok) => cv.toBlob(ok, tipo, q));
 const IMPOST = ["soglia", "chiusura", "gap", "minArea", "toni", "kNum", "tavolozza", "dx", "dy", "sc", "fonte", "vista", "stilePagina", "lineeToni"];
-async function salvaGalleria(silenzioso) {
-  if (!st.base) return; if (!st.idOpera) st.idOpera = "o" + Date.now().toString(36);
-  const th = document.createElement("canvas"), src = st.sketch || st.base, k = 260 / Math.max(src.width, src.height); th.width = Math.round(src.width * k); th.height = Math.round(src.height * k);
-  const tg = th.getContext("2d"); tg.fillStyle = "#fff"; tg.fillRect(0, 0, th.width, th.height); tg.drawImage(src, 0, 0, th.width, th.height);
-  const rec = { id: st.idOpera, nome: st.nome, data: Date.now(), ratio: st.ratio, mini: th.toDataURL("image/jpeg", 0.8),
-    base: await blobDi(st.base, "image/jpeg", 0.93), sketch: st.sketch ? await blobDi(canvasDa(st.sketch)) : null, seg: st.seg ? await blobDi(canvasDa(st.seg)) : null,
-    impostazioni: Object.fromEntries(IMPOST.map((id) => [id, $(id).value])), prompt: { p1: $("p1").value, p2: $("p2").value, p3: $("p3").value } };
-  try { await dbOp("readwrite", (s) => s.put(rec)); if (!silenzioso) log("ix.l.galSaved", "ok", { name: st.nome }); disegnaGalleria(); } catch (e) { log("ix.l.galSaveErr", "err", { m: e.message }); }
-}
-async function disegnaGalleria() {
-  let lista = []; try { lista = (await dbOp("readonly", (s) => s.getAll())) || []; } catch (e) {}
-  lista.sort((a, b) => b.data - a.data);
-  $("galleria").innerHTML = lista.length ? "" : '<div class="nota" data-i18n="ix.gal.none">' + tt("ix.gal.none") + "</div>";
-  for (const o of lista) { const f = document.createElement("figure");
-    f.innerHTML = `<img src="${o.mini}" title="${tt("ix.gal.open")}"><div><b></b><br>${new Date(o.data).toLocaleString(I18N.locale)}${o.sketch ? "" : " · " + tt("ix.gal.noSketch")}</div><div class="azioni"><button class="sec" data-a="apri">${tt("ix.gal.open")}</button><button class="sec" data-a="del">${tt("ix.gal.delete")}</button></div>`;
-    f.querySelector("b").textContent = o.nome;
-    f.querySelector("img").onclick = () => apriDaGalleria(o.id); f.querySelector("[data-a=apri]").onclick = () => apriDaGalleria(o.id);
-    f.querySelector("[data-a=del]").onclick = async () => { await dbOp("readwrite", (s) => s.delete(o.id)); disegnaGalleria(); };
-    $("galleria").appendChild(f); }
-}
+// ---------- shared Studio list: table studio_pictures + private bucket coloring/studio/<id>/ ----------
+// (before: a gallery saved only in this browser)
+const IMPOST_ALTRE = ["segK", "segKd", "segMinPct", "segMinViso", "segSmooth", "segSegui", "segReal", "segVista", "opac", "zone4", "modello", "risoluzione", "nVarianti"];
+const SPUNTE = ["segSpessore", "segSketchSopra", "segBordi", "perfContorni", "lineeSopra", "numeri", "linee4"];
+const dirStudio = (id) => "studio/" + id;
 const imgDaBlob = (b) => (b ? caricaImg(URL.createObjectURL(b)) : null);
-async function apriDaGalleria(id) {
-  const o = await dbOp("readonly", (s) => s.get(id)); if (!o) return;
-  st.idOpera = o.id; st.visi = []; st.nome = o.nome; st.crop = null; st.res = null; st.colGemini = null; st.variantiSketch = null; mostraVarianti();
-  st.img = await imgDaBlob(o.base); preparaBase();
-  st.sketch = await imgDaBlob(o.sketch); st.seg = await imgDaBlob(o.seg);
+async function caricaFile(percorso, blob, tipo) {
+  const { error } = await window.team.client.storage.from("coloring").upload(percorso, blob, { contentType: tipo, upsert: true });
+  if (error) throw new Error(error.message);
+}
+function miniaturaJpg(src, lato = 400) {
+  const k = lato / Math.max(src.width, src.height), c = document.createElement("canvas");
+  c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+  return blobDi(c, "image/jpeg", 0.85);
+}
+/** Saves the work in the shared Studio list. With the package (step 7) when it is ready. Returns the id. */
+async function salvaNelloStudio(conPacchetto) {
+  if (!st.base) return null;
+  if (!window.team || !window.team.utente) { log("ix.l.needTeam", "err"); return null; }
+  if (st.salvando) return st.salvando;
+  const lavoro = (async () => {
+    aggiorna();
+    const settings = Object.fromEntries([...IMPOST, ...IMPOST_ALTRE].map((id) => [id, $(id).value]));
+    SPUNTE.forEach((id) => (settings[id] = $(id).checked));
+    const riga = { name: st.nome || "Untitled", settings, prompts: { p1: $("p1").value, p2: $("p2").value, p3: $("p3").value }, has_sketch: !!st.sketch };
+    const db = window.team.client;
+    if (!st.cloudId) {
+      const { data, error } = await db.from("studio_pictures").insert(riga).select("id").single();
+      if (error) throw new Error(error.message);
+      st.cloudId = st.idOpera = data.id; history.replaceState(null, "", "?id=" + data.id);
+    }
+    const dir = dirStudio(st.cloudId);
+    await caricaFile(dir + "/base.jpg", await blobDi(st.base, "image/jpeg", 0.93), "image/jpeg");
+    await caricaFile(dir + "/thumb.jpg", await miniaturaJpg(st.base), "image/jpeg");
+    if (st.sketch) {
+      await caricaFile(dir + "/sketch.png", await blobDi(canvasDa(st.sketch)), "image/png");
+      await caricaFile(dir + "/outline.jpg", await miniaturaJpg(st.sketch), "image/jpeg");
+    }
+    if (st.seg) await caricaFile(dir + "/seg.png", await blobDi(canvasDa(st.seg)), "image/png");
+    if (conPacchetto && st.pronto7) {
+      const { blob } = await zipPassoQuattro();
+      await caricaFile(dir + "/package.zip", blob, "application/zip");
+      riga.has_package = true;
+    }
+    const { error } = await db.from("studio_pictures").update(riga).eq("id", st.cloudId);
+    if (error) throw new Error(error.message);
+    return st.cloudId;
+  })();
+  st.salvando = lavoro; aggiorna();
+  try { return await lavoro; }
+  catch (e) { avvisa("Save failed: " + e.message); return null; }
+  finally { st.salvando = null; aggiorna(); }
+}
+// called after every Gemini sketch (it costs money: never lose it)
+async function salvaGalleria() { return salvaNelloStudio(false); }
+function disegnaGalleria() {}
+async function apriDalloStudio(id) {
+  const db = window.team.client, dir = dirStudio(id);
+  const { data: o, error } = await db.from("studio_pictures").select("*").eq("id", id).single();
+  if (error) throw new Error(error.message);
+  const scarica = async (n) => { const { data } = await db.storage.from("coloring").download(dir + "/" + n); return data || null; };
+  const [base, sketch, seg] = await Promise.all(["base.jpg", "sketch.png", "seg.png"].map(scarica));
+  if (!base) throw new Error("The original picture of this work is missing.");
+  st.cloudId = st.idOpera = o.id; st.visi = []; st.nome = o.name; st.crop = null; st.res = null; st.colGemini = null; st.variantiSketch = null; mostraVarianti();
+  for (const [k, v] of Object.entries(o.settings || {})) { const el = $(k); if (!el) continue; if (el.type === "checkbox") el.checked = !!v; else el.value = v; }
+  $("kRange").value = $("kNum").value;
+  for (const [k, v] of Object.entries(o.prompts || {})) if ($(k) && v) $(k).value = v;
+  $("titolo").textContent = o.name; document.title = o.name + " — Color Game Admin";
+  st.img = await imgDaBlob(base); preparaBase();
+  st.sketch = await imgDaBlob(sketch); st.seg = await imgDaBlob(seg);
   if (st.sketch) mostra("telaSketch", canvasDa(st.sketch)); if (st.seg) mostra("telaSeg", canvasDa(st.seg));
-  for (const [k, v] of Object.entries(o.impostazioni || {})) if ($(k)) $(k).value = v; $("kRange").value = $("kNum").value; etichette(); disegnaOverlay();
-  log("ix.l.galOpened", "ok", { name: o.nome }); await segmentaLocale(); window.scrollTo({ top: 0, behavior: "smooth" });
+  etichette(); sincronizzaNumeri(); disegnaOverlay(); aggiorna();
+  if (st.sketch) await segmentaLocale();
+}
+async function avvioEditor() {
+  if (!window.team) return avvisa("Login library not loaded");
+  await window.team.pronto;
+  if (!window.team.utente) { location.replace("/admin/"); return; }
+  $("chi").textContent = window.team.utente.email || "";
+  const id = new URLSearchParams(location.search).get("id");
+  if (id) { try { await apriDalloStudio(id); } catch (e) { avvisa(e.message); } }
 }
 $("btnSalvaGal").onclick = () => salvaGalleria(false);
 
@@ -1123,23 +1094,31 @@ let predefiniti = leggiJSON("default", {});
 const nomeP = (pid, x) => (x.base ? tt("ix.pre." + pid + "." + x.id) : x.nome);
 const tuttiPreset = (pid) => [...PRESET_BASE[pid].map((x) => ({ ...x, base: true })), ...(mieiPreset[pid] || [])];
 const presetDefault = (pid) => tuttiPreset(pid).find((x) => x.id === predefiniti[pid]) || tuttiPreset(pid)[0];
-function creaGestore(pid) {
-  const ta = $(pid), box = document.createElement("div"); box.className = "preset";
-  box.innerHTML = `<select data-i18n-title="ix.pm.saved"></select><button class="sec" data-a="def" data-i18n="ix.pm.default" data-i18n-title="ix.pm.defaultT"></button>
-    <input data-i18n-placeholder="ix.pm.newName"><button class="sec" data-a="nuovo" data-i18n="ix.pm.saveNew"></button>
-    <button class="sec" data-a="agg" data-i18n="ix.pm.update"></button><button class="sec" data-a="del" data-i18n="ix.pm.delete"></button>`;
-  ta.after(box); I18N.apply(box);
-  const sel = box.querySelector("select"), nome = box.querySelector("input");
-  const riempi = (selId) => { sel.innerHTML = tuttiPreset(pid).map((x) => `<option value="${x.id}">${x.id === predefiniti[pid] || (!predefiniti[pid] && x === tuttiPreset(pid)[0]) ? "★ " : ""}${x.base ? "" : "• "}${nomeP(pid, x)}</option>`).join(""); if (selId) sel.value = selId; };
+function creaGestore(pid) { // prompt presets: select · text · "Set as default" · Save as new / Save changes / Delete
+  const ta = $(pid), sel = document.createElement("select"), giu = document.createElement("span"), sotto = document.createElement("div");
+  sel.className = "input"; giu.className = "select"; giu.appendChild(sel); ta.before(giu);
+  sotto.className = "preset";
+  sotto.innerHTML = `<label class="switch"><input type="checkbox" data-a="def"><i></i><span>Set as default</span></label>
+    <div class="btns"><button class="btn light" type="button" data-a="nuovo">Save as new</button><button class="btn outline" type="button" data-a="agg">Save changes</button><button class="btn outline" type="button" data-a="del">Delete</button></div>`;
+  ta.after(sotto);
+  const def = sotto.querySelector("[data-a=def]");
+  const corrente = () => tuttiPreset(pid).find((y) => y.id === sel.value);
+  const riempi = (selId) => {
+    sel.innerHTML = tuttiPreset(pid).map((x) => `<option value="${x.id}"></option>`).join("");
+    [...sel.options].forEach((o, i) => (o.textContent = nomeP(pid, tuttiPreset(pid)[i])));
+    if (selId) sel.value = selId;
+    const x = corrente(); def.checked = !!x && presetDefault(pid).id === x.id;
+    sotto.querySelector("[data-a=agg]").disabled = sotto.querySelector("[data-a=del]").disabled = !x || x.base;
+  };
   riempi(leggi(pid + "_sel") || presetDefault(pid).id);
-  sel.onchange = () => { const x = tuttiPreset(pid).find((y) => y.id === sel.value); if (x) { ta.value = x.testo; salva(pid, x.testo); salva(pid + "_sel", x.id); log("ix.l.promptSel", null, { n: pid.slice(1), name: nomeP(pid, x) }); } };
-  box.addEventListener("click", (e) => {
-    const a = e.target.dataset.a; if (!a) return; const x = tuttiPreset(pid).find((y) => y.id === sel.value);
-    if (a === "nuovo") { const n = nome.value.trim(); if (!n) { nome.focus(); return log("ix.l.needName", "err"); }
-      const id = "u" + Date.now().toString(36); (mieiPreset[pid] = mieiPreset[pid] || []).push({ id, nome: n, testo: ta.value }); salvaJSON("presets", mieiPreset); nome.value = ""; riempi(id); salva(pid + "_sel", id); log("ix.l.promptSaved", "ok", { name: n }); }
-    if (a === "agg") { if (!x || x.base) return log("ix.l.builtinNoEdit", "err"); x.testo = ta.value; salvaJSON("presets", mieiPreset); log("ix.l.promptUpdated", "ok", { name: x.nome }); }
-    if (a === "del") { if (!x || x.base) return log("ix.l.builtinNoDelete", "err"); mieiPreset[pid] = mieiPreset[pid].filter((y) => y.id !== x.id); if (predefiniti[pid] === x.id) delete predefiniti[pid]; salvaJSON("presets", mieiPreset); salvaJSON("default", predefiniti); riempi(presetDefault(pid).id); sel.onchange(); log("ix.l.promptDeleted", null, { name: x.nome }); }
-    if (a === "def") { if (!x) return; predefiniti[pid] = x.id; salvaJSON("default", predefiniti); riempi(x.id); log("ix.l.promptDefault", "ok", { name: nomeP(pid, x) }); }
+  sel.onchange = () => { const x = corrente(); if (x) { ta.value = x.testo; salva(pid, x.testo); salva(pid + "_sel", x.id); riempi(x.id); } };
+  def.onchange = () => { const x = corrente(); if (!x) return; if (def.checked) predefiniti[pid] = x.id; else delete predefiniti[pid]; salvaJSON("default", predefiniti); riempi(x.id); };
+  sotto.addEventListener("click", (e) => {
+    const a = e.target.closest("button") && e.target.closest("button").dataset.a; if (!a) return; const x = corrente();
+    if (a === "nuovo") { const n = (window.prompt("Name of the new prompt") || "").trim(); if (!n) return;
+      const id = "u" + Date.now().toString(36); (mieiPreset[pid] = mieiPreset[pid] || []).push({ id, nome: n, testo: ta.value }); salvaJSON("presets", mieiPreset); riempi(id); salva(pid + "_sel", id); avvisa("Prompt saved", "info"); }
+    if (a === "agg") { if (!x || x.base) return; x.testo = ta.value; salvaJSON("presets", mieiPreset); avvisa("Prompt updated", "info"); }
+    if (a === "del") { if (!x || x.base || !confirm(`Delete the prompt "${x.nome}"?`)) return; mieiPreset[pid] = mieiPreset[pid].filter((y) => y.id !== x.id); if (predefiniti[pid] === x.id) delete predefiniti[pid]; salvaJSON("presets", mieiPreset); salvaJSON("default", predefiniti); riempi(presetDefault(pid).id); sel.onchange(); }
   });
   ta.value = leggi(pid) || presetDefault(pid).testo; ta.oninput = () => salva(pid, ta.value);
   return { riempi, refresh: () => riempi(sel.value) };
@@ -1281,8 +1260,8 @@ async function aggiornaColora() {
   if ($("zone4").value === "seg") { if (!st.segRes) return; await recordDaSegmentazione(id); }
   else { if (!st.res) return; await apriInApp({ id, incorporato: true }); }
   st.idApp = id;
-  $("frameApp").src = "app.html?id=" + id + "&incorporato=1&t=" + Date.now(); $("vuotoApp").style.display = "none";
-  $("btnSchermo").disabled = $("btnRigenera4").disabled = $("btnAdmin").disabled = $("btnZip4").disabled = false;
+  $("frameApp").src = "app.html?id=" + id + "&incorporato=1&studio=1&t=" + Date.now(); $("vuotoApp").style.display = "none"; $("frameApp").onload = () => window.sincronizzaDemo && window.sincronizzaDemo();
+  st.pronto7 = true; $("btnSchermo").disabled = $("btnRigenera4").disabled = $("btnAdmin").disabled = $("btnZip4").disabled = false;
 }
 $("btnSchermo").onclick = () => window.open("app.html?id=" + st.idApp, "_blank");
 // passo 4 → admin: invia esattamente il disegno del blocco 4 (zone scelte, linee, colori, originale)
@@ -1319,21 +1298,12 @@ async function zipPassoQuattro() {
   const nome = (rec.nome || "opera").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "opera";
   return { blob, nome, titolo: rec.nome };
 }
+// "Upload to catalogue": save in the shared Studio list (with the step 7 package), then the admin puts it in the catalogue
 $("btnAdmin").onclick = async () => {
-  if (!window.team || !window.team.utente) return log("ix.l.needTeam", "err");
-  const btn = $("btnAdmin"); btn.disabled = true;
-  try {
-    log("ix.l.adminPrep");
-    const { blob, nome, titolo } = await zipPassoQuattro();
-    const percorso = `inbox/${new Date().toISOString().replace(/[:.]/g, "-")}_${nome}.zip`;
-    log("ix.l.adminSend", null, { mb: (blob.size / 1048576).toFixed(1) });
-    const { error } = await window.team.client.storage.from("coloring").upload(percorso, blob, { contentType: "application/zip" });
-    if (error) throw new Error(error.message);
-    log("ix.l.adminSent", "ok", { name: titolo });
-    if (window.team.sito) $("vaiAdmin").style.display = "";
-  } catch (e) { log("ix.l.adminErr", "err", { m: e.message }); }
-  btn.disabled = false;
+  const id = await salvaNelloStudio(true);
+  if (id) location.href = "/admin/#/studio/" + id + "/upload";
 };
+$("btnSalva").onclick = async () => { if (await salvaNelloStudio(true)) avvisa("Saved", "info"); };
 $("btnZip4").onclick = async () => {
   const btn = $("btnZip4"); btn.disabled = true;
   try {
@@ -1365,10 +1335,11 @@ $("btnCheck").onclick = async () => { salva("pw", $("pw").value);
 $("pw").value = leggi("pw") || leggi("pwAI") || "";
 sincronizzaNumeri();
 try { if (!$("pw").value) $("pw").value = localStorage.getItem("pw") || ""; } catch (e) {}
-etichette(); disegnaOverlay(); disegnaMia(); disegnaGalleria();
+etichette(); disegnaOverlay(); disegnaMia(); avvioEditor();
 log("ix.l.ready");
 // cambio lingua: ridisegna le parti costruite da JS
-I18N.onChange(() => { disegnaGalleria(); disegnaMia(); mostraVarianti(); if (st.res) disegnaLegenda(); ["p1", "p2", "p3"].forEach((pid) => gestori[pid].refresh()); });
+I18N.onChange(() => { disegnaMia(); mostraVarianti(); if (st.res) disegnaLegenda(); ["p1", "p2", "p3"].forEach((pid) => gestori[pid].refresh()); });
 </script>
+<script src="editor.js"></script>
 </body>
 </html>

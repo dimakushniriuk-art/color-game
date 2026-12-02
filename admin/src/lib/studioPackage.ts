@@ -1,4 +1,4 @@
-// Importa il pacchetto .zip scaricato dallo Studio ("⬇ Scarica pacchetto per app") e lo
+// Importa il pacchetto .zip dello Studio (passo 7, "Save ZIP" / "Upload to catalogue") e lo
 // trasforma nel formato che l'app dei giocatori legge (app/src/data/packageLoader.ts):
 //   palette.json       [{color_id, color_number, hex, rgb}]
 //   regions.json       [{region_id, color_id}]
@@ -7,7 +7,6 @@
 // e per il motore del blocco 4: zone.json, linee.png, schizzo.png, originale.jpg, colorata.png
 // In più: zone.json originale, colorata.png e thumb.jpg per la galleria.
 import { unzipSync } from 'fflate';
-import { tr } from '../i18n/core';
 import { upload } from './supabase';
 
 interface StudioZone { id: number; colore: number }
@@ -34,12 +33,12 @@ export async function parseStudioZip(file: File): Promise<ParsedPackage> {
   const files = unzipSync(new Uint8Array(await file.arrayBuffer()));
   const zj = find(files, 'dati/zone.json');
   const map = find(files, 'dati/mappa_zone.png');
-  if (!zj || !map) throw new Error(tr('err.notStudioZip'));
+  if (!zj || !map) throw new Error('This is not a Studio package (dati/zone.json or dati/mappa_zone.png missing).');
   const d: StudioData = JSON.parse(new TextDecoder().decode(zj));
-  if (!Array.isArray(d.palette) || !Array.isArray(d.zone)) throw new Error(tr('err.zoneJson'));
+  if (!Array.isArray(d.palette) || !Array.isArray(d.zone)) throw new Error('dati/zone.json is not valid.');
   const sketch = find(files, 'immagini/sketch.png');
   const colored = find(files, 'immagini/colorata_piatta.png') ?? find(files, 'immagini/colorata_morbida.png');
-  if (!colored) throw new Error(tr('err.noColored'));
+  if (!colored) throw new Error('The package has no coloured image.');
 
   const enc = new TextEncoder();
   const palette = d.palette.map((p, i) => ({ color_id: i, color_number: p.numero ?? i + 1, hex: p.hex, rgb: p.rgb }));
@@ -75,7 +74,7 @@ const TYPES: Record<string, string> = { json: 'application/json', png: 'image/pn
 export async function uploadPackage(artworkId: string, pkg: ParsedPackage, onStep?: (msg: string) => void): Promise<string> {
   const folder = `opere/${artworkId}/pacchetto/${Date.now().toString(36)}`;
   for (const [name, data] of Object.entries(pkg.files)) {
-    onStep?.(tr('step.uploading', { name }));
+    onStep?.(`Uploading ${name}…`);
     await upload(`${folder}/${name}`, data, TYPES[name.split('.').pop()!] ?? 'application/octet-stream');
   }
   return folder;
@@ -90,6 +89,6 @@ export async function thumbnail(src: Blob | Uint8Array, max: number, quality = 0
   const g = c.getContext('2d')!;
   g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
   g.drawImage(bmp, 0, 0, c.width, c.height);
-  const out = await new Promise<Blob>((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error(tr('err.thumb')))), 'image/jpeg', quality));
+  const out = await new Promise<Blob>((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error('Thumbnail failed'))), 'image/jpeg', quality));
   return new Uint8Array(await out.arrayBuffer());
 }

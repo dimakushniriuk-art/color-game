@@ -1,6 +1,3 @@
-export type Difficulty = 'facile' | 'medio' | 'difficile';
-export type Status = 'bozza' | 'pronta' | 'archiviata';
-
 export interface ArtImage { path: string; caption?: string }
 
 export interface Artwork {
@@ -8,27 +5,26 @@ export interface Artwork {
   title: string;
   artist: string | null;
   year: string | null;
-  technique: string | null;
-  dimensions: string | null;
-  location: string | null;
-  movement: string | null;
   category: string;
-  difficulty: Difficulty;
+  difficulty: string;
   description: string;
+  /** Source → Link */
   wiki_url: string | null;
-  tags: string[];
+  license: string | null;
+  reference_number: string | null;
+  iiif_manifest: string | null;
   images: ArtImage[];
   package_path: string | null;
   thumb_path: string | null;
-  /** dimensioni del dipinto vero, in cm */
+  /** painting size in cm */
   height_cm: number | null;
   width_cm: number | null;
-  /** dimensioni del pacchetto da colorare, in pixel */
+  /** package size in px */
   width: number | null;
   height: number | null;
   colors: number | null;
   zones: number | null;
-  status: Status;
+  status: string;
   created_at: string;
   updated_at: string;
 }
@@ -41,11 +37,30 @@ export interface Publication {
   note: string | null;
 }
 
+/** Status shown in the design, computed from the publishing date. */
+export type PubStatus = 'not_scheduled' | 'unpublished' | 'published';
+export const STATUS_LABEL: Record<PubStatus, string> = {
+  not_scheduled: 'Not scheduled',
+  unpublished: 'Unpublished',
+  published: 'Published',
+};
 
-/** Titolo predefinito salvato nel database (valore dati, non testo dell'interfaccia). */
-export const UNTITLED = 'Senza titolo';
-export const STATUSES: Status[] = ['bozza', 'pronta', 'archiviata'];
-export const DIFFICULTIES: Difficulty[] = ['facile', 'medio', 'difficile'];
+export interface CatalogueRow extends Artwork {
+  publish_at: string | null;
+  pubStatus: PubStatus;
+}
 
-/** Categorie dell'opera nell'app: solo queste tre (vincolo anche nel database). */
+export interface StudioPicture {
+  id: string;
+  name: string;
+  artwork_id: string | null;
+  settings: Record<string, unknown>;
+  prompts: Record<string, string>;
+  has_sketch: boolean;
+  has_package: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export const CATEGORIES = ['Portrait', 'Landscape', 'Still Life'] as const;
+export const UNTITLED = 'Untitled';
